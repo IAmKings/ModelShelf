@@ -1,0 +1,109 @@
+package com.modelshelf.core
+
+/**
+ * 共享库目录布局（相对库根）。所有模块只允许通过这些构造器拼路径，
+ * 避免某一处手写字符串导致 A18「无关文件不动」被破坏。
+ */
+object LibraryLayout {
+
+    const val LIBRARY_JSON: String = "sdk-library.json"
+    const val LIBRARY_LOCK: String = "sdk-library.lock"
+    const val LOCKS_DIR: String = "locks"
+    const val PACKAGES_DIR: String = "packages"
+    const val STAGING_DIR: String = "staging"
+
+    const val MANIFEST_JSON: String = "manifest.json"
+    const val READY_JSON: String = "ready.json"
+    const val DELETE_PENDING: String = "delete.pending"
+    const val DOWNLOAD_JSON: String = "download.json"
+    const val PAYLOAD_DIR: String = "payload"
+
+    fun lockFile(packageDigest: String): String = "$LOCKS_DIR/$packageDigest.lock"
+
+    fun packageDir(packageDigest: String): String = "$PACKAGES_DIR/$packageDigest"
+
+    fun packageManifest(packageDigest: String): String = "${packageDir(packageDigest)}/$MANIFEST_JSON"
+
+    fun packageReady(packageDigest: String): String = "${packageDir(packageDigest)}/$READY_JSON"
+
+    fun packageDeletePending(packageDigest: String): String =
+        "${packageDir(packageDigest)}/$DELETE_PENDING"
+
+    fun packagePayload(packageDigest: String): String = "${packageDir(packageDigest)}/$PAYLOAD_DIR"
+
+    fun packageEntry(packageDigest: String, entry: String): String = "${packagePayload(packageDigest)}/$entry"
+
+    fun stagingDir(packageDigest: String): String = "$STAGING_DIR/$packageDigest"
+
+    fun stagingDownload(packageDigest: String): String = "${stagingDir(packageDigest)}/$DOWNLOAD_JSON"
+
+    fun stagingPayload(packageDigest: String): String = "${stagingDir(packageDigest)}/$PAYLOAD_DIR"
+
+    fun stagingEntry(packageDigest: String, entry: String): String =
+        "${stagingPayload(packageDigest)}/$entry"
+
+    /** 布局里所有由库自己创建的一级条目，用于「只清理自己的东西」的判断。 */
+    val rootEntries: Set<String> = setOf(
+        LIBRARY_JSON,
+        LIBRARY_LOCK,
+        LOCKS_DIR,
+        PACKAGES_DIR,
+        STAGING_DIR,
+    )
+}
+
+/** 存储选择：共享树 / App 私有 / 自动。URI 以字符串表达，`:core` 不依赖 Android。 */
+sealed interface StorageSelection {
+    data class SharedTree(val treeUri: String) : StorageSelection
+
+    data object AppPrivate : StorageSelection
+
+    data object Auto : StorageSelection
+}
+
+enum class StorageKind { SHARED_TREE, APP_PRIVATE }
+
+/**
+ * 库位置。**不携带原始 URI**：诊断报告与日志里只出现 [opaqueRootId]，
+ * 避免把用户目录结构或带签名的 URI 写进可导出的报告（A19）。
+ */
+data class StorageLocation(
+    val kind: StorageKind,
+    val displayName: String,
+    val opaqueRootId: String,
+) {
+    companion object {
+        fun opaqueId(rawUri: String): String = Sha256.ofUtf8("modelshelf-root:$rawUri").take(16)
+    }
+}
+
+enum class StorageStatus {
+    /** 从未配置过共享目录。 */
+    UNCONFIGURED,
+
+    /** 配置过，但持久授权已丢失（卸载重装、用户撤销、清理数据）。 */
+    AUTH_REQUIRED,
+
+    /** 目录当前不可达（外部存储卸载、云盘提供方离线）。 */
+    UNAVAILABLE,
+
+    /** 提供方能力不足（不支持随机写/锁/子目录），不允许降级冒充可用。 */
+    UNSUPPORTED,
+
+    AVAILABLE,
+    ;
+}
+
+/** 传输策略：由业务方声明，SDK 严格执行，不做「偷偷放行」。 */
+data class TransferPolicy(
+    val allowMeteredNetwork: Boolean = true,
+    val requireChargingOnly: Boolean = false,
+    /** 单次传输允许消耗的最大字节数（含续传已写入部分之外的网络字节）。 */
+    val maxNetworkBytes: Long? = null,
+)
+
+/** 模型来源：HTTP 清单地址 + 可选包直链。 */
+data class ModelSource(
+    val manifestUrl: String,
+    val expectedDigest: String? = null,
+)
