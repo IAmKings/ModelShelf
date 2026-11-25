@@ -58,10 +58,19 @@ def center(bounds: str) -> tuple[int, int]:
 
 
 def find(node: ET.Element, needle: str) -> ET.Element | None:
+    """优先精确匹配，退而求其次才做子串匹配。
+
+    系统弹窗里常有「要允许…访问…吗？」这类包含按钮文案的长标题，纯子串匹配会点到标题
+    而不是按钮，因此精确文本必须优先。
+    """
+    fallback: ET.Element | None = None
     for el in node.iter("node"):
-        if needle in (el.get("text") or ""):
+        text = (el.get("text") or "").strip()
+        if text == needle:
             return el
-    return None
+        if fallback is None and needle in text:
+            fallback = el
+    return fallback
 
 
 def cmd_text(_args) -> None:

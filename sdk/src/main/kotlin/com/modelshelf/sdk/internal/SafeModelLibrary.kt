@@ -327,7 +327,7 @@ internal class SafeModelLibrary(
         )
     }
 
-    fun close() {
+    override fun close() {
         runCatching { store.close() }
     }
 

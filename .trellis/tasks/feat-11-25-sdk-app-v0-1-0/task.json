@@ -1,10 +1,10 @@
 {
   "title": "共享模型库 SDK 与中心管理 App v0.1.0 内测版",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "design",
+    "stage": "impl",
     "execution_lane": "standard"
   }
 }

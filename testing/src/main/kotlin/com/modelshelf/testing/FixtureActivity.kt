@@ -55,6 +55,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -228,6 +229,26 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * 持有小包句柄 20 秒：用于证明「加载中删除会先拿 BUSY」（A12）。
+     * 句柄期间持有共享包锁，期间任何 App 的 delete 都必须被拒绝而不是抽掉脚下的文件。
+     */
+    private fun holdHandle() {
+        val lib = library ?: return log("hold skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry("smoke-tiny") ?: return@io log("hold reason=index_unavailable")
+            try {
+                val handle = lib.openModel(entry.ref)
+                log("hold entry=${handle.entry} sizeBytes=${handle.sizeBytes} state=held")
+                delay(20_000)
+                handle.close()
+                log("hold state=released")
+            } catch (error: Exception) {
+                log("hold result=FAILED error=${error.javaClass.simpleName}:${error.message}")
+            }
+        }
+    }
+
     private fun diagnose() {
         val lib = library ?: return log("diagnose skipped: 库未打开")
         scope.io {
@@ -337,6 +358,14 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { deleteModel("embedding-large") }, modifier = Modifier.weight(1f)) { Text("删 440MB") }
                 Button(onClick = { deleteModel("embedding-large-v2") }, modifier = Modifier.weight(1f)) { Text("删 v2") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { readViaHandle("smoke-tiny") }, modifier = Modifier.weight(1f)) { Text("读小包") }
+                Button(onClick = { verifyModel("smoke-tiny") }, modifier = Modifier.weight(1f)) { Text("校验小包") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { deleteModel("smoke-tiny") }, modifier = Modifier.weight(1f)) { Text("删小包") }
+                Button(onClick = ::holdHandle, modifier = Modifier.weight(1f)) { Text("持句柄20秒") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::diagnose, modifier = Modifier.weight(1f)) { Text("诊断") }

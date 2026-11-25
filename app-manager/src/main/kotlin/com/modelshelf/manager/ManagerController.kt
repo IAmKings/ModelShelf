@@ -1,0 +1,352 @@
+package com.modelshelf.manager
+
+import android.content.Context
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.modelshelf.core.DeleteResult
+import com.modelshelf.core.EnsureResult
+import com.modelshelf.core.ImportResult
+import com.modelshelf.core.ModelRef
+import com.modelshelf.core.ModelSource
+import com.modelshelf.core.PackageState
+import com.modelshelf.core.StorageSelection
+import com.modelshelf.core.TransferPolicy
+import com.modelshelf.core.VerifyResult
+import com.modelshelf.sdk.LegacySource
+import com.modelshelf.sdk.LibraryOpen
+import com.modelshelf.sdk.ModelLibrary
+import com.modelshelf.sdk.ModelLibrarySdk
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** 一个可下载的模型目标：来自 mock 服务端的 index.json。 */
+internal data class ModelTarget(
+    val key: String,
+    val ref: ModelRef,
+    val dir: String,
+)
+
+/**
+ * 管理 App 的全部行为集中在这里，界面只负责展示与派发。
+ *
+ * 所有输出都写进 logcat（TAG=MANAGER）与屏幕日志：验收脚本读 logcat，
+ * 用户看屏幕，两者是同一份事实。
+ */
+internal class ManagerController(private val appContext: Context) {
+
+    var statusText by mutableStateOf("尚未打开")
+        private set
+    var locationText by mutableStateOf("—")
+        private set
+    var serverBase by mutableStateOf("http://127.0.0.1:8080")
+    var selectedModel by mutableStateOf("embedding-large")
+    var progressText by mutableStateOf("—")
+        private set
+    var reportPath by mutableStateOf<String?>(null)
+        private set
+
+    /** 旧目录导入的来源授权；只存内存，不落盘。 */
+    var legacySource by mutableStateOf<String?>(null)
+
+    val logs = mutableStateListOf<String>()
+    val models = mutableStateListOf<String>()
+    val findings = mutableStateListOf<String>()
+
+    private var library: ModelLibrary? = null
+    private val job = SupervisorJob()
+    private val scope = CoroutineScope(job + Dispatchers.IO)
+    private var downloadJob: Job? = null
+
+    fun attach(context: Context) {
+        log("start sdk=${ModelLibrarySdk.version} pkg=${context.packageName}")
+    }
+
+    // ------------------------------------------------------------------ 打开
+
+    fun openAuto() = open(StorageSelection.Auto)
+
+    fun openPrivate() = open(StorageSelection.AppPrivate)
+
+    fun onTreeGranted(treeUri: String) {
+        // 记住授权以便下次启动直接复用；原始 URI 只留在 App 私有偏好里，不进日志与诊断报告。
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_TREE, treeUri)
+            .apply()
+        log("已绑定共享目录（原始 URI 不落日志）")
+        open(StorageSelection.SharedTree(treeUri))
+    }
+
+    fun openSharedFromPrefs(): String? =
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TREE, null)
+
+    private fun open(selection: StorageSelection) {
+        io {
+            when (val result = ModelLibrarySdk.open(appContext, selection)) {
+                is LibraryOpen.Ready -> {
+                    library = result.library
+                    statusText = result.status.name
+                    locationText = buildString {
+                        append(result.location.kind.name)
+                        append(" · ")
+                        append(result.location.displayName)
+                        append(" · 标识 ")
+                        append(result.location.opaqueRootId)
+                        result.library.diagnose().availableBytes?.let { append(" · 可用 ${it / 1024 / 1024} MiB") }
+                    }
+                    result.library.diagnose().findings.forEach {
+                        findings.add("${it.severity} ${it.code} ${it.message}")
+                    }
+                    log("open status=${result.status} kind=${result.location.kind} opaque=${result.location.opaqueRootId}")
+                    refreshModels()
+                }
+                is LibraryOpen.Rejected -> {
+                    library = null
+                    statusText = result.status.name
+                    locationText = "打开失败：${result.error.code}"
+                    log("open rejected status=${result.status} code=${result.error.code} message=${result.error.message}")
+                }
+            }
+        }
+    }
+
+    fun revokeShare() {
+        io {
+            val permissions = appContext.contentResolver.persistedUriPermissions
+            permissions.forEach { permission ->
+                runCatching {
+                    appContext.contentResolver.releasePersistableUriPermission(
+                        permission.uri,
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                            android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                    )
+                }
+            }
+            log("已撤销 ${permissions.size} 项持久授权（夹具的授权不受影响）")
+            library?.close()
+            library = null
+            statusText = "UNCONFIGURED"
+            locationText = "授权已撤销，等待重新选择目录"
+        }
+    }
+
+    // ------------------------------------------------------------------ 列表
+
+    fun refreshModels() {
+        val lib = library ?: return log("列表：库未打开")
+        io {
+            val states = runCatching { lib.list() }.getOrElse {
+                log("列表失败：${it.javaClass.simpleName}:${it.message}")
+                return@io
+            }
+            models.clear()
+            if (states.isEmpty()) models.add("（暂无模型包）")
+            states.forEach { models.add(describe(it)) }
+            log("列表 ${states.size} 项：" + states.joinToString(" | ") { describe(it) })
+        }
+    }
+
+    fun verify(key: String) {
+        val lib = library ?: return log("校验：库未打开")
+        io {
+            val target = fetchTarget(key) ?: return@io
+            when (val result = lib.verify(target.ref)) {
+                is VerifyResult.Valid -> log("校验 ${target.ref} 通过：${result.filesChecked} 个文件 / ${result.bytes} 字节")
+                is VerifyResult.Invalid -> log("校验 ${target.ref} 失败：${result.error.code}")
+            }
+        }
+    }
+
+    fun delete(key: String) {
+        val lib = library ?: return log("删除：库未打开")
+        io {
+            val target = fetchTarget(key) ?: return@io
+            when (val result = lib.delete(target.ref)) {
+                is DeleteResult.Deleted -> log("已删除 ${target.ref}")
+                is DeleteResult.Busy -> log("删除被拒绝（BUSY）：${result.error.message}")
+                is DeleteResult.Failed -> log("删除失败：${result.error.code}")
+            }
+            refreshModels()
+        }
+    }
+
+    // ------------------------------------------------------------------ 传输
+
+    fun startDownload(key: String) {
+        val lib = library ?: return log("下载：库未打开")
+        if (downloadJob?.isActive == true) {
+            log("已有下载在进行，忽略本次请求")
+            return
+        }
+        downloadJob = scope.launch {
+            val target = fetchTarget(key) ?: return@launch
+            val manifestUrl = "${serverBase.trimEnd('/')}/models/${target.dir}/manifest.json"
+            log("开始下载 ${target.ref} ← $manifestUrl")
+            observeProgress(lib, target)
+            when (val result = lib.ensure(target.ref, ModelSource(manifestUrl, target.ref.packageDigest), TransferPolicy())) {
+                is EnsureResult.Ready -> log(
+                    "下载完成 ${target.ref} bytes=${result.bytes} network=${result.networkBytes} resumedFrom=${result.resumedFromBytes}",
+                )
+                is EnsureResult.Failed -> log("下载失败 ${target.ref}：${result.error.code} ${result.error.message}")
+            }
+            refreshModels()
+        }
+    }
+
+    private fun observeProgress(lib: ModelLibrary, target: ModelTarget) {
+        scope.launch {
+            runCatching {
+                lib.observe(target.ref).collect { state ->
+                    progressText = describe(state)
+                }
+            }
+        }
+    }
+
+    fun cancelDownload() {
+        downloadJob?.cancel()
+        log("已请求取消下载（已写入的字节保留，下次可续传）")
+    }
+
+    // ------------------------------------------------------------------ 导入与诊断
+
+    fun importLegacy(sourceUri: String?, key: String) {
+        val lib = library ?: return log("导入：库未打开")
+        if (sourceUri.isNullOrBlank()) {
+            log("导入：尚未选择旧目录")
+            return
+        }
+        io {
+            val target = fetchTarget(key) ?: return@io
+            when (val result = lib.import(target.ref, LegacySource(sourceUri))) {
+                is ImportResult.AlreadyCurrent -> log("导入 ${target.ref}：已是最新")
+                is ImportResult.Imported -> log("导入 ${target.ref}：新增 ${result.bytes} 字节")
+                is ImportResult.Rejected -> log("导入 ${target.ref} 被拒绝：${result.error.code} ${result.error.message}")
+            }
+            refreshModels()
+        }
+    }
+
+    fun diagnose() {
+        val lib = library ?: return log("诊断：库未打开")
+        io {
+            val report = runCatching { lib.diagnose() }.getOrElse {
+                log("诊断失败：${it.javaClass.simpleName}:${it.message}")
+                return@io
+            }
+            findings.clear()
+            report.findings.forEach { findings.add("${it.severity} · ${it.code} · ${it.message}") }
+            if (report.findings.isEmpty()) findings.add("没有发现问题")
+            statusText = report.status.name
+            locationText = "${report.location?.kind ?: "—"} · 可用 ${report.availableBytes ?: 0} 字节"
+            log("诊断：${report.packages.size} 个包 / ${report.findings.size} 条发现")
+            report.packages.forEach { log("诊断包 ${describe(it)}") }
+            exportReport(report)
+        }
+    }
+
+    private fun exportReport(report: com.modelshelf.core.DiagnosticReport) {
+        val json = JSONObject()
+            .put("sdkVersion", report.sdkVersion)
+            .put("librarySchemaVersion", report.librarySchemaVersion)
+            .put("status", report.status.name)
+            .put("locationKind", report.location?.kind?.name ?: "UNKNOWN")
+            .put("availableBytes", report.availableBytes ?: 0)
+            .put(
+                "findings",
+                org.json.JSONArray(
+                    report.findings.map {
+                        JSONObject().put("severity", it.severity).put("code", it.code).put("message", it.message)
+                    },
+                ),
+            )
+            .put(
+                "packages",
+                org.json.JSONArray(report.packages.map { JSONObject().put("state", describe(it)) }),
+            )
+        val dir = File(appContext.filesDir, "diagnostics").apply { mkdirs() }
+        val file = File(dir, "report-${System.currentTimeMillis()}.json")
+        runCatching {
+            file.writeText(json.toString(2))
+            reportPath = file.absolutePath
+            log("诊断报告已写入 $file")
+        }.onFailure { log("诊断报告写入失败：${it.message}") }
+    }
+
+    fun close() {
+        runCatching { job.cancel() }
+        library?.close()
+        library = null
+    }
+
+    // ------------------------------------------------------------------ 工具
+
+    private fun io(block: suspend () -> Unit) {
+        scope.launch {
+            try {
+                block()
+            } catch (error: Exception) {
+                log("操作异常：${error.javaClass.simpleName}:${error.message}")
+            }
+        }
+    }
+
+    private fun fetchTarget(key: String): ModelTarget? = runCatching {
+        val connection = URL("${serverBase.trimEnd('/')}/models/index.json").openConnection() as HttpURLConnection
+        connection.connectTimeout = 5000
+        connection.readTimeout = 5000
+        val body = connection.inputStream.bufferedReader().use { it.readText() }
+        val json = JSONObject(body).getJSONObject(key)
+        val refText = json.getString("ref")
+        val ref = ModelRef(
+            modelId = refText.substringBefore('@'),
+            compatVersion = refText.substringAfter('@').substringBefore('#').toInt(),
+            packageDigest = refText.substringAfter('#'),
+        )
+        ModelTarget(key, ref, json.getString("dir"))
+    }.onFailure { log("取模型 index 失败：${it.message}") }.getOrNull()
+
+    private fun describe(state: PackageState): String = when (state) {
+        is PackageState.Ready -> "${state.ref} ✓ 就绪 ${mib(state.bytes)}"
+        is PackageState.Partial -> "${state.ref} ↓ 部分 ${mib(state.bytesWritten)} / ${mib(state.totalBytes)}"
+        is PackageState.Missing -> "${state.ref} · 缺失"
+        is PackageState.Deleting -> "${state.ref} · 删除中"
+        is PackageState.Broken -> "${state.ref} ✕ ${state.error.code} ${state.error.message}"
+    }
+
+    private fun mib(bytes: Long): String = when {
+        bytes >= 1024L * 1024L * 1024L -> String.format(Locale.US, "%.2f GiB", bytes / 1024.0 / 1024.0 / 1024.0)
+        bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f MiB", bytes / 1024.0 / 1024.0)
+        bytes >= 1024L -> String.format(Locale.US, "%.1f KiB", bytes / 1024.0)
+        else -> "$bytes B"
+    }
+
+    fun log(line: String) {
+        val stamped = "${TIME.format(Date())} $line"
+        Log.i(TAG, stamped)
+        logs.add(stamped)
+        if (logs.size > 400) logs.removeAt(0)
+    }
+
+
+    private companion object {
+        const val TAG = "MANAGER"
+        const val PREFS = "modelshelf-manager"
+        const val KEY_TREE = "treeUri"
+        val TIME: SimpleDateFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
+    }
+}
