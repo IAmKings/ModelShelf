@@ -1,0 +1,44 @@
+{
+  "case": "A02",
+  "title": "已就绪包被第二个 App 复用时零网络",
+  "startedAt": "2026-11-26T02:28:34+0800",
+  "finishedAt": "2026-11-26T02:28:42+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "夹具 B 可打开共享库",
+      "ok": true,
+      "detail": "11-26 02:28:34.555  2418  5688 I FIXTURE : 夹具 B 02:28:34 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    },
+    {
+      "name": "ensure 直接返回 Ready",
+      "ok": true,
+      "detail": "11-26 02:28:38.376  2418  5688 I FIXTURE : 夹具 B 02:28:38 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=97"
+    },
+    {
+      "name": "network=0",
+      "ok": true,
+      "detail": "network=0"
+    },
+    {
+      "name": "耗时 < 2000ms",
+      "ok": true,
+      "detail": "elapsedMs=97"
+    },
+    {
+      "name": "服务端未收到任何模型字节",
+      "ok": true,
+      "detail": "0 条模型请求 / 0 字节"
+    },
+    {
+      "name": "FD 直读 1MiB 成功",
+      "ok": true,
+      "detail": "11-26 02:28:41.916  2418  5688 I FIXTURE : 夹具 B 02:28:41 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try"
+    }
+  ],
+  "notes": "第二个 App 复用同一实体：服务端零字节、无本地复制。",
+  "logs": {
+    "fixture-logcat": "--------- beginning of main\n11-26 02:28:34.433  2418  2418 I FIXTURE : 夹具 B 02:28:34 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.1\n11-26 02:28:34.555  2418  5688 I FIXTURE : 夹具 B 02:28:34 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 02:28:38.376  2418  5688 I FIXTURE : 夹具 B 02:28:38 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=97\n11-26 02:28:41.916  2418  5688 I FIXTURE : 夹具 B 02:28:41 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try",
+    "server.jsonl": "{\"kind\": \"file\", \"path\": \"/models/index.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 3479, \"ts\": \"2026-11-26T02:28:38\"}"
+  }
+}

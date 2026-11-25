@@ -79,7 +79,8 @@ open class FixtureActivity : ComponentActivity() {
 
     private val treePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != Activity.RESULT_OK) {
-            log("pick_tree result=CANCELED")
+            statusLine = "未选择目录：模型不会被下载。请点「绑定共享目录」重新选择一次。"
+            log("pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择")
             return@registerForActivityResult
         }
         val uri = result.data?.data ?: return@registerForActivityResult
@@ -88,6 +89,7 @@ open class FixtureActivity : ComponentActivity() {
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
             )
+            prefs.edit().putString(KEY_TREE, uri.toString()).apply()
             log("pick_tree result=OK uri=$uri")
         } catch (error: SecurityException) {
             log("pick_tree result=DENIED uri=$uri error=${error.message}")
@@ -125,6 +127,34 @@ open class FixtureActivity : ComponentActivity() {
             putExtra("android.provider.extra.INITIAL_URI", initial)
         }
         treePicker.launch(intent)
+    }
+
+    private val prefs by lazy { getSharedPreferences("fixture", MODE_PRIVATE) }
+
+    /** 撤销本 App 的全部持久授权：用于验证「授权丢失后显式打开必须报 AUTH_REQUIRED」。 */
+    private fun revokeOwnGrants() {
+        val permissions = contentResolver.persistedUriPermissions
+        permissions.forEach { permission ->
+            runCatching {
+                contentResolver.releasePersistableUriPermission(
+                    permission.uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }
+        }
+        // 刻意保留 KEY_TREE：撤销授权后仍要能「显式打开」这个目录并看到 AUTH_REQUIRED，
+        // 而不是假装什么都没发生过（A04/A15）。
+        log("revoke result=OK count=${permissions.size} saved=${prefs.getString(KEY_TREE, null) != null}")
+    }
+
+    /** 用上次保存的目录**显式**打开共享库；授权被撤销时应当得到 AUTH_REQUIRED 而不是悄悄退回私有目录。 */
+    private fun openSavedExplicitly() {
+        val saved = prefs.getString(KEY_TREE, null)
+        if (saved == null) {
+            log("open selection=SharedTree skipped reason=no_saved_tree")
+            return
+        }
+        open(StorageSelection.SharedTree(saved))
     }
 
     private fun open(selection: StorageSelection) {
@@ -289,19 +319,45 @@ open class FixtureActivity : ComponentActivity() {
 
     private data class IndexEntry(val key: String, val ref: ModelRef, val dir: String, val digest: String)
 
-    private fun fetchIndexEntry(key: String): IndexEntry? = runCatching {
-        val connection = URL("$SERVER_BASE/models/index.json").openConnection() as HttpURLConnection
-        connection.connectTimeout = 5000
-        connection.readTimeout = 5000
-        val body = connection.inputStream.bufferedReader().use { it.readText() }
-        val root = org.json.JSONObject(body)
-        val json = root.getJSONObject(key)
-        val refText = json.getString("ref")
-        val modelId = refText.substringBefore('@')
-        val compatVersion = refText.substringAfter('@').substringBefore('#').toInt()
-        val digest = refText.substringAfter('#')
-        IndexEntry(key, ModelRef(modelId, compatVersion, digest), json.getString("dir"), digest)
-    }.onFailure { log("index fetch failed: ${it.javaClass.simpleName}:${it.message}") }.getOrNull()
+    /**
+     * 目录缓存：一旦成功取到，后续「读/校验/删除」不再依赖网络。
+     * 这是 A01 的前提——真正的离线推理不该因为拿不到 index.json 而失败。
+     */
+    private var catalog: Map<String, IndexEntry>? = null
+
+    private fun fetchIndexEntry(key: String): IndexEntry? {
+        catalog?.get(key)?.let { return it }
+        val loaded = runCatching {
+            val connection = URL("$SERVER_BASE/models/index.json").openConnection() as HttpURLConnection
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val root = org.json.JSONObject(body)
+            buildMap {
+                root.keys().forEach { name ->
+                    val json = root.getJSONObject(name)
+                    val refText = json.getString("ref")
+                    val digest = refText.substringAfter('#')
+                    put(
+                        name,
+                        IndexEntry(
+                            key = name,
+                            ref = ModelRef(
+                                modelId = refText.substringBefore('@'),
+                                compatVersion = refText.substringAfter('@').substringBefore('#').toInt(),
+                                packageDigest = digest,
+                            ),
+                            dir = json.getString("dir"),
+                            digest = digest,
+                        ),
+                    )
+                }
+            }
+        }.onFailure { log("index fetch failed: ${it.javaClass.simpleName}:${it.message}（若已缓存则继续用缓存）") }
+            .getOrNull()
+        if (loaded != null) catalog = loaded
+        return catalog?.get(key)
+    }
 
     private fun manifestUrl(dir: String) = "$SERVER_BASE/models/$dir/manifest.json"
 
@@ -338,6 +394,10 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { open(StorageSelection.Auto) }, modifier = Modifier.weight(1f)) { Text("重开库(Auto)") }
                 Button(onClick = ::listStates, modifier = Modifier.weight(1f)) { Text("列出状态") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::openSavedExplicitly, modifier = Modifier.weight(1f)) { Text("显式共享库") }
+                Button(onClick = ::revokeOwnGrants, modifier = Modifier.weight(1f)) { Text("撤销授权") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { ensure("embedding-large") }, modifier = Modifier.weight(1f)) { Text("下载 440MB") }
@@ -403,6 +463,7 @@ open class FixtureActivity : ComponentActivity() {
 
     companion object {
         const val LOG_TAG = "FIXTURE"
+        const val KEY_TREE = "treeUri"
         const val SERVER_BASE = "http://127.0.0.1:8080"
         private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
     }

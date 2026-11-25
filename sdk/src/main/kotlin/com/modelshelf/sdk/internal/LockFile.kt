@@ -59,9 +59,11 @@ internal class LockFile(
         val lock: FileLock? = try {
             channel.tryLock(0L, Long.MAX_VALUE, shared)
         } catch (busy: OverlappingFileLockException) {
-            // 同进程内已持有：对调用方等价于 BUSY，不能当成成功
+            // 同进程内已持有：与「别的进程持有」同等对待——返回 null，
+            // 由调用方按自身语义收敛（delete → DeleteResult.Busy，ensure → 重试后 BUSY），
+            // 不能抛出异常，否则 API 的「返回结果」契约被破坏（A12 实测）。
             closeQuietly(channel, dup, pfd)
-            throw LibraryException(LibraryError.of(ErrorCode.BUSY, "本进程已持有锁：$path"))
+            return null
         } catch (nonSeekable: IOException) {
             // 不支持随机访问/锁的提供方：明确报 NON_SEEKABLE，绝不静默放弃互斥
             closeQuietly(channel, dup, pfd)

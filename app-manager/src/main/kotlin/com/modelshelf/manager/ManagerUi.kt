@@ -50,9 +50,22 @@ internal fun ManagerApp(
         Text("状态：${controller.statusText}", fontSize = 13.sp)
         Text(controller.locationText, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
-        ScrollableTabRow(selectedTabIndex = page, edgePadding = 0.dp) {
-            PAGES.forEachIndexed { index, title ->
-                Tab(selected = page == index, onClick = { page = index }, text = { Text(title, fontSize = 13.sp) })
+        // 六个页签在窄屏上放不下一行。ScrollableTabRow 会把后两个页签推到屏幕外，
+        // 变成一个必须横向滑动才发现的隐藏入口——改成两行三列，谁都看得见。
+        Column(modifier = Modifier.fillMaxWidth()) {
+            PAGES.chunked(3).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { title ->
+                        val index = PAGES.indexOf(title)
+                        Tab(
+                            selected = page == index,
+                            onClick = { page = index },
+                            modifier = Modifier.weight(1f),
+                            text = { Text(title, fontSize = 12.sp) },
+                        )
+                    }
+                    repeat(3 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                }
             }
         }
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -141,6 +154,13 @@ private fun ImportPage(controller: ManagerController, onPickLegacy: () -> Unit) 
                 "SDK 会校验内容标识再复制进共享库；校验不通过就整包拒绝，绝不混入。",
             fontSize = 12.sp,
         )
+        Text("导入目标（选一个要写入共享库的包）", fontSize = 12.sp)
+        MODEL_KEYS.forEach { key ->
+            OutlinedButton(
+                onClick = { controller.selectedModel = key },
+                modifier = Modifier.padding(end = 6.dp, top = 4.dp),
+            ) { Text(if (controller.selectedModel == key) "● $key" else key, fontSize = 12.sp) }
+        }
         Buttons(
             "选择旧目录" to onPickLegacy,
             "导入为 ${controller.selectedModel}" to {

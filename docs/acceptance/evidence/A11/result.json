@@ -1,0 +1,38 @@
+{
+  "case": "A11",
+  "title": "两个兼容版本并存且互不覆盖",
+  "startedAt": "2026-11-26T02:29:57+0800",
+  "finishedAt": "2026-11-26T02:32:50+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "v2 下载完成",
+      "ok": true,
+      "detail": "11-26 02:32:44.847  6244  7882 I FIXTURE : 夹具 A 02:32:44 ensure key=embedding-large-v2 result=Ready bytes=461374464 network=461374464 resumedFrom=0 elapsedMs=162287"
+    },
+    {
+      "name": "列表包含至少 3 个包",
+      "ok": true,
+      "detail": "count=4"
+    },
+    {
+      "name": "v1 目录仍在",
+      "ok": true,
+      "detail": "21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c,6128ea05ffb5180d5c2eac718ccd226b43db8a4ab216de359935e57d0985eea6,98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2,ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c"
+    },
+    {
+      "name": "v2 目录独立存在",
+      "ok": true,
+      "detail": "21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c,6128ea05ffb5180d5c2eac718ccd226b43db8a4ab216de359935e57d0985eea6,98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2,ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c"
+    },
+    {
+      "name": "两个版本各自有 ready.json",
+      "ok": true,
+      "detail": "v1=True v2=True"
+    }
+  ],
+  "notes": "版本号进入内容标识（packageDigest），两个版本是两份独立实体。",
+  "logs": {
+    "fixture-logcat": "--------- beginning of main\n11-26 02:29:58.062  6244  6244 I FIXTURE : 夹具 A 02:29:58 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 02:29:58.187  6244  7882 I FIXTURE : 夹具 A 02:29:58 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 02:29:58.416  6244  6244 I FIXTURE : 夹具 A 02:29:58 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 02:29:58.500  6244  7882 I FIXTURE : 夹具 A 02:29:58 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 02:32:44.847  6244  7882 I FIXTURE : 夹具 A 02:32:44 ensure key=embedding-large-v2 result=Ready bytes=461374464 network=461374464 resumedFrom=0 elapsedMs=162287\n11-26 02:32:49.284  6244  7882 I FIXTURE : 夹具 A 02:32:49 list count=4\n11-26 02:32:49.285  6244  7882 I FIXTURE : 夹具 A 02:32:49 list state=Ready ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048\n11-26 02:32:49.285  6244  7882 I FIXTURE : 夹具 A 02:32:49 list state=Ready ref=embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440\n11-26 02:32:49.285  6244  7882 I FIXTURE : 夹具 A 02:32:49 list state=Ready ref=asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496\n11-26 02:32:49.285  6244  7882 I FIXTURE : 夹具 A 02:32:49 list state=Ready ref=embedding-large@2#6128ea05ffb5180d5c2eac718ccd226b43db8a4ab216de359935e57d0985eea6 bytes=461374464"
+  }
+}

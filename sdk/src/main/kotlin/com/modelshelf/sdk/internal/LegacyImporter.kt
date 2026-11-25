@@ -6,7 +6,6 @@ import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
 import com.modelshelf.core.LibraryException
 import com.modelshelf.core.LibraryLayout
-import com.modelshelf.core.ModelFile
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.PackageManifest
 import com.modelshelf.core.PackageState
@@ -47,11 +46,12 @@ internal class LegacyImporter(
         }
 
         return try {
-            val manifest = locateManifest(sourceStore)
+            val located = locateManifest(sourceStore)
                 ?: return ImportResult.Rejected(
                     ref,
                     LibraryError.of(ErrorCode.MODEL_MISSING, "来源目录里找不到 manifest.json"),
                 )
+            val manifest = located.manifest
             val contentId = manifest.contentId()
             if (contentId != ref.packageDigest) {
                 return ImportResult.Rejected(
@@ -66,15 +66,10 @@ internal class LegacyImporter(
             val exclusive = locks.tryExclusive(ref.packageDigest)
                 ?: return ImportResult.Rejected(ref, LibraryError.of(ErrorCode.BUSY, "包正在被写入或删除"))
             try {
-                when (val existing = existingState(ref)) {
-                    is PackageState.Ready -> return ImportResult.AlreadyCurrent(ref)
-                    else -> Unit
-                }
-
-                var bytes = 0L
-                store.ensureDir(LibraryLayout.stagingPayload(ref.packageDigest))
+                // 先整体校验来源再判断「已最新」：否则篡改过的来源会被误报为已最新
+                // （A17 实测）；代价是显式导入时多读一遍来源，可接受。
                 for (file in manifest.files) {
-                    val sourcePath = sourcePathFor(manifest, file)
+                    val sourcePath = located.rootPrefix + file.path
                     val stat = sourceStore.stat(sourcePath)
                         ?: return ImportResult.Rejected(
                             ref,
@@ -83,10 +78,7 @@ internal class LegacyImporter(
                     if (stat.sizeBytes != file.size) {
                         return ImportResult.Rejected(
                             ref,
-                            LibraryError.of(
-                                ErrorCode.HASH_MISMATCH,
-                                "来源文件大小不符：${file.path}",
-                            ),
+                            LibraryError.of(ErrorCode.HASH_MISMATCH, "来源文件大小不符：${file.path}"),
                         )
                     }
                     val actual = sourceStore.openInput(sourcePath).use { DigestHelpers.sha256(it) }
@@ -96,6 +88,22 @@ internal class LegacyImporter(
                             LibraryError.of(ErrorCode.HASH_MISMATCH, "来源文件摘要不符：${file.path}"),
                         )
                     }
+                }
+
+                when (existingState(ref)) {
+                    is PackageState.Ready -> return ImportResult.AlreadyCurrent(ref)
+                    else -> Unit
+                }
+
+                var bytes = 0L
+                store.ensureDir(LibraryLayout.stagingPayload(ref.packageDigest))
+                for (file in manifest.files) {
+                    val sourcePath = located.rootPrefix + file.path
+                    val stat = sourceStore.stat(sourcePath)
+                        ?: return ImportResult.Rejected(
+                            ref,
+                            LibraryError.of(ErrorCode.MODEL_MISSING, "来源缺少文件：${file.path}"),
+                        )
                     val target = LibraryLayout.stagingEntry(ref.packageDigest, file.path)
                     store.ensureDir(target.substringBeforeLast('/'))
                     if (!store.exists(target)) store.createFile(target)
@@ -150,30 +158,36 @@ internal class LegacyImporter(
         store.deleteTree(LibraryLayout.stagingDir(digest))
     }
 
-    /** 来源可能是「包目录本身」或「包目录的父目录」，两处各找一次。 */
-    private fun locateManifest(source: PathStore): PackageManifest? {
-        val candidates = listOf(
-            LibraryLayout.MANIFEST_JSON,
-            "$PAYLOAD_PARENT/${LibraryLayout.MANIFEST_JSON}",
-        )
-        for (candidate in candidates) {
-            val json = runCatching { JsonDocuments.read(source, candidate) }.getOrNull() ?: continue
-            return runCatching { ManifestCodec.parse(json) }.getOrNull()
-        }
-        // 兜底：在根下找任意一层里的 manifest.json
-        source.list("").filter { it.isDirectory }.forEach { dir ->
-            val json = runCatching {
-                JsonDocuments.read(source, "${dir.name}/${LibraryLayout.MANIFEST_JSON}")
-            }.getOrNull()
-            if (json != null) {
-                return runCatching { ManifestCodec.parse(json) }.getOrNull()
+    /**
+     * 清单所在目录即包根（A17 约定）：文件路径一律相对清单所在目录解析。
+     *
+     * 旧版本可能把三个文件直接放在根，也可能放在 `model/` 下，因此先找根、再找一级目录，
+     * 找到后把该前缀带回去，供后面逐个文件拼路径。
+     */
+    private fun locateManifest(source: PathStore): LocatedManifest? {
+        fileNameCandidates().forEach { candidate ->
+            val json = runCatching { JsonDocuments.read(source, candidate) }.getOrNull()
+            val parsed = json?.let { runCatching { ManifestCodec.parse(it) }.getOrNull() }
+            if (parsed != null) {
+                return LocatedManifest(candidate.removeSuffix(LibraryLayout.MANIFEST_JSON), parsed)
             }
+        }
+        // 兜底：在根下找任意一层里的 manifest.json（旧版本可能多包一层）
+        source.list("").filter { it.isDirectory }.forEach { dir ->
+            val candidate = "${dir.name}/${LibraryLayout.MANIFEST_JSON}"
+            val json = runCatching { JsonDocuments.read(source, candidate) }.getOrNull()
+            val parsed = json?.let { runCatching { ManifestCodec.parse(it) }.getOrNull() }
+            if (parsed != null) return LocatedManifest("${dir.name}/", parsed)
         }
         return null
     }
 
-    /** 来源里文件的实际相对路径：清单在根目录时就是 file.path，在 payload 同级时带前缀。 */
-    private fun sourcePathFor(manifest: PackageManifest, file: ModelFile): String = file.path
+    private fun fileNameCandidates(): List<String> = listOf(
+        LibraryLayout.MANIFEST_JSON,
+        "$PAYLOAD_PARENT/${LibraryLayout.MANIFEST_JSON}",
+    )
+
+    private data class LocatedManifest(val rootPrefix: String, val manifest: PackageManifest)
 
     private fun existingState(ref: ModelRef): PackageState {
         val digest = ref.packageDigest

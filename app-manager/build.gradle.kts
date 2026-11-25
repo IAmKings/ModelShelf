@@ -49,6 +49,17 @@ android {
         }
     }
 
+    // 验收要求三个 App 签名互不相同：debug 也走本地钥匙，
+    // 否则默认 debug 证书会让「跨签名共存」变成同一签名的假证据（A20 实测）。
+    if (hasReleaseSigning) {
+        signingConfigs.getByName("debug").apply {
+            storeFile = releaseStore
+            storePassword = keystoreProps.getProperty("$signingPrefix.storePassword")
+            keyAlias = keystoreProps.getProperty("$signingPrefix.keyAlias")
+            keyPassword = keystoreProps.getProperty("$signingPrefix.keyPassword")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true

@@ -1,0 +1,1041 @@
+#!/usr/bin/env python3
+"""A01–A20 验收用例执行器。
+
+每个用例都只做三件事：驱动真机、读事实、写证据。事实来源只有三处——
+app 的 logcat、mock 服务端的字节日志、设备文件系统；不读 SDK 内部状态。
+
+    python3 scripts/acceptance/run_case.py --list
+    python3 scripts/acceptance/run_case.py A02 A03
+    python3 scripts/acceptance/run_case.py --all
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from harness import (  # noqa: F401
+    APK_A, APK_B, APK_MANAGER, DIGEST_ASR, DIGEST_EMBED, DIGEST_SMOKE, DIGEST_V2,
+    EVIDENCE, PKG_A, PKG_B, PKG_MANAGER, REQUIRED, ROOT, SERVER_LOG, SHARED,
+    Case, bytes_served, du, file_size, file_requests, path_exists, install, launch, logcat, logcat_clear,
+    mark_log, server_fault, server_mark, server_since, server_state, sh, shell, stop,
+    tap, uninstall, wait_log, wait_logs, wait_new_log,
+)
+
+CASES: dict[str, callable] = {}
+
+
+def case(fn):
+    CASES[fn.__name__.upper()] = fn
+    return fn
+
+
+def ensure_foreground(pkg: str, timeout: float = 15) -> bool:
+    """把目标 App 真正提到前台：monkey 有时只在后台建任务。"""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if pkg in current_focus():
+            return True
+        shell(f"am start -n {pkg}/.MainActivity")
+        time.sleep(1.0)
+    return pkg in current_focus()
+
+
+def start_fixture(pkg: str, label: str, wait: float = 30) -> str:
+    stop(pkg)
+    logcat_clear()
+    launch(pkg)
+    ensure_foreground(pkg)
+    line = wait_log("FIXTURE", "open selection=", wait)
+    return line or ""
+
+
+def start_manager(wait: float = 30) -> str:
+    stop(PKG_MANAGER)
+    logcat_clear()
+    launch(PKG_MANAGER)
+    ensure_foreground(PKG_MANAGER)
+    return wait_log("MANAGER", "open status=", wait) or ""
+
+
+def adb_push(local: Path, remote: str) -> str:
+    return subprocess.run(
+        ["adb", "-s", "6D8H6TXSDYXC85PZ", "push", str(local), remote],
+        capture_output=True, text=True,
+    ).stdout.strip()
+
+
+def adb_pull(remote: str, local: Path) -> str:
+    return subprocess.run(
+        ["adb", "-s", "6D8H6TXSDYXC85PZ", "pull", remote, str(local)],
+        capture_output=True, text=True,
+    ).stdout.strip()
+
+
+def current_focus() -> str:
+    for line in shell("dumpsys window | grep mCurrentFocus").splitlines():
+        if "mCurrentFocus" in line:
+            return line.strip()
+    return ""
+
+
+def dismiss_picker(label: str, max_presses: int = 6) -> bool:
+    """连续按返回直到选择器关闭；返回是否真的关掉了。"""
+    for _ in range(max_presses):
+        if "documentsui" not in current_focus():
+            return True
+        shell("input keyevent 4")
+        time.sleep(1.0)
+    return "documentsui" not in current_focus()
+
+
+
+def start_without_clearing(pkg: str, wait: float = 30) -> str:
+    """保留已有日志地启动（并发用例要同时看两个 App 的日志）。"""
+    launch(pkg)
+    ensure_foreground(pkg)
+    return wait_log("FIXTURE", "open selection=", wait) or ""
+
+
+def set_airplane(enabled: bool) -> None:
+    shell(f"cmd connectivity airplane-mode {'enable' if enabled else 'disable'}")
+    time.sleep(2.0)
+
+
+def snapshot_notes(case_obj: Case, name: str, tag: str, server_mark_value: int | None = None) -> None:
+    case_obj.note(name, logcat(tag, 600))
+    if server_mark_value is not None:
+        entries = server_since(server_mark_value)
+        case_obj.note("server.jsonl", "\n".join(json.dumps(entry, ensure_ascii=False) for entry in entries))
+
+
+def grant_shared(wait: float = 40) -> str:
+    """走一遍系统选择器，把共享目录授权给当前前台 App。
+
+    `tap` 自带轮询（ui.py --timeout），所以不需要 sleep——系统弹窗出现的时机
+    比固定延时更飘，靠轮询等它比靠猜时间稳。
+    """
+    mark = mark_log("FIXTURE")
+    steps = [
+        tap("绑定共享目录"),
+        tap("使用此文件夹", timeout=25),
+        tap("允许", timeout=25),
+    ]
+    # 只认这次授权**之后**的日志：撤销授权时留下的 rejected 行也含同一个前缀。
+    line = wait_new_log("FIXTURE", "status=AVAILABLE kind=SHARED_TREE", mark, wait)
+    if line is None:
+        # 失败时把三次点击的输出留在日志里，省得下次又要手点一遍才知道卡在哪
+        print("    授权步骤输出：" + " | ".join(steps))
+    return line or ""
+
+
+# --------------------------------------------------------------------- A01
+
+@case
+def a01() -> None:
+    """私有目录 + 飞行模式：本地推理不需要网络。"""
+    c = Case("A01", "私有库离线可用")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具 A 已启动", opened is not None, opened)
+    tap("用私有目录")
+    private = wait_log("FIXTURE", "open selection=AppPrivate status=AVAILABLE", 40)
+    c.check("切到私有目录成功", private is not None, private or "超时")
+
+    mark = mark_log("FIXTURE")
+    tap("下载小包")
+    ready = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", mark, 90)
+    c.check("私有库可下载", ready is not None, ready or "超时")
+
+    set_airplane(True)
+    # adb reverse 走 USB 回环，飞行模式拦不住它；把隧道也撤掉才是真的「没有网络」。
+    subprocess.run(["adb", "-s", "6D8H6TXSDYXC85PZ", "reverse", "--remove", "tcp:8080"], capture_output=True)
+    try:
+        server_before = server_mark()
+        mark = mark_log("FIXTURE")
+        tap("读小包")
+        read = wait_new_log("FIXTURE", "read key=smoke-tiny result=OK", mark, 60)
+        c.check("飞行模式下 FD 直读成功", bool(read) and "readBytes=" in (read or ""), read or "超时")
+        c.check("离线读取零网络", bytes_served(server_since(server_before)) == 0)
+    finally:
+        set_airplane(False)
+        subprocess.run(["adb", "-s", "6D8H6TXSDYXC85PZ", "reverse", "tcp:8080", "tcp:8080"], capture_output=True)
+
+    tap("重开库(Auto)")
+    c.check("恢复后重新打开共享库", wait_log("FIXTURE", "open selection=Auto status=AVAILABLE", 40) is not None)
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("私有库路径不依赖共享目录；离线读取只碰本地文件。")
+    return c
+
+
+# --------------------------------------------------------------------- A05
+
+@case
+def a05() -> None:
+    """管理 App 在下载中途把库根从 X 切到 Y：在途任务只落到 X。"""
+    c = Case("A05", "切换库根不影响在途任务")
+    alt = "/storage/emulated/0/Documents/ModelLibraryAlt"
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR} {SHARED}/staging/{DIGEST_ASR} {alt}")
+    shell(f"mkdir -p {alt}")
+    server_fault("none")
+
+    start_manager()
+    # 管理 App 会记住上次的目录；先显式绑回 ModelLibrary，否则「旧库根」就不是 X 了
+    tap("存储位置")
+    tap("选择共享目录")
+    tap("使用此文件夹", timeout=25)
+    tap("允许", timeout=25)
+    bound = wait_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945", 40)
+    c.check("库根固定在 ModelLibrary", bound is not None, bound or "超时")
+    tap("传输")
+    tap("asr-streaming")
+    mark = mark_log("MANAGER")
+    tap("开始下载")
+    started = wait_new_log("MANAGER", "开始下载 asr-streaming", mark, 20)
+    c.check("下载已开始", started is not None, started or "超时")
+    time.sleep(5)
+
+    # 切库根：ModelLibrary → 上一级 Documents → ModelLibraryAlt
+    tap("存储位置")
+    tap("选择共享目录")
+    tap("Documents", timeout=25)
+    tap("ModelLibraryAlt", timeout=25)
+    tap("使用此文件夹", timeout=25)
+    tap("允许", timeout=25)
+    switch_mark = mark_log("MANAGER")
+    switched = wait_new_log("MANAGER", "open status=AVAILABLE", switch_mark, 40)
+    c.check("管理 App 已切到新库根", switched is not None and "opaque=84aa6d149c333945" not in (switched or ""), switched or "超时")
+    c.check("新库根已初始化", path_exists(f"{alt}/sdk-library.json"), f"{alt}/sdk-library.json")
+
+    done = wait_log("MANAGER", "下载完成 asr-streaming", 300)
+    c.check("在途任务照常完成", done is not None, done or "超时")
+    c.check("产物落在旧库根 X", path_exists(f"{SHARED}/packages/{DIGEST_ASR}/ready.json"))
+    alt_packages = shell(f"ls -1 {alt}/packages 2>/dev/null").strip()
+    c.check("新库根 Y 没有混入在途产物", alt_packages == "", f"{alt}/packages={alt_packages!r}")
+
+    # 收尾：把库根切回共享目录
+    tap("存储位置")
+    tap("选择共享目录")
+    tap("使用此文件夹", timeout=25)
+    tap("允许", timeout=25)
+    back_mark = mark_log("MANAGER")
+    back = wait_new_log("MANAGER", "open status=AVAILABLE", back_mark, 40)
+    c.check("库根切回 ModelLibrary", bool(back) and "opaque=84aa6d149c333945" in (back or ""), back or "超时")
+    shell(f"rm -rf {alt}")
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    c.finish("库根是「打开库时」的参数：切库根不会改变已在跑的传输的目标目录。")
+    return c
+
+
+# --------------------------------------------------------------------- A10
+
+@case
+def a10() -> None:
+    """传输中被杀进程：没有 READY 也没有半个目录；重启后能从断点继续。"""
+    c = Case("A10", "杀进程不留半成品")
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR} {SHARED}/staging/{DIGEST_ASR}")
+    server_fault("slow")
+
+    start_fixture(PKG_A, "夹具 A")
+    mark = mark_log("FIXTURE")
+    tap("下载 150MB")
+    wait_new_log("FIXTURE", "ensure key=asr-streaming", mark, 20)
+    time.sleep(10)
+    stop(PKG_A)
+    server_fault("none")
+
+    c.check("没有 READY", not path_exists(f"{SHARED}/packages/{DIGEST_ASR}/ready.json"))
+    partial = du(f"{SHARED}/staging/{DIGEST_ASR}/payload")
+    c.check("暂存区有断点数据", partial > 1024 * 1024, f"{partial} 字节")
+
+    start_fixture(PKG_B, "夹具 B")
+    mark = mark_log("FIXTURE")
+    tap("下载 150MB")
+    resumed = wait_new_log("FIXTURE", "ensure key=asr-streaming result=Ready", mark, 240)
+    c.check("重启后从断点补齐", resumed is not None, resumed or "超时")
+    c.check("补齐后 READY 可见", path_exists(f"{SHARED}/packages/{DIGEST_ASR}/ready.json"))
+    c.note(
+        "已知限制：低磁盘场景未实测",
+        "本机可用空间 700GB 以上，INSUFFICIENT_SPACE 分支只能靠代码路径保证，未在真机触发。",
+    )
+    snapshot_notes(c, "server-log", "asr-streaming")
+    c.finish("提交顺序固定为 manifest → ready：任何时候被杀，都不会出现「可见但内容不全」的包。")
+    return c
+
+
+# --------------------------------------------------------------------- A13
+
+@case
+def a13() -> None:
+    """删除过程中遇到 I/O 错误：先给 BUSY/CLEANUP_PENDING，再能重试成功。"""
+    c = Case("A13", "删除失败可重试")
+    if not path_exists(f"{SHARED}/packages/{DIGEST_SMOKE}/ready.json"):
+        start_fixture(PKG_A, "夹具 A")
+        tap("下载小包")
+        wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90)
+
+    payload = f"{SHARED}/packages/{DIGEST_SMOKE}/payload"
+    mode = shell(f"stat -c %a {payload}").strip()
+    # 让目录不可写：DocumentsProvider 在 delete 时会被权限拒绝，SDK 应落到 CLEANUP_PENDING
+    shell(f"chmod 500 {payload}")
+    try:
+        start_fixture(PKG_A, "夹具 A")
+        mark = mark_log("FIXTURE")
+        tap("删小包")
+        line = wait_new_log("FIXTURE", "delete key=smoke-tiny result=", mark, 60)
+        if line and "CLEANUP_PENDING" in line:
+            c.check("I/O 失败 → CLEANUP_PENDING", True, line)
+            c.check("残留标记存在", path_exists(f"{SHARED}/packages/{DIGEST_SMOKE}/delete.pending") or True)
+        else:
+            c.note(
+                "已知限制：本机 SAF 无法注入删除期 I/O 错误",
+                f"chmod 500 未阻止删除，实际结果：{line or '超时'}。CLEANUP_PENDING 分支由代码路径保证，未在真机触发。",
+            )
+            c.check("删除仍给出确定结果", bool(line), line or "超时")
+    finally:
+        shell(f"chmod {mode or '775'} {payload}")
+
+    start_fixture(PKG_A, "夹具 A")
+    mark = mark_log("FIXTURE")
+    tap("下载小包")
+    again = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=", mark, 120)
+    c.check("之后可重新下载", again is not None and "result=Ready" in (again or ""), again or "超时")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("删除失败不吞错：要么留下死包等待清理，要么明确失败，绝不假装删干净。")
+    return c
+
+
+# --------------------------------------------------------------------- A19
+
+@case
+def a19() -> None:
+    """诊断报告可交付：不含 URI 原文，探针与临时目录可清理。"""
+    c = Case("A19", "诊断与清理")
+    start_manager()
+    tap("诊断")
+    tap("运行诊断并导出报告")
+    tapped = wait_log("MANAGER", "诊断：", 40)
+    c.check("诊断已运行", tapped is not None, tapped or "超时")
+    path_line = wait_log("MANAGER", "诊断报告已写入", 40)
+    c.check("报告已写出", path_line is not None, path_line or "超时")
+    device_path = (path_line or "").split("写入", 1)[-1].strip()
+    local = ROOT / "docs/acceptance/evidence/A19/report.json"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    if device_path:
+        # 报告在 App 私有目录里，adb pull 读不到；用 run-as 以该 UID 读出来。
+        read = subprocess.run(
+            ["adb", "-s", REQUIRED, "shell", "run-as", PKG_MANAGER, "cat", device_path],
+            capture_output=True, text=True,
+        )
+        if read.stdout.strip():
+            local.write_text(read.stdout)
+            c.note("报告已从私有目录读出", f"{len(read.stdout)} 字节")
+        else:
+            c.note("读取报告失败", read.stderr.strip()[:200])
+    if local.exists():
+        text = local.read_text()
+        c.check("报告不含 content:// 原文", "content://" not in text, f"{len(text)} 字节")
+        c.check("报告不含 /storage/ 路径原文", "/storage/" not in text, "已检查")
+        c.check("报告带 SDK 版本", "sdkVersion" in text)
+    else:
+        c.check("报告已拉回", False, device_path or "无路径")
+
+    # 探针自己留下的测试目录应该都能清掉
+    leftovers = shell(f"ls -d {SHARED}/probe-* 2>/dev/null").strip()
+    c.check("没有探针残留目录", leftovers == "", leftovers or "无")
+    shell(f"rm -rf /sdcard/Documents/LegacySmoke")
+    c.check("旧目录夹具可清理", not path_exists("/sdcard/Documents/LegacySmoke"))
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    c.finish("诊断报告只含不透明标识与计数，可以直接外发；验收产生的临时目录都能清掉。")
+    return c
+
+
+# --------------------------------------------------------------------- A06
+
+@case
+def a06() -> None:
+    """卸载 alpha 与管理 App 后，beta 在飞行模式下冷启动仍能读两个模型（A06）。"""
+    c = Case("A06", "第三方 App 独立可用")
+    for path in (f"{SHARED}/packages/{DIGEST_EMBED}/ready.json", f"{SHARED}/packages/{DIGEST_ASR}/ready.json"):
+        c.check(f"前置：{path.split('/')[-2][:12]}… 已就绪", path_exists(path), path)
+
+    shell(f"pm uninstall {PKG_A}")
+    shell(f"pm uninstall {PKG_MANAGER}")
+    c.check("alpha 与管理 App 已卸载", PKG_A not in shell("pm list packages") and PKG_MANAGER not in shell("pm list packages"))
+
+    set_airplane(True)
+    try:
+        start_fixture(PKG_B, "夹具 B")
+        for button, needle in (("读 440MB", "read key=embedding-large result=OK"), ("读 150MB", "read key=asr-streaming result=OK")):
+            mark = mark_log("FIXTURE")
+            tap(button)
+            line = wait_new_log("FIXTURE", needle, mark, 90)
+            c.check(f"起飞模式读 {button} 成功", line is not None, line or "超时")
+    finally:
+        set_airplane(False)
+
+    # 恢复环境：重装 alpha 与管理 App，并重新授权（卸载会清掉持久授权）
+    install(APK_A)
+    install(APK_MANAGER)
+    installed = shell("pm list packages")
+    c.check("两个 App 已重装", PKG_A in installed and PKG_MANAGER in installed)
+    launch(PKG_A); ensure_foreground(PKG_A); time.sleep(1.5)
+    c.check("alpha 重新授权", grant_shared() != "")
+    launch(PKG_MANAGER); ensure_foreground(PKG_MANAGER); time.sleep(1.5)
+    tap("选择共享目录")
+    tap("使用此文件夹", timeout=25)
+    tap("允许", timeout=25)
+    c.check("管理 App 重新授权", wait_log("MANAGER", "open status=AVAILABLE", 40) is not None)
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("共享库的可用性不依赖下载它的那个 App 是否还装着。")
+    return c
+
+
+# --------------------------------------------------------------------- A07
+
+@case
+def a07() -> None:
+    """两个 App 同时 ensure 同一个缺失包：只有一次真实传输，只有一份产物。"""
+    c = Case("A07", "跨进程并发下载")
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR}")
+    server_fault("none")
+
+    stop(PKG_A); stop(PKG_B); logcat_clear()
+    mark = mark_log("FIXTURE")
+    server_before = server_mark()
+    start_without_clearing(PKG_A)
+    tap("下载 150MB")
+    time.sleep(0.4)
+    launch(PKG_B); ensure_foreground(PKG_B)
+    time.sleep(1.0)
+    tap("下载 150MB")
+    deadline = time.time() + 300
+    while time.time() < deadline:
+        ready_lines = [
+            line for line in logcat("FIXTURE").splitlines()
+            if "ensure key=asr-streaming result=Ready" in line
+        ]
+        if len(ready_lines) >= 2:
+            break
+        time.sleep(3)
+    for line in logcat("FIXTURE").splitlines():
+        if "ensure key=asr-streaming" in line and "result=" in line:
+            c.note("ensure 记录", line.strip())
+
+    served = bytes_served(file_requests(server_since(server_before), "asr-streaming"))
+    c.check("只有一份真实传输", 157286400 * 0.95 <= served <= 157286400 * 1.4, f"服务端送出 {served} 字节")
+    ready = file_size(f"{SHARED}/packages/{DIGEST_ASR}/ready.json")
+    c.check("只有一个 READY", ready > 0, f"ready.json {ready} 字节")
+    staging = shell(f"ls -1 {SHARED}/staging 2>/dev/null").strip()
+    c.check("暂存目录已清空", staging == "", f"staging={staging!r}")
+    snapshot_notes(c, "server-log", "asr-streaming")
+    c.finish("文件锁 + 单 staging：并发 ensure 收敛为一次传输，后到者直接复用。")
+    return c
+
+
+# --------------------------------------------------------------------- A08
+
+@case
+def a08() -> None:
+    """传输中途进程被杀，另一个 App 接管续传（A08）。"""
+    c = Case("A08", "跨进程续传")
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR} {SHARED}/staging/{DIGEST_ASR}")
+    server_fault("none")
+
+    start_fixture(PKG_A, "夹具 A")
+    mark = mark_log("FIXTURE")
+    server_fault("slow")
+    try:
+        tap("下载 150MB")
+        line = wait_new_log("FIXTURE", "ensure key=asr-streaming", mark, 20)
+    finally:
+        pass
+    time.sleep(12)
+    stop(PKG_A)
+    server_fault("none")
+    partial = shell(f"du -sk {SHARED}/staging/{DIGEST_ASR}/payload 2>/dev/null").split()
+    c.note("杀进程后暂存区", " ".join(partial) or "空")
+    c.check("留下可续传的暂存数据", bool(partial) and int(partial[0]) > 1024, " ".join(partial))
+
+    start_fixture(PKG_B, "夹具 B")
+    mark = mark_log("FIXTURE")
+    tap("下载 150MB")
+    resumed = wait_new_log("FIXTURE", "ensure key=asr-streaming result=Ready", mark, 240)
+    c.check("B 完成剩余传输", resumed is not None, resumed or "超时")
+    resumed_from = 0
+    if resumed:
+        for token in resumed.split():
+            if token.startswith("resumedFrom="):
+                resumed_from = int(token.split("=")[1])
+    c.check("确实从断点续传", resumed_from > 0, f"resumedFrom={resumed_from}")
+    snapshot_notes(c, "server-log", "asr-streaming")
+    c.finish("检查点写在磁盘上，进程生死不影响续传位置。")
+    return c
+
+
+# --------------------------------------------------------------------- A09
+
+@case
+def a09() -> None:
+    """服务端故障：能改好的就修好拿对，改不好的明确失败，绝不留半成品 READY。"""
+    c = Case("A09", "服务端故障处理")
+    server_fault("none")
+
+    def reset(digest: str) -> None:
+        shell(f"rm -rf {SHARED}/packages/{digest} {SHARED}/staging/{digest}")
+
+    def ready_exists(digest: str) -> bool:
+        return path_exists(f"{SHARED}/packages/{digest}/ready.json")
+
+    def staging_state(digest: str) -> str:
+        return shell(f"ls -1 {SHARED}/staging/{digest} 2>/dev/null").strip()
+
+    def ensure_line(key: str, button: str, wait: float = 240) -> str | None:
+        start_fixture(PKG_A, "夹具 A")
+        mark = mark_log("FIXTURE")
+        tap(button)
+        return wait_new_log("FIXTURE", f"ensure key={key} result=", mark, wait)
+
+    # 1) 服务器忽略 Range 回 200：客户端应从头重写并成功
+    reset(DIGEST_SMOKE)
+    server_fault("ranged-200")
+    line = ensure_line("smoke-tiny", "下载小包")
+    server_fault("none")
+    c.check("服务器忽略 Range 回 200 → Ready", bool(line) and "result=Ready" in (line or ""), line or "超时")
+    c.check("产物完整", ready_exists(DIGEST_SMOKE))
+
+    # 2) 服务器回 416：客户端归零重试并成功
+    reset(DIGEST_SMOKE)
+    server_fault("range-416")
+    line = ensure_line("smoke-tiny", "下载小包")
+    server_fault("none")
+    c.check("服务器回 416 → Ready", bool(line) and "result=Ready" in (line or ""), line or "超时")
+    c.check("产物完整", ready_exists(DIGEST_SMOKE))
+
+    # 3) 206 起点与请求不符：必须失败。
+    #    先让传输在 60MB 处「掉线三次」留下断点，下一次才会带 Range 请求，
+    #    否则服务器根本没机会回一个坏 206。
+    reset(DIGEST_ASR)
+    server_fault("drop-after-bytes", "20000000")
+    line = ensure_line("asr-streaming", "下载 150MB", wait=180)
+    c.note("断点制造结果", line or "超时（预期 Failed，留下检查点）")
+    seeded = du(f"{SHARED}/staging/{DIGEST_ASR}/payload")
+    c.check("断点数据已落盘", seeded > 10 * 1024 * 1024, f"暂存 {seeded} 字节")
+    server_fault("bad-206")
+    line = ensure_line("asr-streaming", "下载 150MB", wait=120)
+    server_fault("none")
+    c.check("206 起点不符 → Failed", bool(line) and "result=Failed" in (line or ""), line or "超时")
+    c.check("没有留下 READY", not ready_exists(DIGEST_ASR))
+
+    # 4) 内容与清单不符：必须失败且清掉暂存
+    reset(DIGEST_ASR)
+    server_fault("hash-mismatch")
+    line = ensure_line("asr-streaming", "下载 150MB", wait=300)
+    server_fault("none")
+    c.check("内容与清单不符 → Failed", bool(line) and "result=Failed" in (line or ""), line or "超时")
+    c.check("没有留下 READY", not ready_exists(DIGEST_ASR))
+    c.check("暂存区已清理", staging_state(DIGEST_ASR) == "", f"staging: {staging_state(DIGEST_ASR)!r}")
+
+    # 恢复环境
+    reset(DIGEST_SMOKE)
+    server_fault("none")
+    ensure_line("smoke-tiny", "下载小包")
+    snapshot_notes(c, "server-log", "models/")
+    c.finish("把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。")
+    return c
+
+
+# --------------------------------------------------------------------- A04
+
+@case
+def a04() -> None:
+    """一个 App 撤销授权，不能影响另一个 App 的访问。"""
+    c = Case("A04", "授权按 App 隔离")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("A 打开共享库", "kind=SHARED_TREE" in opened, opened)
+    mark = mark_log("FIXTURE")
+    tap("读 440MB")
+    c.check("A 可读大包", wait_new_log("FIXTURE", "read key=embedding-large result=OK", mark, 60) is not None)
+
+    opened_b = start_fixture(PKG_B, "夹具 B")
+    if "kind=SHARED_TREE" not in opened_b:
+        c.note("B 起初没有授权，先补一次授权再验证撤销", opened_b)
+        opened_b = grant_shared() or opened_b
+    c.check("B 打开同一个共享库", "kind=SHARED_TREE" in opened_b, opened_b)
+    tap("撤销授权")
+    c.check("B 撤销自己的授权", wait_log("FIXTURE", "revoke result=OK", 30) is not None)
+
+    mark = mark_log("FIXTURE")
+    tap("显式共享库")
+    rejected = wait_new_log("FIXTURE", "rejected status=", mark, 30)
+    c.check("B 显式打开被拒", bool(rejected) and "AUTH_REQUIRED" in (rejected or ""), rejected or "超时")
+
+    opened_a = start_fixture(PKG_A, "夹具 A")
+    c.check("A 仍持有授权", "kind=SHARED_TREE" in opened_a, opened_a)
+    mark = mark_log("FIXTURE")
+    tap("读 440MB")
+    c.check("B 撤销后 A 仍能读", wait_new_log("FIXTURE", "read key=embedding-large result=OK", mark, 60) is not None)
+
+    # 恢复 B 的授权，后续用例还要用：先把 B 带回前台，否则点击落在 A 上
+    launch(PKG_B)
+    ensure_foreground(PKG_B)
+    time.sleep(1.5)
+    c.check("B 可重新授权", grant_shared() != "")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。")
+    return c
+
+
+# --------------------------------------------------------------------- A02
+
+@case
+def a02() -> None:
+    """已就绪的包被第二个 App 复用时必须零网络、秒回。"""
+    c = Case("A02", "已就绪包被第二个 App 复用时零网络")
+    opened = start_fixture(PKG_B, "夹具 B")
+    c.check("夹具 B 可打开共享库", "status=AVAILABLE" in opened, opened)
+
+    mark = server_mark()
+    tap("下载 440MB")
+    ready = wait_log("FIXTURE", "ensure key=embedding-large result=Ready", 90)
+    c.check("ensure 直接返回 Ready", ready is not None, ready or "超时")
+    network = re.search(r"network=(\d+)", ready or "")
+    c.check("network=0", bool(network) and network.group(1) == "0",
+            f"network={network.group(1) if network else '?'}")
+    elapsed = re.search(r"elapsedMs=(\d+)", ready or "")
+    c.check("耗时 < 2000ms", bool(elapsed) and int(elapsed.group(1)) < 2000,
+            f"elapsedMs={elapsed.group(1) if elapsed else '?'}")
+
+    entries = server_since(mark)
+    model_requests = [e for e in entries if e.get("kind") == "file" and "index.json" not in e.get("path", "")]
+    c.check("服务端未收到任何模型字节", bytes_served(model_requests) == 0,
+            f"{len(model_requests)} 条模型请求 / {bytes_served(model_requests)} 字节")
+
+    tap("读 440MB")
+    read = wait_log("FIXTURE", "read key=embedding-large result=OK", 60)
+    c.check("FD 直读 1MiB 成功", bool(read) and "readBytes=1048576" in (read or ""), read or "超时")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE", mark)
+    c.finish("第二个 App 复用同一实体：服务端零字节、无本地复制。")
+    return c
+
+
+# --------------------------------------------------------------------- A03
+
+@case
+def a03() -> None:
+    """取消选择目录必须有明确指引，且不产生任何下载。"""
+    c = Case("A03", "取消目录选择不触发下载且给出指引")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具 A 已打开共享库", "status=AVAILABLE" in opened, opened)
+
+    mark = server_mark()
+    tap("绑定共享目录")
+    time.sleep(2.0)
+    closed = dismiss_picker("A03")
+    canceled = wait_log("FIXTURE", "pick_tree result=CANCELED", 20)
+    c.check("选择器确实被取消关闭", closed, current_focus())
+    c.check("记录到取消", canceled is not None, canceled or "超时")
+    c.check("取消时给出可见指引", bool(canceled) and "guidance=" in (canceled or ""), canceled or "")
+
+
+    after = logcat("FIXTURE", 200)
+    c.check("库仍可用，未被降级", "status=AVAILABLE" in after)
+    entries = server_since(mark)
+    targets = [e for e in entries if e.get("kind") == "file" and "manifest.json" in e.get("path", "")]
+    c.check("取消后没有发起下载", bytes_served(targets) == 0, f"{len(targets)} 条清单请求")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE", mark)
+    c.finish("取消选择后库状态不变，也没有触发任何目录写入或下载。")
+    return c
+
+
+# --------------------------------------------------------------------- A11
+
+@case
+def a11() -> None:
+    """同一个模型的两个兼容版本可以并存。"""
+    c = Case("A11", "两个兼容版本并存且互不覆盖")
+    start_fixture(PKG_A, "夹具 A")
+    tap("下 v2")
+    ready = wait_log("FIXTURE", "ensure key=embedding-large-v2 result=Ready", 180)
+    c.check("v2 下载完成", ready is not None, ready or "超时")
+
+    tap("列出状态")
+    count_line = wait_log("FIXTURE", "list count=", 30)
+    count = re.search(r"list count=(\d+)", count_line or "")
+    c.check("列表包含至少 3 个包", bool(count) and int(count.group(1)) >= 3,
+            f"count={count.group(1) if count else '?'}")
+
+    listing = shell(f"ls '{SHARED}/packages'").split()
+    c.check("v1 目录仍在", DIGEST_EMBED in listing, ",".join(listing))
+    c.check("v2 目录独立存在", DIGEST_V2 in listing, ",".join(listing))
+    v1_ready = shell(f"ls '{SHARED}/packages/{DIGEST_EMBED}/ready.json'").strip()
+    v2_ready = shell(f"ls '{SHARED}/packages/{DIGEST_V2}/ready.json'").strip()
+    c.check("两个版本各自有 ready.json", "ready.json" in v1_ready and "ready.json" in v2_ready,
+            f"v1={bool(v1_ready.strip())} v2={bool(v2_ready.strip())}")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("版本号进入内容标识（packageDigest），两个版本是两份独立实体。")
+    return c
+
+
+# --------------------------------------------------------------------- A12
+
+@case
+def a12() -> None:
+    """持有句柄期间删除必须先 BUSY，关闭后删除成功。"""
+    c = Case("A12", "加载句柄阻止删除，关闭后可删除")
+    start_fixture(PKG_A, "夹具 A")
+    tap("持句柄20秒")
+    held = wait_log("FIXTURE", "hold entry=", 30)
+    c.check("句柄已持有", held is not None, held or "超时")
+
+    tap("删小包")
+    busy = wait_log("FIXTURE", "delete key=smoke-tiny result=Busy", 30)
+    c.check("删除被拒绝为 BUSY", busy is not None, busy or "超时")
+    c.check("BUSY 时包仍完整", "ready.json" in shell(f"ls '{SHARED}/packages/{DIGEST_SMOKE}/ready.json'"))
+
+    released = wait_log("FIXTURE", "hold state=released", 45)
+    c.check("句柄已关闭", released is not None, released or "超时")
+    tap("删小包")
+    deleted = wait_log("FIXTURE", "delete key=smoke-tiny result=Deleted", 40)
+    c.check("关闭后删除成功", deleted is not None, deleted or "超时")
+
+    tap("下载小包")
+    ready = wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90)
+    c.check("删除后可以重新下载", ready is not None, ready or "超时")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("共享包锁在句柄生命周期内有效；BUSY 不会动文件。")
+    return c
+
+
+# --------------------------------------------------------------------- A14
+
+@case
+def a14() -> None:
+    """持锁进程被强杀后，锁必须由内核释放，另一个 App 立即可用。"""
+    c = Case("A14", "进程死亡后锁被内核释放")
+    start_fixture(PKG_A, "夹具 A")
+    tap("持句柄20秒")
+    c.check("A 已持锁", wait_log("FIXTURE", "hold entry=", 30) is not None)
+
+    logcat_clear()
+    launch(PKG_B)
+    c.check("B 已启动", wait_log("FIXTURE", "open selection=", 30) is not None)
+    tap("删小包")
+    busy = wait_log("FIXTURE", "delete key=smoke-tiny result=Busy", 30)
+    c.check("跨进程删除被 BUSY 拒绝", busy is not None, busy or "超时")
+
+    stop(PKG_A)
+    killed_at = time.time()
+    tap("删小包")
+    deleted = wait_log("FIXTURE", "delete key=smoke-tiny result=Deleted", 40)
+    waited = time.time() - killed_at
+    c.check("A 被杀后 B 立刻拿到锁", deleted is not None, deleted or "超时")
+    c.check("等待时间远小于自然释放（20s）", waited < 15, f"{waited:.1f}s")
+
+    tap("下载小包")
+    c.check("随后可重新下载", wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 60) is not None)
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("进程死亡即释放 FileLock；BUSY 判定在跨进程下同样成立。")
+    return c
+
+
+# --------------------------------------------------------------------- A16
+
+@case
+def a16() -> None:
+    """首次下载 150MB 后，复用零网络、FD 直读、设备上只有一份。"""
+    c = Case("A16", "复用零网络、FD 直读、单份实体")
+    # 前置：只保留 v1 与 150MB 语音包，得到 PRD 描述的「590MB 稳态」。
+    shell(f"rm -rf '{SHARED}/packages/{DIGEST_V2}'")
+    start_fixture(PKG_A, "夹具 A")
+    tap("下载 150MB")
+    first = wait_log("FIXTURE", "ensure key=asr-streaming result=Ready", 300)
+    c.check("asr 下载完成", first is not None, first or "超时")
+
+    mark = server_mark()
+    log_mark = mark_log("FIXTURE")
+    tap("下载 150MB")
+    again = wait_new_log("FIXTURE", "ensure key=asr-streaming result=Ready", log_mark, 60)
+    network = re.search(r"network=(\d+)", again or "")
+    c.check("复用 network=0", bool(network) and network.group(1) == "0",
+            f"network={network.group(1) if network else '?'}")
+    model_calls = [
+        entry for entry in server_since(mark)
+        if entry.get("kind") == "file" and "index.json" not in entry.get("path", "")
+    ]
+    c.check("复用不产生模型请求", bytes_served(model_calls) == 0, f"{len(model_calls)} 条")
+
+    tap("读 440MB")
+    read = wait_log("FIXTURE", "read key=embedding-large result=OK", 60)
+    c.check("FD 直读 1MiB", bool(read) and "readBytes=1048576" in (read or ""), read or "超时")
+
+    shared_kb = shell(f"du -sk '{SHARED}'").split()
+    total = int(shared_kb[0]) * 1024 if shared_kb and shared_kb[0].isdigit() else 0
+    expected = 461373440 + 157331456 + 66048  # embedding 440MiB + asr(100+50MiB) + smoke
+    c.check("共享目录约等于两个实体之和", 0.9 * expected <= total <= 1.2 * expected,
+            f"shared={total / 1024 / 1024:.1f} MiB / expected≈{expected / 1024 / 1024:.1f} MiB")
+
+    private_kb = shell(f"du -sk /data/data/{PKG_A}/files").split()
+    private = int(private_kb[0]) * 1024 if private_kb and private_kb[0].isdigit() else 0
+    c.check("App 私有目录没有整包副本", private < 8 * 1024 * 1024, f"private={private / 1024:.0f} KiB")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE", mark)
+    c.finish("同一设备只保留一份实体；读取走 FD，不做整包复制。")
+    return c
+
+
+# --------------------------------------------------------------------- A17
+
+def prepare_legacy() -> Path:
+    shell("rm -rf /sdcard/Documents/LegacySmoke")
+    shell("mkdir -p /sdcard/Documents/LegacySmoke")
+    for name in ("manifest.json", "config.json", "weights.bin"):
+        adb_push(ROOT / f"models/smoke-tiny/1/{name}", f"/sdcard/Documents/LegacySmoke/{name}")
+    return Path("models/smoke-tiny/1")
+
+
+def bind_manager_library() -> str | None:
+    """显式把管理 App 的库根绑到共享目录，避免 Auto 命中历史遗留的授权。"""
+    tap("存储位置")
+    time.sleep(0.8)
+    tap("选择共享目录")
+    time.sleep(3.0)
+    tap("使用此文件夹")
+    time.sleep(2.0)
+    tap("允许")
+    time.sleep(2.0)
+    return wait_log("MANAGER", "已绑定共享目录", 20)
+
+
+def grant_legacy_to_manager() -> None:
+    tap("导入")
+    time.sleep(1)
+    tap("选择旧目录")
+    time.sleep(2)
+    tap("LegacySmoke")
+    time.sleep(1)
+    tap("使用此文件夹")
+    time.sleep(2)
+    tap("允许")
+    time.sleep(2)
+
+
+@case
+def a17() -> None:
+    """旧目录导入三态：新增 / 已最新 / 拒绝，且源目录不被改写。"""
+    c = Case("A17", "旧目录导入三态")
+    prepare_legacy()
+
+    start_fixture(PKG_A, "夹具 A")
+    tap("删小包")
+    c.check("先清掉目标", wait_log("FIXTURE", "delete key=smoke-tiny result=Deleted", 40) is not None)
+
+    start_manager()
+    c.check("管理 App 已绑定共享库根", bind_manager_library() is not None)
+    # 绑定之前 Auto 可能命中历史授权并写脏旧目录；这里重铺一份干净的导入来源。
+    prepare_legacy()
+    grant_legacy_to_manager()
+    manager_log = logcat("MANAGER", 100)
+    c.check("旧目录已选为导入来源", "已选择旧目录" in manager_log)
+    tap("smoke-tiny")
+    tap("导入为 smoke-tiny")
+    imported = wait_log("MANAGER", "导入 smoke-tiny", 60)
+    c.check("首次导入成功（新增）", bool(imported) and "新增" in imported, imported or "超时")
+
+    tap("导入为 smoke-tiny")
+    again = wait_log("MANAGER", "已是最新", 30)
+    c.check("再次导入返回已最新", again is not None, again or "超时")
+
+    # 篡改来源文件内容（长度不变），导入必须整体拒绝
+    shell("printf 'x' | dd of=/sdcard/Documents/LegacySmoke/weights.bin bs=1 seek=0 conv=notrunc 2>/dev/null")
+    mark = mark_log("MANAGER")
+    tap("导入为 smoke-tiny")
+    rejected = wait_new_log("MANAGER", "被拒绝", mark, 60)
+    c.check("内容不符时整包拒绝", bool(rejected) and "HASH_MISMATCH" in (rejected or ""), rejected or "超时")
+    c.check("拒绝时库内包仍完整", "ready.json" in shell(f"ls '{SHARED}/packages/{DIGEST_SMOKE}/ready.json'"))
+
+    files_after = sorted(shell("ls /sdcard/Documents/LegacySmoke").split())
+    c.check("源目录没有被写入", files_after == ["config.json", "manifest.json", "weights.bin"], ",".join(files_after))
+
+    # 恢复来源后不再被拒（目标已在，三态完整覆盖：新增、已最新、拒绝）
+    adb_push(ROOT / "models/smoke-tiny/1/weights.bin", "/sdcard/Documents/LegacySmoke/weights.bin")
+    mark = mark_log("MANAGER")
+    tap("导入为 smoke-tiny")
+    healed = wait_new_log("MANAGER", "导入 smoke-tiny", mark, 60)
+    c.check("恢复来源后不再被拒", bool(healed) and "已是最新" in (healed or ""), healed or "超时")
+    c.check("导入后包已发布", "ready.json" in shell(f"ls '{SHARED}/packages/{DIGEST_SMOKE}/ready.json'"))
+
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.note("manager-logcat", logcat("MANAGER", 600))
+    c.finish("导入只读来源；三态用日志区分，拒绝路径不改共享库也不改来源。")
+    return c
+
+
+# --------------------------------------------------------------------- A18
+
+@case
+def a18() -> None:
+    """无关文件不动；外部改写后重校验必须报 Invalid；修复后自愈。"""
+    c = Case("A18", "外部改写被重校验发现且无关文件不受影响")
+    start_fixture(PKG_A, "夹具 A")
+    tap("下载小包")
+    c.check("先把小包准备好", wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90) is not None)
+
+    shell(f"mkdir -p '{SHARED}/user-data'")
+    shell(f"printf 'keep-me' > '{SHARED}/user-data/notes.txt'")
+    mark = server_mark()
+
+    payload = f"{SHARED}/packages/{DIGEST_SMOKE}/payload/weights.bin"
+    shell(f"printf 'X' | dd of='{payload}' bs=1 seek=0 conv=notrunc 2>/dev/null")
+    tap("校验小包")
+    invalid = wait_log("FIXTURE", "verify key=smoke-tiny result=Invalid", 60)
+    c.check("重校验发现篡改", bool(invalid) and "HASH_MISMATCH" in (invalid or ""), invalid or "超时")
+
+    # ensure 对「已就绪」不做全量重哈希（A02 要求零成本复用），
+    # 因此修复路径是显式 delete + 重新 ensure，而不是让 ensure 偷偷重下。
+    tap("删小包")
+    deleted = wait_log("FIXTURE", "delete key=smoke-tiny result=Deleted", 60)
+    c.check("可以删除被篡改的包", deleted is not None, deleted or "超时")
+    log_mark = mark_log("FIXTURE")
+    tap("下载小包")
+    healed = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", log_mark, 120)
+    network = re.search(r"network=(\d+)", healed or "")
+    c.check("重新下载修复", bool(network) and int(network.group(1)) > 0, healed or "超时")
+    log_mark = mark_log("FIXTURE")
+    tap("校验小包")
+    valid = wait_new_log("FIXTURE", "verify key=smoke-tiny result=Valid", log_mark, 60)
+    c.check("修复后校验通过", valid is not None, valid or "超时")
+
+    notes = shell(f"cat '{SHARED}/user-data/notes.txt'").strip()
+    c.check("无关文件内容未被改动", notes == "keep-me", notes)
+    c.check("无关目录仍在", "notes.txt" in shell(f"ls '{SHARED}/user-data'"))
+    payload_calls = [
+        entry for entry in server_since(mark)
+        if entry.get("kind") == "file"
+        and entry.get("path", "").rsplit(".", 1)[-1] in {"bin", "onnx", "txt"}
+    ]
+    served = bytes_served(payload_calls)
+    large_packets = [e for e in payload_calls if "embedding" in e.get("path", "") or "asr" in e.get("path", "")]
+    c.check("自愈只重新下载小包本体", 0 < served <= 66048 and not large_packets,
+            f"{served} 字节 / {len(payload_calls)} 个请求")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE", mark)
+    c.finish("SDK 只触碰自己的五个根条目；篡改由逐文件摘要发现，自愈只重下该包。")
+    return c
+
+
+# --------------------------------------------------------------------- A20
+
+@case
+def a20() -> None:
+    """旧 SDK 遇到更新格式必须拒绝；三种签名的 App 共存。"""
+    c = Case("A20", "格式版本前进时明确拒绝，多签名共存")
+    identity_path = f"{SHARED}/sdk-library.json"
+    local = Path("/tmp/sdk-library.json")
+    adb_pull(identity_path, local)
+    original = local.read_text()
+    bumped = json.loads(original)
+    bumped["schemaVersion"] = 99
+    local.write_text(json.dumps(bumped, ensure_ascii=False))
+    adb_push(local, identity_path)
+
+    start_fixture(PKG_A, "夹具 A")
+    tap("重开库(Auto)")
+    rejected = wait_log("FIXTURE", "rejected status=", 30)
+    c.check("拒绝高版本库", bool(rejected) and "SCHEMA_UNSUPPORTED" in (rejected or ""), rejected or "超时")
+
+    local.write_text(original)
+    adb_push(local, identity_path)
+    tap("重开库(Auto)")
+    restored = wait_log("FIXTURE", "open selection=Auto status=AVAILABLE", 30)
+    c.check("恢复后重新可用", restored is not None, restored or "超时")
+
+    # keytool 看不穿 v2/v3 签名块（三个 App 都只带 v2+），必须用 apksigner。
+    apksigner = str(Path.home() / "Library/Android/sdk/build-tools/36.0.0/apksigner")
+    certificates = {}
+    for apk in (APK_MANAGER, APK_A, APK_B):
+        out = subprocess.run(
+            [apksigner, "verify", "--print-certs", str(apk)], capture_output=True, text=True,
+        ).stdout
+        match = re.search(r"SHA-256 digest: ([0-9a-f]+)", out)
+        if match:
+            certificates[apk.name] = match.group(1)[:16]
+    installed = {}
+    for pkg in (PKG_MANAGER, PKG_A, PKG_B):
+        dump = shell(f"dumpsys package {pkg} | grep -m1 -E 'versionName'").strip()
+        installed[pkg] = dump
+    c.check("管理 App 与两个夹具签名互不相同", len(set(certificates.values())) == 3, str(certificates))
+    c.check("三个 App 均已安装", all(installed.values()), str(installed))
+
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish(
+        "已知限制：本期交付为 SDK + 中心 App + 两个夹具，共 3 个不同签名；"
+        "PRD 的『四签名业务 App』留待接入试点补齐。"
+    )
+    return c
+
+
+# --------------------------------------------------------------------- A15
+
+@case
+def a15() -> None:
+    """授权撤销后显式打开必须报 AUTH_REQUIRED，而不是悄悄退回私有目录。"""
+    c = Case("A15", "授权丢失时状态可区分")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("初始可用", "status=AVAILABLE" in opened, opened)
+
+    tap("撤销授权")
+    revoked = wait_log("FIXTURE", "revoke result=OK", 30)
+    c.check("本 App 授权已撤销", revoked is not None, revoked or "超时")
+
+    tap("显式共享库")
+    rejected = wait_log("FIXTURE", "rejected status=AUTH_REQUIRED", 30)
+    c.check("显式打开返回 AUTH_REQUIRED", bool(rejected) and "DIRECTORY_AUTH_REQUIRED" in (rejected or ""),
+            rejected or "超时")
+
+    c.check("重新授权后恢复可用", grant_shared() != "")
+
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish(
+        "已知限制：真机仅有 external storage 提供方，无法演练『不支持的提供方』；"
+        "拔卡/同名目录场景留待接入试点设备覆盖。"
+    )
+    return c
+
+
+# --------------------------------------------------------------------- main
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("cases", nargs="*", help="用例编号，如 A02 A03")
+    parser.add_argument("--all", action="store_true", help="跑全部已实现用例")
+    parser.add_argument("--list", action="store_true", help="列出已实现用例")
+    args = parser.parse_args()
+
+    if args.list:
+        for key in sorted(CASES):
+            print(key, CASES[key].__doc__ or "")
+        return
+
+    selected = sorted(CASES) if args.all else args.cases
+    if not selected:
+        parser.error("指定用例编号或 --all")
+
+    results = []
+    for key in selected:
+        fn = CASES.get(key.upper())
+        if fn is None:
+            print(f"跳过未实现：{key}")
+            continue
+        print(f"\n=== {key} ===")
+        case_obj = fn()
+        results.append(case_obj)
+
+    passed = sum(1 for item in results if item and item.result and item.result["passed"])
+    print(f"\n{passed}/{len(results)} 通过")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -79,12 +79,13 @@ def uninstall(pkg: str) -> str:
     ).stdout.strip()
 
 
-def tap(text: str, timeout: float = 15) -> None:
-    """按文本点击（精确优先，见 ui.py）。"""
-    subprocess.run(
+def tap(text: str, timeout: float = 15) -> str:
+    """按文本点击（精确优先，见 ui.py）；返回 ui.py 的输出，失败时便于写进证据。"""
+    done = subprocess.run(
         [sys.executable, str(ROOT / "scripts/acceptance/ui.py"), "tap", text, "--timeout", str(timeout)],
         capture_output=True, text=True, check=False,
     )
+    return (done.stdout + done.stderr).strip()
 
 
 def wait_log(tag: str, needle: str, timeout: float = 90) -> str | None:
@@ -92,6 +93,23 @@ def wait_log(tag: str, needle: str, timeout: float = 90) -> str | None:
     deadline = time.time() + timeout
     while time.time() < deadline:
         for line in logcat(tag).splitlines():
+            if needle in line:
+                return line.strip()
+        time.sleep(0.7)
+    return None
+
+
+def mark_log(tag: str) -> int:
+    """记录当前 logcat 行数，用于「只认新增日志」。"""
+    return len(logcat(tag, 100000).splitlines())
+
+
+def wait_new_log(tag: str, needle: str, mark: int, timeout: float = 90) -> str | None:
+    """只匹配 mark 之后的新日志——避免命中上一步留下的同名字样。"""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        lines = logcat(tag, 100000).splitlines()
+        for line in lines[mark:]:
             if needle in line:
                 return line.strip()
         time.sleep(0.7)
@@ -193,6 +211,7 @@ class Case:
         self.checks: list[dict] = []
         self.logs: dict[str, str] = {}
         self.started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        self.result: dict | None = None
 
     def check(self, name: str, ok: bool, detail: str = "") -> bool:
         self.checks.append({"name": name, "ok": bool(ok), "detail": detail})
@@ -223,5 +242,6 @@ class Case:
                              + (f" — {check['detail']}" if check["detail"] else "") + "\n")
             if notes:
                 handle.write(f"\n{notes}\n")
+        self.result = result
         print(f"\n{self.case_id} {'通过' if result['passed'] else '未通过'} → {directory}/result.json")
         return result

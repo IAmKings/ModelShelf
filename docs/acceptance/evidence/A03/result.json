@@ -1,0 +1,44 @@
+{
+  "case": "A03",
+  "title": "取消目录选择不触发下载且给出指引",
+  "startedAt": "2026-11-26T02:28:42+0800",
+  "finishedAt": "2026-11-26T02:28:54+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "夹具 A 已打开共享库",
+      "ok": true,
+      "detail": "11-26 02:28:43.377  3577  6139 I FIXTURE : 夹具 A 02:28:43 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    },
+    {
+      "name": "选择器确实被取消关闭",
+      "ok": true,
+      "detail": "mCurrentFocus=Window{fe60fde u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}"
+    },
+    {
+      "name": "记录到取消",
+      "ok": true,
+      "detail": "11-26 02:28:52.835  3577  3577 I FIXTURE : 夹具 A 02:28:52 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
+    },
+    {
+      "name": "取消时给出可见指引",
+      "ok": true,
+      "detail": "11-26 02:28:52.835  3577  3577 I FIXTURE : 夹具 A 02:28:52 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
+    },
+    {
+      "name": "库仍可用，未被降级",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "取消后没有发起下载",
+      "ok": true,
+      "detail": "0 条清单请求"
+    }
+  ],
+  "notes": "取消选择后库状态不变，也没有触发任何目录写入或下载。",
+  "logs": {
+    "fixture-logcat": "--------- beginning of main\n11-26 02:28:43.267  3577  3577 I FIXTURE : 夹具 A 02:28:43 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 02:28:43.377  3577  6139 I FIXTURE : 夹具 A 02:28:43 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 02:28:43.612  3577  3577 I FIXTURE : 夹具 A 02:28:43 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 02:28:43.702  3577  6139 I FIXTURE : 夹具 A 02:28:43 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 02:28:52.835  3577  3577 I FIXTURE : 夹具 A 02:28:52 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择",
+    "server.jsonl": ""
+  }
+}

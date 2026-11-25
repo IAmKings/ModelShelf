@@ -1,0 +1,78 @@
+
+## A04 授权按 App 隔离 · 未通过
+
+- ✅ A 打开共享库 — 11-26 01:22:29.573 18817 21805 I FIXTURE : 夹具 A 01:22:29 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ✅ B 打开同一个共享库 — 11-26 01:22:34.939 19976 21966 I FIXTURE : 夹具 B 01:22:34 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销自己的授权
+- ❌ B 显式打开被拒 — 超时
+- ✅ A 仍持有授权 — 11-26 01:23:12.244 21042 22368 I FIXTURE : 夹具 A 01:23:12 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ❌ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 未通过
+
+- ✅ A 打开共享库 — 11-26 01:24:48.465 21872 23071 I FIXTURE : 夹具 A 01:24:48 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ❌ B 打开同一个共享库 — 11-26 01:24:53.609 22026 23220 I FIXTURE : 夹具 B 01:24:53 open selection=Auto status=AVAILABLE kind=APP_PRIVATE opaqueRoot=7d162f534e686f5b display=AppPrivate
+- ✅ B 撤销自己的授权
+- ❌ B 显式打开被拒 — 超时
+- ✅ A 仍持有授权 — 11-26 01:25:30.956 22423 23589 I FIXTURE : 夹具 A 01:25:30 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ❌ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 未通过
+
+- ✅ A 打开共享库 — 11-26 01:27:07.271 23271 24327 I FIXTURE : 夹具 A 01:27:07 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ❌ B 打开同一个共享库 — 11-26 01:27:12.354 23652 24479 I FIXTURE : 夹具 B 01:27:12 open selection=Auto status=AVAILABLE kind=APP_PRIVATE opaqueRoot=7d162f534e686f5b display=AppPrivate
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 11-26 01:28:14.057 23652 24479 I FIXTURE : 夹具 B 01:28:14 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED
+- ✅ A 仍持有授权 — 11-26 01:28:14.856 24181 25079 I FIXTURE : 夹具 A 01:28:14 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ❌ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 未通过
+
+- ✅ A 打开共享库 — 11-26 01:30:28.254 25138 26250 I FIXTURE : 夹具 A 01:30:28 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ❌ B 打开同一个共享库 — 11-26 01:30:33.322 25656 26409 I FIXTURE : 夹具 B 01:30:33 open selection=Auto status=AVAILABLE kind=APP_PRIVATE opaqueRoot=7d162f534e686f5b display=AppPrivate
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 11-26 01:31:30.957 25656 26409 I FIXTURE : 夹具 B 01:31:30 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED
+- ✅ A 仍持有授权 — 11-26 01:31:31.784 25913 27022 I FIXTURE : 夹具 A 01:31:31 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ❌ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 未通过
+
+- ✅ A 打开共享库 — 11-26 01:33:20.148 26306 28032 I FIXTURE : 夹具 A 01:33:20 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ✅ B 打开同一个共享库 — 11-26 01:33:25.356 26455 28329 I FIXTURE : 夹具 B 01:33:25 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 11-26 01:33:31.880 26455 28329 I FIXTURE : 夹具 B 01:33:31 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED
+- ✅ A 仍持有授权 — 11-26 01:33:32.617 27079 28712 I FIXTURE : 夹具 A 01:33:32 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ❌ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 通过
+
+- ✅ A 打开共享库 — 11-26 01:34:51.205 28147 29986 I FIXTURE : 夹具 A 01:34:51 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ✅ B 打开同一个共享库 — 11-26 01:34:57.172 28456 30256 I FIXTURE : 夹具 B 01:34:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 11-26 01:35:03.620 28456 30256 I FIXTURE : 夹具 B 01:35:03 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED
+- ✅ A 仍持有授权 — 11-26 01:35:04.327 28855 30676 I FIXTURE : 夹具 A 01:35:04 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ✅ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。

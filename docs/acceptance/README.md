@@ -1,0 +1,52 @@
+# 验收证据索引（v0.1.0-beta.1）
+
+每条证据都在 `evidence/<编号>/` 下：`result.json` 是机器可读的断言结果，`README.md` 是给人看的结论与原始日志摘录。
+所有用例都由 `scripts/acceptance/run_case.py` 驱动**真机**（Redmi K60 Ultra / Android 14）执行，
+事实来源只有三处：App 的 logcat、mock 服务端的字节日志、设备文件系统。
+
+复跑单个用例：
+
+```bash
+python3 scripts/mock_server.py --models models --port 8080 --log docs/acceptance/evidence/logs/server.jsonl &
+adb reverse tcp:8080 tcp:8080
+python3 scripts/acceptance/run_case.py A02
+```
+
+## 结果
+
+| 编号 | 验收点 | 结果 | 关键事实 |
+| --- | --- | --- | --- |
+| A01 | 私有库 + 飞行模式可推理 | 通过 | 撤掉 `adb reverse` 后 `read key=smoke-tiny result=OK`，服务端 0 字节 |
+| A02 | 已发布包被第二个 App 复用零网络 | 通过 | `network=0 elapsedMs=86`，服务端 0 字节，FD 直读 1 MiB |
+| A03 | 取消目录选择不触发下载 | 通过 | `pick_tree result=CANCELED guidance=…`，库状态不变，0 条清单请求 |
+| A04 | 授权按 App 隔离 | 通过 | B 撤销后 `rejected status=AUTH_REQUIRED`，A 仍能读 |
+| A05 | 切换库根不影响在途任务 | 通过 | 下载中切到 `ModelLibraryAlt`，产物仍落在旧根，新根 `packages/` 为空 |
+| A06 | 卸掉 alpha 与管理 App 后 beta 仍可用 | 通过 | 飞行模式冷启动，440MB 与 150MB 两个模型都能读 |
+| A07 | 两 App 并发 ensure 单次传输 | 通过 | 服务端共送出 157,291,226 字节（≈1×），单一 READY，staging 为空 |
+| A08 | 传输中被杀，另一 App 接管续传 | 通过 | `resumedFrom=9437184`，B 补齐成功 |
+| A09 | 服务端四种故障 | 通过 | ranged-200/416 自动修好；坏 206 → `TRANSFER_FAILED`；哈希不符 → `HASH_MISMATCH`，均无 READY |
+| A10 | 杀进程不留半成品 | 通过 | 无 READY、暂存区有断点；重启后补齐 |
+| A11 | 两个兼容版本并存 | 通过 | 两个 digest 目录各有 `ready.json`，列表 3 项 |
+| A12 | 持句柄阻止删除 | 通过 | 先 `Busy`，句柄释放后删除成功并可重下 |
+| A13 | 删除期 I/O 失败可重试 | 通过（带限制） | 本机无法注入删除期 I/O 错误，`CLEANUP_PENDING` 分支未在真机触发，见下方限制 |
+| A14 | 进程死亡后锁被内核释放 | 通过 | 跨进程 Busy → force-stop → 3.5s 内删除成功 |
+| A15 | 授权丢失时状态可区分 | 通过 | `AUTH_REQUIRED` 与「悄悄退回私有目录」明确区分；重新授权后恢复 |
+| A16 | 复用零网络 + FD 直读 + 单份实体 | 通过 | 共享目录 590.7 MiB、私有 0 KiB，复用 `network=0` |
+| A17 | 旧目录导入三态 | 通过 | 新增 / 已是最新 / 被篡改拒绝；源目录零写入 |
+| A18 | 外部改写被重校验发现 | 通过 | `verify … Invalid code=HASH_MISMATCH`；修复后自愈；无关文件 `keep-me` 不受影响 |
+| A19 | 诊断报告可交付 | 通过 | 报告 569 字节，不含 `content://` 与 `/storage/` 原文 |
+| A20 | 格式前进时明确拒绝 + 多签名共存 | 通过 | `SCHEMA_UNSUPPORTED`；三份 APK 签名 SHA-256 互不相同 |
+
+## 已知限制（在本期范围内接受，接入试点前需补）
+
+1. **A13 删除期 I/O 错误**：设备为 Android 14 + `externalstorage` 提供方，`chmod` 无法让 `DocumentsProvider` 的删除失败；
+   `CLEANUP_PENDING` 只由代码路径与单元测试保证，未在真机触发。
+2. **A15 不支持提供方 / 拔卡 / 同名目录**：真机只有系统外部存储一个提供方，这三类状态未实测。
+3. **A10 低磁盘**：本机可用 700 GB 以上，`INSUFFICIENT_SPACE` 分支未实测。
+4. **A20 四签名**：本期交付 SDK + 中心 App + 两个夹具，共 3 个不同签名；PRD 的第 4 个业务 App 签名随接入试点补齐。
+5. **Android 14 以下**：`minSdk 26` 是编译约束，实测只在 Android 14 上做过。
+
+## 未在本仓库覆盖的部分
+
+- 真实业务 App 接入（包名、最低版本、真实模型清单与 SHA-256、HTTPS 生产端点、默认目录品牌名）：
+  PRD §9.1 列为待补输入，本期用合成模型与 `http://127.0.0.1:8080` 的本机服务端完成验收。

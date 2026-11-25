@@ -46,11 +46,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    ManagerApp(controller, onPickTree = { pickTree(DEFAULT_TREE) }, onPickLegacy = { pickTree(null) })
+                    ManagerApp(
+                        controller,
+                        onPickTree = { pickTree(DEFAULT_TREE, legacy = false) },
+                        onPickLegacy = { pickTree(DOCUMENTS_ROOT, legacy = true) },
+                    )
                 }
             }
         }
-        controller.openAuto()
+        controller.openSavedOrAuto()
     }
 
     override fun onDestroy() {
@@ -74,18 +78,24 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun pickTree(initial: String?) {
+    private fun pickTree(initial: String, legacy: Boolean) {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-            if (initial != null) putExtra("android.provider.extra.INITIAL_URI", Uri.parse(initial))
+            putExtra("android.provider.extra.INITIAL_URI", Uri.parse(initial))
         }
-        if (initial != null) treePicker.launch(intent) else legacyPicker.launch(intent)
+        // 两个入口都带 INITIAL_URI，必须由调用方说明意图：
+        // 早先按 `initial != null` 分派，导致「选导入来源」也被当成「换库根」。
+        if (legacy) legacyPicker.launch(intent) else treePicker.launch(intent)
     }
 
     private companion object {
         /** 选择器直接落到品牌目录，少点两层；目录不存在时系统会显示 Documents 根。 */
         const val DEFAULT_TREE =
             "content://com.android.externalstorage.documents/document/primary%3ADocuments%2FModelLibrary"
+
+        /** 导入来源固定在 Documents 根，少点一层且不依赖上次位置。 */
+        const val DOCUMENTS_ROOT =
+            "content://com.android.externalstorage.documents/document/primary%3ADocuments"
     }
 }

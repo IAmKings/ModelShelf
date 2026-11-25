@@ -1,0 +1,64 @@
+{
+  "case": "A09",
+  "title": "服务端故障处理",
+  "startedAt": "2026-11-26T01:59:03+0800",
+  "finishedAt": "2026-11-26T02:00:30+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "服务器忽略 Range 回 200 → Ready",
+      "ok": true,
+      "detail": "11-26 01:59:09.235 14488 15664 I FIXTURE : 夹具 A 01:59:09 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1691"
+    },
+    {
+      "name": "产物完整",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "服务器回 416 → Ready",
+      "ok": true,
+      "detail": "11-26 01:59:16.138 14995 15839 I FIXTURE : 夹具 A 01:59:16 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1689"
+    },
+    {
+      "name": "产物完整",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "断点数据已落盘",
+      "ok": true,
+      "detail": "暂存 20025344 字节"
+    },
+    {
+      "name": "206 起点不符 → Failed",
+      "ok": true,
+      "detail": "11-26 02:00:02.571 15715 16463 I FIXTURE : 夹具 A 02:00:02 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=Content-Range 起点不符：期望 19922944，实际 bytes 19918848-52428799/52428800"
+    },
+    {
+      "name": "没有留下 READY",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "内容与清单不符 → Failed",
+      "ok": true,
+      "detail": "11-26 02:00:23.571 15903 16648 I FIXTURE : 夹具 A 02:00:23 ensure key=asr-streaming result=Failed code=HASH_MISMATCH message=文件 decoder.onnx 摘要不符：期望 eabf698bc1bd17c210595f1bbfee5f2874b30d0b71d74f0a285853285a5e38c8 实际 8acbbd23c65690a89c5fe79471a1142bbcc4ed28ec4e2ec42171fad308b0e28f"
+    },
+    {
+      "name": "没有留下 READY",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "暂存区已清理",
+      "ok": true,
+      "detail": "staging: ''"
+    }
+  ],
+  "notes": "把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。",
+  "logs": {
+    "断点制造结果": "11-26 01:59:57.614 15279 16032 I FIXTURE : 夹具 A 01:59:57 ensure key=asr-streaming result=Failed code=IO_ERROR message=下载失败：timeout",
+    "server-log": ""
+  }
+}

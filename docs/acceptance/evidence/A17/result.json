@@ -1,0 +1,64 @@
+{
+  "case": "A17",
+  "title": "旧目录导入三态",
+  "startedAt": "2026-11-26T02:27:16+0800",
+  "finishedAt": "2026-11-26T02:28:22+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "先清掉目标",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "管理 App 已绑定共享库根",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "旧目录已选为导入来源",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首次导入成功（新增）",
+      "ok": true,
+      "detail": "11-26 02:28:11.225   568  3969 I MANAGER : 02:28:11 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节"
+    },
+    {
+      "name": "再次导入返回已最新",
+      "ok": true,
+      "detail": "11-26 02:28:14.622   568  3969 I MANAGER : 02:28:14 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新"
+    },
+    {
+      "name": "内容不符时整包拒绝",
+      "ok": true,
+      "detail": "11-26 02:28:18.408   568  3969 I MANAGER : 02:28:18 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c 被拒绝：HASH_MISMATCH 来源文件摘要不符：weights.bin"
+    },
+    {
+      "name": "拒绝时库内包仍完整",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "源目录没有被写入",
+      "ok": true,
+      "detail": "config.json,manifest.json,weights.bin"
+    },
+    {
+      "name": "恢复来源后不再被拒",
+      "ok": true,
+      "detail": "11-26 02:28:21.443   568  3969 I MANAGER : 02:28:21 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新"
+    },
+    {
+      "name": "导入后包已发布",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notes": "导入只读来源；三态用日志区分，拒绝路径不改共享库也不改来源。",
+  "logs": {
+    "fixture-logcat": "",
+    "manager-logcat": "--------- beginning of main\n11-26 02:27:21.751   568   568 I MANAGER : 02:27:21 start sdk=0.1.0-beta.1 pkg=com.modelshelf.manager\n11-26 02:27:22.096   568   568 I MANAGER : 02:27:22 start sdk=0.1.0-beta.1 pkg=com.modelshelf.manager\n11-26 02:27:22.444   568  3965 I MANAGER : 02:27:22 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 02:27:22.670   568  3969 I MANAGER : 02:27:22 列表 2 项：embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:27:22.750   568  3961 I MANAGER : 02:27:22 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 02:27:22.927   568  3969 I MANAGER : 02:27:22 列表 2 项：embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:27:40.035   568   568 I MANAGER : 02:27:40 已绑定共享目录（原始 URI 不落日志）\n11-26 02:27:40.688   568  3969 I MANAGER : 02:27:40 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 02:27:41.023   568  3969 I MANAGER : 02:27:41 列表 2 项：embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:28:02.317   568   568 I MANAGER : 02:28:02 已选择旧目录（不记录原文），可从「导入」页发起导入\n11-26 02:28:11.225   568  3969 I MANAGER : 02:28:11 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节\n11-26 02:28:11.844   568  3969 I MANAGER : 02:28:11 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:28:14.622   568  3969 I MANAGER : 02:28:14 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新\n11-26 02:28:14.962   568  3969 I MANAGER : 02:28:14 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:28:18.408   568  3969 I MANAGER : 02:28:18 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c 被拒绝：HASH_MISMATCH 来源文件摘要不符：weights.bin\n11-26 02:28:18.747   568  3969 I MANAGER : 02:28:18 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:28:21.443   568  3969 I MANAGER : 02:28:21 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新\n11-26 02:28:21.790   568  3969 I MANAGER : 02:28:21 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB"
+  }
+}

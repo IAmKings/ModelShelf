@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "impl",
+    "stage": "check",
     "execution_lane": "standard"
   }
 }

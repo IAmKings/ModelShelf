@@ -1,0 +1,19 @@
+{
+  "sdkVersion": "0.1.0-beta.1",
+  "librarySchemaVersion": 1,
+  "status": "AVAILABLE",
+  "locationKind": "SHARED_TREE",
+  "availableBytes": 828380303360,
+  "findings": [],
+  "packages": [
+    {
+      "state": "smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB"
+    },
+    {
+      "state": "embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB"
+    },
+    {
+      "state": "asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB"
+    }
+  ]
+}

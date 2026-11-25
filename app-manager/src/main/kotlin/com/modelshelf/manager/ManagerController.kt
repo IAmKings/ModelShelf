@@ -79,6 +79,12 @@ internal class ManagerController(private val appContext: Context) {
 
     fun openAuto() = open(StorageSelection.Auto)
 
+    /** 上次选过的共享目录优先；没有记录才走 Auto（有授权用授权，否则私有）。 */
+    fun openSavedOrAuto() {
+        val saved = openSharedFromPrefs()
+        if (saved != null) open(StorageSelection.SharedTree(saved)) else openAuto()
+    }
+
     fun openPrivate() = open(StorageSelection.AppPrivate)
 
     fun onTreeGranted(treeUri: String) {

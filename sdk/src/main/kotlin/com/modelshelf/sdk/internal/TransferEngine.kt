@@ -141,11 +141,14 @@ internal class TransferEngine(
                 attempt++
                 val response = try {
                     client.openStream(fileUrl(source, file), position, current.etag)
-                } catch (unsatisfiable: LibraryException) {
-                    // 416：本地比服务端认为的还长，说明检查点不可信，从 0 重来
+                } catch (error: LibraryException) {
+                    // 只有 416 才代表「检查点不可信，从 0 重来」。
+                    // 坏 206、连接失败等错误必须原样抛出去——把它们当成 416 重试，
+                    // 会用一个全新请求把「服务器给了错误区间」这件事悄悄掩盖掉（A09）。
+                    if (error !== HttpSourceClient.RANGE_UNSATISFIABLE) throw error
                     position = 0
                     current = current.copy(currentFileBytes = 0, etag = null)
-                    if (attempt > MAX_ATTEMPTS) throw unsatisfiable
+                    if (attempt > MAX_ATTEMPTS) throw error
                     continue
                 }
 

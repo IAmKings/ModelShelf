@@ -81,13 +81,40 @@ def cmd_text(_args) -> None:
             print(f"{t[:60]}\t{el.get('bounds')}")
 
 
+def screen_size() -> tuple[int, int]:
+    out = sh("shell", "wm", "size")
+    m = re.search(r"(\d+)x(\d+)", out)
+    return (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
+
+
+def swipe(direction: str, width: int, height: int) -> None:
+    x = width // 2
+    if direction == "up":
+        sh("shell", "input", "swipe", str(x), str(int(height * 0.75)), str(x), str(int(height * 0.35)), "260")
+    else:
+        sh("shell", "input", "swipe", str(x), str(int(height * 0.35)), str(x), str(int(height * 0.75)), "260")
+    time.sleep(0.4)
+
+
 def cmd_tap(args) -> None:
+    """点击包含目标文本的元素；元素在屏幕外时先滚动再点。
+
+    Compose 的滚动列表会把屏幕外的节点也放进语义树，直接按它的坐标点会点在屏幕边缘甚至
+    另一行按钮上，所以坐标必须落在可见区域内才动手。
+    """
     deadline = time.time() + args.timeout
+    width, height = screen_size()
     while time.time() < deadline:
         root = dump_tree()
         el = find(root, args.needle)
         if el is not None:
             x, y = center(el.get("bounds", ""))
+            if y > height - 60:
+                swipe("up", width, height)
+                continue
+            if y < 60:
+                swipe("down", width, height)
+                continue
             sh("shell", "input", "tap", str(x), str(y))
             print(f"已点击：{el.get('text')[:40]} @({x},{y})")
             return

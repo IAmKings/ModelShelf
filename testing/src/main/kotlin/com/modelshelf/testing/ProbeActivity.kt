@@ -94,7 +94,8 @@ class ProbeActivity : Activity() {
             record("pick_tree result=CANCELED（用户取消，应给出指引而不是直接下载）")
             return
         }
-        val flags = (data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+        // 只申请读+写，不接受提供方塞进来的其它位：lint 的 WrongConstant 指的就是这件事。
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         try {
             contentResolver.takePersistableUriPermission(uri, flags)
             prefs.edit().putString(KEY_TREE, uri.toString()).putInt(KEY_FLAGS, flags).apply()

@@ -176,6 +176,7 @@ internal object LibraryOpener {
         ErrorCode.DIRECTORY_AUTH_REQUIRED -> StorageStatus.AUTH_REQUIRED
         ErrorCode.DIRECTORY_UNAVAILABLE, ErrorCode.MODEL_MISSING -> StorageStatus.UNAVAILABLE
         ErrorCode.UNSUPPORTED_STORAGE, ErrorCode.READ_ONLY_DIRECTORY, ErrorCode.NON_SEEKABLE -> StorageStatus.UNSUPPORTED
+        ErrorCode.SCHEMA_UNSUPPORTED -> StorageStatus.UNSUPPORTED
         else -> StorageStatus.UNAVAILABLE
     }
 
