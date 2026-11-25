@@ -1,0 +1,23 @@
+--------- beginning of main
+11-25 16:54:06.358  8320  8320 I PROBE   : dump: persisted=1 [content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary r=true w=true]
+11-25 16:54:06.360  8320  8320 I PROBE   : dump: provider=primary:Documents/ModelLibrary
+11-25 16:54:06.389  8320  8320 I PROBE   : dump: lockFile=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary/document/primary%3ADocuments%2FModelLibrary%2Fsdk-library.lock
+11-25 16:54:06.425  8320  8320 I PROBE   : dump: mountInfo=none /sys/fs/fuse/connections fusectl rw,relatime 0 0 | /dev/fuse /mnt/installer/0/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0 | /dev/fuse /mnt/installer/999/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0 | /dev/fuse /mnt/androidwritable/0/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group
+11-25 16:54:07.512  9545  9545 I PROBE   : app=com.modelshelf.fixture.alpha pid=9545 探针启动
+11-25 16:54:10.891  9545  9545 I PROBE   : dump: persisted=1 [content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary r=true w=true]
+11-25 16:54:10.892  9545  9545 I PROBE   : dump: provider=primary:Documents/ModelLibrary
+11-25 16:54:10.909  9545  9545 I PROBE   : dump: lockFile=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary/document/primary%3ADocuments%2FModelLibrary%2Fsdk-library.lock
+11-25 16:54:10.944  9545  9545 I PROBE   : dump: mountInfo=none /sys/fs/fuse/connections fusectl rw,relatime 0 0 | /dev/fuse /mnt/installer/0/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0 | /dev/fuse /mnt/installer/999/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0 | /dev/fuse /mnt/androidwritable/0/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group
+11-25 16:54:15.367  8320 11777 I PROBE   : lock: shared acquired=true isShared=true hold=15s
+11-25 16:54:16.489  9545  9545 I PROBE   : app=com.modelshelf.fixture.alpha pid=9545 探针启动
+11-25 16:54:19.836  9545 11817 I PROBE   : lock: shared acquired=true isShared=true hold=0s
+11-25 16:54:19.836  9545 11817 I PROBE   : lock: shared released
+11-25 16:54:23.298  9545 11848 I PROBE   : lock: exclusive acquired=false（被其他进程持有） fd=/storage/emulated/0/Documents/ModelLibrary/sdk-library.lock
+11-25 16:54:30.370  8320 11777 I PROBE   : lock: shared hold完成，即将释放
+11-25 16:54:30.371  8320 11777 I PROBE   : lock: shared released
+11-25 16:54:42.569  8320 11918 I PROBE   : lock: exclusive acquired=true shared=false fd=/storage/emulated/0/Documents/ModelLibrary/sdk-library.lock hold=20s
+11-25 16:54:44.648  9545  9545 I PROBE   : app=com.modelshelf.fixture.alpha pid=9545 探针启动
+11-25 16:54:48.007  9545 11959 I PROBE   : lock: exclusive acquired=false（被其他进程持有） fd=/storage/emulated/0/Documents/ModelLibrary/sdk-library.lock
+11-25 16:54:51.227  9545  9545 I PROBE   : app=com.modelshelf.fixture.alpha pid=9545 探针启动
+11-25 16:54:54.711  9545 12021 I PROBE   : lock: exclusive acquired=true shared=false fd=/storage/emulated/0/Documents/ModelLibrary/sdk-library.lock hold=0s
+11-25 16:54:54.711  9545 12021 I PROBE   : lock: exclusive released

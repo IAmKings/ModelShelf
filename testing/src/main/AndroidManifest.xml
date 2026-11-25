@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 测试支撑库仅提供代码与测试资源，无组件。 -->
+    <!-- 测试支撑库只提供代码：组件由使用方 App 在自己的清单里声明，
+         避免 exported 等属性在合并时产生冲突。 -->
 </manifest>

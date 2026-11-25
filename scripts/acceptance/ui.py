@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""设备 UI 轻量驱动：按文本定位并点击，避免硬编码坐标在布局变化后误触。
+
+用法：
+    python3 scripts/acceptance/ui.py wait "夹具 A"        # 等文本出现（最多 15s）
+    python3 scripts/acceptance/ui.py tap "4. 独占锁"      # 点击包含该子串的元素
+    python3 scripts/acceptance/ui.py text                 # 列出当前所有可见文本
+    python3 scripts/acceptance/ui.py shot /tmp/x.png      # 截图到本地
+    python3 scripts/acceptance/ui.py logcat PROBE 20      # 取最近日志
+
+所有命令都接受 --serial 指定设备；默认取 $ANDROID_SERIAL 或唯一在线设备。
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+DEFAULT_SERIAL = os.environ.get("ANDROID_SERIAL", "")
+
+
+def serial() -> list[str]:
+    s = DEFAULT_SERIAL
+    if not s:
+        out = subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout
+        devs = [line.split("\t")[0] for line in out.splitlines()[1:] if "\tdevice" in line]
+        if len(devs) != 1:
+            sys.exit(f"需要恰好一台在线设备，当前：{devs}")
+        s = devs[0]
+    return ["adb", "-s", s]
+
+
+def sh(*args: str, timeout: int = 60) -> str:
+    return subprocess.run(serial() + list(args), capture_output=True, text=True, timeout=timeout).stdout
+
+
+def dump_tree(timeout: int = 30) -> ET.Element:
+    sh("shell", "uiautomator", "dump", "/sdcard/ui.xml", timeout=timeout)
+    xml = sh("shell", "cat", "/sdcard/ui.xml")
+    if not xml.strip().startswith("<?xml"):
+        start = xml.find("<?xml")
+        if start < 0:
+            sys.exit("uiautomator dump 失败：" + xml[:200])
+        xml = xml[start:]
+    return ET.fromstring(xml)
+
+
+def center(bounds: str) -> tuple[int, int]:
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+    if not m:
+        raise ValueError(bounds)
+    x1, y1, x2, y2 = map(int, m.groups())
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def find(node: ET.Element, needle: str) -> ET.Element | None:
+    for el in node.iter("node"):
+        if needle in (el.get("text") or ""):
+            return el
+    return None
+
+
+def cmd_text(_args) -> None:
+    root = dump_tree()
+    for el in root.iter("node"):
+        t = (el.get("text") or "").strip()
+        if t:
+            print(f"{t[:60]}\t{el.get('bounds')}")
+
+
+def cmd_tap(args) -> None:
+    deadline = time.time() + args.timeout
+    while time.time() < deadline:
+        root = dump_tree()
+        el = find(root, args.needle)
+        if el is not None:
+            x, y = center(el.get("bounds", ""))
+            sh("shell", "input", "tap", str(x), str(y))
+            print(f"已点击：{el.get('text')[:40]} @({x},{y})")
+            return
+        time.sleep(0.5)
+    sys.exit(f"等不到可点击文本：{args.needle}")
+
+
+def cmd_wait(args) -> None:
+    deadline = time.time() + args.timeout
+    while time.time() < deadline:
+        root = dump_tree()
+        if find(root, args.needle) is not None:
+            print("已出现：", args.needle)
+            return
+        time.sleep(0.5)
+    sys.exit(f"超时未见文本：{args.needle}")
+
+
+def cmd_shot(args) -> None:
+    data = subprocess.run(serial() + ["exec-out", "screencap", "-p"], capture_output=True).stdout
+    with open(args.path, "wb") as f:
+        f.write(data)
+    print("已保存：", args.path)
+
+
+def cmd_logcat(args) -> None:
+    out = subprocess.run(serial() + ["logcat", "-d", "-s", f"{args.tag}:I"], capture_output=True, text=True).stdout
+    lines = [l for l in out.splitlines() if l.strip()][-args.lines:]
+    print("\n".join(lines))
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--serial", default="")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    t = sub.add_parser("text", help="列出可见文本")
+    t.set_defaults(func=cmd_text)
+
+    tp = sub.add_parser("tap", help="按文本点击")
+    tp.add_argument("needle")
+    tp.add_argument("--timeout", type=float, default=15)
+    tp.set_defaults(func=cmd_tap)
+
+    w = sub.add_parser("wait", help="等待文本出现")
+    w.add_argument("needle")
+    w.add_argument("--timeout", type=float, default=15)
+    w.set_defaults(func=cmd_wait)
+
+    s = sub.add_parser("shot", help="截图")
+    s.add_argument("path")
+    s.set_defaults(func=cmd_shot)
+
+    l = sub.add_parser("logcat", help="按 tag 取日志")
+    l.add_argument("tag")
+    l.add_argument("lines", nargs="?", type=int, default=20)
+    l.set_defaults(func=cmd_logcat)
+
+    args = p.parse_args()
+    if args.serial:
+        global DEFAULT_SERIAL
+        DEFAULT_SERIAL = args.serial
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
