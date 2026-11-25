@@ -1,0 +1,35 @@
+# Gradle / 构建
+.gradle/
+build/
+*/build/
+**/build/
+.kotlin/
+
+# 本机配置与凭据
+local.properties
+keystore.properties
+*.jks
+*.keystore
+scripts/keys/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# 产物（发布时由 scripts/collect_dist.sh 生成，不入库）
+dist/
+
+# 验收产物中的大文件与设备日志
+docs/acceptance/evidence/**/*.logcat
+docs/acceptance/evidence/**/*.png
+!docs/acceptance/evidence/**/result.json
+
+# 合成模型与下载缓存
+testing/models/generated/
+tests/.pytest_cache/
+__pycache__/
+*.pyc
+
+# Trellis 会话运行态（任务产物入库，运行态不入库）
+.trellis/.runtime/
