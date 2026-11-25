@@ -1,0 +1,479 @@
+package com.modelshelf.sdk.internal
+
+import android.content.Context
+import com.modelshelf.core.DeleteResult
+import com.modelshelf.core.DiagnosticReport
+import com.modelshelf.core.EnsureResult
+import com.modelshelf.core.ErrorCode
+import com.modelshelf.core.ImportResult
+import com.modelshelf.core.LibraryError
+import com.modelshelf.core.LibraryException
+import com.modelshelf.core.LibraryLayout
+import com.modelshelf.core.ModelFile
+import com.modelshelf.core.ModelHandle
+import com.modelshelf.core.ModelRef
+import com.modelshelf.core.ModelSource
+import com.modelshelf.core.PackageManifest
+import com.modelshelf.core.PackageState
+import com.modelshelf.core.SdkContract
+import com.modelshelf.core.StorageKind
+import com.modelshelf.core.StorageLocation
+import com.modelshelf.core.StorageStatus
+import com.modelshelf.core.TransferPolicy
+import com.modelshelf.core.VerifyResult
+import com.modelshelf.sdk.LegacySource
+import com.modelshelf.sdk.ModelLibrary
+import com.modelshelf.sdk.internal.store.PathStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.FileDescriptor
+
+/**
+ * `ModelLibrary` 的实现。
+ *
+ * 所有状态判断都从磁盘重新读取，不做「内存里记着它好了」的缓存：
+ * 共享目录的写入者可能是另一个 App，缓存会让 A04（隔离）、A06（卸载后仍可用）
+ * 这类跨进程场景出现「本地看着好、实际已坏」。
+ */
+internal class SafeModelLibrary(
+    private val store: PathStore,
+    private val identity: JSONObject,
+    override val location: StorageLocation,
+    override val status: StorageStatus,
+    private val context: Context,
+) : ModelLibrary {
+
+    val libraryId: String = identity.optString("libraryId")
+
+    private val lockGuard = LockFiles(store)
+
+    override fun query(ref: ModelRef): PackageState = withIo {
+        val digest = ref.packageDigest
+        if (store.exists(LibraryLayout.packageDeletePending(digest))) {
+            return@withIo PackageState.Deleting(ref)
+        }
+
+        val manifest = readManifestOrNull(digest)
+        val ready = readReadyOrNull(digest)
+        if (manifest == null || ready == null) {
+            val checkpoint = readCheckpointOrNull(digest)
+            return@withIo when {
+                checkpoint != null -> PackageState.Partial(
+                    ref = ref,
+                    bytesWritten = checkpoint.bytesWritten,
+                    totalBytes = checkpoint.totalBytes,
+                )
+                store.exists(LibraryLayout.packageDir(digest)) -> PackageState.Broken(
+                    ref = ref,
+                    error = LibraryError.of(ErrorCode.HASH_MISMATCH, "包目录存在但缺少有效清单或发布标记"),
+                )
+                else -> PackageState.Missing(ref)
+            }
+        }
+
+        val contentId = manifest.contentId()
+        if (contentId != digest || readContentId(ready) != digest) {
+            return@withIo PackageState.Broken(
+                ref = ref,
+                error = LibraryError.of(
+                    ErrorCode.HASH_MISMATCH,
+                    "内容标识不符：目录 $digest，清单 $contentId，发布标记 ${readContentId(ready)}",
+                ),
+            )
+        }
+        val missing = manifest.files.firstOrNull { file ->
+            val stat = store.stat(LibraryLayout.packageEntry(digest, file.path))
+            stat == null || stat.sizeBytes != file.size
+        }
+        if (missing != null) {
+            return@withIo PackageState.Broken(
+                ref = ref,
+                error = LibraryError.of(ErrorCode.MODEL_MISSING, "包内文件缺失或大小不符：${missing.path}"),
+            )
+        }
+        PackageState.Ready(
+            ref = ref,
+            bytes = manifest.totalBytes,
+            contentVerifiedAtMillis = ready.optLong("publishedAtMillis", 0L),
+        )
+    }
+
+    override fun observe(ref: ModelRef): Flow<PackageState> = flow {
+        while (true) {
+            emit(query(ref))
+            delay(OBSERVE_INTERVAL_MILLIS)
+        }
+    }.flowOn(Dispatchers.IO)
+
+    override fun list(): List<PackageState> = withIo {
+        val states = LinkedHashMap<String, PackageState>()
+        store.list(LibraryLayout.PACKAGES_DIR)
+            .filter { it.isDirectory && it.name.length == 64 }
+            .forEach { entry ->
+                val digest = entry.name
+                val manifest = readManifestOrNull(digest)
+                if (manifest != null) {
+                    states[digest] = query(manifest.ref())
+                }
+            }
+        store.list(LibraryLayout.STAGING_DIR)
+            .filter { it.isDirectory && it.name.length == 64 }
+            .forEach { entry ->
+                if (states.containsKey(entry.name)) return@forEach
+                val digest = entry.name
+                val checkpoint = readCheckpointOrNull(digest) ?: return@forEach
+                states[digest] = PackageState.Partial(
+                    ref = checkpoint.ref,
+                    bytesWritten = checkpoint.bytesWritten,
+                    totalBytes = checkpoint.totalBytes,
+                )
+            }
+        store.list(LibraryLayout.PACKAGES_DIR)
+            .filter { it.isDirectory && it.name.length == 64 && !states.containsKey(it.name) }
+            .forEach { entry ->
+                states[entry.name] = PackageState.Broken(
+                    ref = ModelRef("unknown", 0, entry.name),
+                    error = LibraryError.of(ErrorCode.HASH_MISMATCH, "包目录没有可解析的清单"),
+                )
+            }
+        states.values.toList()
+    }
+
+    override suspend fun ensure(
+        ref: ModelRef,
+        source: ModelSource,
+        policy: TransferPolicy,
+    ): EnsureResult = withContext(Dispatchers.IO) {
+        TransferEngine(store, context, lockGuard).ensure(ref, source, policy)
+    }
+
+    override suspend fun import(ref: ModelRef, source: LegacySource): ImportResult =
+        withContext(Dispatchers.IO) {
+            LegacyImporter(store, context, lockGuard).import(ref, source)
+        }
+
+    override fun openModel(ref: ModelRef): ModelHandle = withIo {
+        val state = query(ref)
+        if (state !is PackageState.Ready) {
+            throw LibraryException(
+                LibraryError.of(
+                    ErrorCode.MODEL_MISSING,
+                    "包未就绪：$state",
+                ),
+            )
+        }
+        val manifest = readManifestOrNull(ref.packageDigest)
+            ?: throw LibraryException(LibraryError.of(ErrorCode.MODEL_MISSING, "清单缺失"))
+        // 共享锁：读者之间互不阻塞，但会挡住 delete 的独占锁（A12）
+        val handle = lockGuard.tryShared(ref.packageDigest)
+            ?: throw LibraryException(LibraryError.of(ErrorCode.BUSY, "包正在被写入或删除"))
+        try {
+            val pfd = store.openFileDescriptor(LibraryLayout.packageEntry(ref.packageDigest, manifest.entry), "r")
+            Handle(ref, manifest, pfd, handle)
+        } catch (error: Exception) {
+            handle.close()
+            throw error
+        }
+    }
+
+    override fun verify(ref: ModelRef): VerifyResult = withIo {
+        val manifest = readManifestOrNull(ref.packageDigest)
+            ?: return@withIo VerifyResult.Invalid(
+                ref,
+                LibraryError.of(ErrorCode.MODEL_MISSING, "清单缺失，无法校验"),
+            )
+        var bytes = 0L
+        var checked = 0
+        for (file in manifest.files) {
+            val path = LibraryLayout.packageEntry(ref.packageDigest, file.path)
+            val stat = store.stat(path)
+                ?: return@withIo VerifyResult.Invalid(
+                    ref,
+                    LibraryError.of(ErrorCode.MODEL_MISSING, "文件缺失：${file.path}"),
+                )
+            if (stat.sizeBytes != file.size) {
+                return@withIo VerifyResult.Invalid(
+                    ref,
+                    LibraryError.of(
+                        ErrorCode.HASH_MISMATCH,
+                        "大小不符：${file.path} 期望 ${file.size} 实际 ${stat.sizeBytes}",
+                    ),
+                )
+            }
+            val actual = store.openInput(path).use { input -> DigestHelpers.sha256(input) }
+            if (actual != file.sha256) {
+                return@withIo VerifyResult.Invalid(
+                    ref,
+                    LibraryError.of(
+                        ErrorCode.HASH_MISMATCH,
+                        "摘要不符：${file.path} 期望 ${file.sha256} 实际 $actual",
+                    ),
+                )
+            }
+            bytes += stat.sizeBytes
+            checked++
+        }
+        val contentId = manifest.contentId()
+        if (contentId != ref.packageDigest) {
+            return@withIo VerifyResult.Invalid(
+                ref,
+                LibraryError.of(ErrorCode.HASH_MISMATCH, "内容标识不符：清单 $contentId，引用 ${ref.packageDigest}"),
+            )
+        }
+        VerifyResult.Valid(ref, bytes, checked)
+    }
+
+    override fun delete(ref: ModelRef): DeleteResult = withIo {
+        val digest = ref.packageDigest
+        if (!store.exists(LibraryLayout.packageDir(digest)) &&
+            !store.exists(LibraryLayout.stagingDir(digest))
+        ) {
+            return@withIo DeleteResult.Deleted(ref)
+        }
+        val exclusive = lockGuard.tryExclusive(digest)
+            ?: return@withIo DeleteResult.Busy(
+                ref,
+                LibraryError.of(ErrorCode.BUSY, "包仍被读取中，已阻止删除"),
+            )
+        try {
+            store.writeText(LibraryLayout.packageDeletePending(digest), System.currentTimeMillis().toString())
+            JsonDocuments.deleteIfExists(store, LibraryLayout.packageReady(digest))
+            if (store.exists(LibraryLayout.packagePayload(digest))) {
+                store.deleteTree(LibraryLayout.packagePayload(digest))
+            }
+            JsonDocuments.deleteIfExists(store, LibraryLayout.packageManifest(digest))
+            JsonDocuments.deleteIfExists(store, LibraryLayout.packageDeletePending(digest))
+            if (store.exists(LibraryLayout.packageDir(digest))) {
+                store.delete(LibraryLayout.packageDir(digest))
+            }
+            if (store.exists(LibraryLayout.stagingDir(digest))) {
+                store.deleteTree(LibraryLayout.stagingDir(digest))
+            }
+            DeleteResult.Deleted(ref)
+        } catch (error: Exception) {
+            // 删到一半：保留 delete.pending，下次 delete/diagnose 继续清理
+            DeleteResult.Failed(
+                ref,
+                LibraryError.of(
+                    ErrorCode.CLEANUP_PENDING,
+                    "删除被中断，已标记待清理：${error.message}",
+                    error,
+                ),
+            )
+        } finally {
+            exclusive.close()
+        }
+    }
+
+    override fun diagnose(): DiagnosticReport = withIo {
+        val findings = ArrayList<DiagnosticReport.Finding>()
+        val packages = runCatching { list() }.getOrElse { error ->
+            findings += DiagnosticReport.Finding(
+                DiagnosticReport.Finding.Severity.ERROR,
+                ErrorCode.IO_ERROR.name,
+                "列举包失败：${error.message}",
+            )
+            emptyList()
+        }
+
+        val pendingCleanup = store.list(LibraryLayout.PACKAGES_DIR)
+            .filter { it.isDirectory && store.exists(LibraryLayout.packageDeletePending(it.name)) }
+        pendingCleanup.forEach {
+            findings += DiagnosticReport.Finding(
+                DiagnosticReport.Finding.Severity.WARN,
+                ErrorCode.CLEANUP_PENDING.name,
+                "包 ${it.name} 有待完成的清理",
+            )
+        }
+
+        val staging = runCatching { store.list(LibraryLayout.STAGING_DIR) }.getOrDefault(emptyList())
+        if (staging.isNotEmpty()) {
+            findings += DiagnosticReport.Finding(
+                DiagnosticReport.Finding.Severity.INFO,
+                "STAGING_PRESENT",
+                "存在 ${staging.size} 个未完成的下载目录",
+            )
+        }
+        if (store.kind == StorageKind.APP_PRIVATE) {
+            findings += DiagnosticReport.Finding(
+                DiagnosticReport.Finding.Severity.WARN,
+                "APP_PRIVATE_ONLY",
+                "当前使用 App 私有目录：其他 App 无法共享这份模型",
+            )
+        }
+        val librarySchema = identity.optInt("schemaVersion", -1)
+        if (librarySchema != SdkContract.LIBRARY_SCHEMA_VERSION) {
+            findings += DiagnosticReport.Finding(
+                DiagnosticReport.Finding.Severity.ERROR,
+                ErrorCode.SCHEMA_UNSUPPORTED.name,
+                "库格式版本 $librarySchema 与 SDK 期望的 ${SdkContract.LIBRARY_SCHEMA_VERSION} 不一致",
+            )
+        }
+
+        DiagnosticReport(
+            sdkVersion = SdkContract.SDK_VERSION,
+            librarySchemaVersion = librarySchema,
+            status = status,
+            location = location,
+            availableBytes = runCatching { store.availableBytes() }.getOrNull(),
+            packages = packages,
+            findings = findings,
+        )
+    }
+
+    fun close() {
+        runCatching { store.close() }
+    }
+
+    // ---- 读取辅助 ----
+
+    private fun readManifestOrNull(digest: String): PackageManifest? {
+        val json = runCatching { JsonDocuments.read(store, LibraryLayout.packageManifest(digest)) }.getOrNull()
+            ?: return null
+        return try {
+            ManifestCodec.parse(json)
+        } catch (error: Exception) {
+            null
+        }
+    }
+
+    private fun readReadyOrNull(digest: String): JSONObject? =
+        runCatching { JsonDocuments.read(store, LibraryLayout.packageReady(digest)) }.getOrNull()
+
+    private fun readContentId(ready: JSONObject?): String? =
+        ready?.optString("contentId")?.takeIf { it.isNotEmpty() }
+
+    private fun readCheckpointOrNull(digest: String): DownloadCheckpoint? =
+        runCatching { DownloadCheckpoint.read(store, digest) }.getOrNull()
+
+    private fun <T> withIo(block: () -> T): T = try {
+        block()
+    } catch (error: LibraryException) {
+        throw error
+    } catch (error: Exception) {
+        throw LibraryException(LibraryError.of(ErrorCode.IO_ERROR, "库操作失败：${error.message}", error))
+    }
+
+    private class Handle(
+        override val ref: ModelRef,
+        manifest: PackageManifest,
+        pfd: android.os.ParcelFileDescriptor,
+        private val lock: LockHandle,
+    ) : ModelHandle {
+        override val entry: String = manifest.entry
+        override val sizeBytes: Long = manifest.entryFile.size
+        override val sha256: String = manifest.entryFile.sha256
+        override val fileDescriptor: FileDescriptor = pfd.fileDescriptor
+        private val descriptor: android.os.ParcelFileDescriptor = pfd
+        private var closed = false
+
+        override fun close() {
+            if (closed) return
+            closed = true
+            runCatching { descriptor.close() }
+            lock.close()
+        }
+    }
+
+    private companion object {
+        const val OBSERVE_INTERVAL_MILLIS = 500L
+    }
+}
+
+/** 包级锁：把「文件不存在时先创建」的竞态收敛到一处。 */
+internal class LockFiles(private val store: PathStore) {
+
+    fun tryExclusive(digest: String): LockHandle? = lockFileFor(digest).tryExclusive()
+
+    fun exclusiveOrBusy(digest: String): LockHandle = lockFileFor(digest).exclusiveOrBusy()
+
+    fun tryShared(digest: String): LockHandle? = lockFileFor(digest).tryShared()
+
+    fun sharedOrBusy(digest: String): LockHandle = lockFileFor(digest).tryShared()
+        ?: throw LibraryException(LibraryError.of(ErrorCode.BUSY, "包正在被写入或删除"))
+
+    private fun lockFileFor(digest: String): LockFile {
+        val path = LibraryLayout.lockFile(digest)
+        if (!store.exists(path)) {
+            try {
+                store.createFile(path)
+            } catch (error: LibraryException) {
+                // 另一进程刚好创建成功：以「文件已存在」为准继续，不把竞态当失败
+                if (!store.exists(path)) throw error
+            }
+        }
+        return LockFile(store, path)
+    }
+}
+
+/** 清单 JSON ↔ 领域对象。 */
+internal object ManifestCodec {
+
+    fun parse(json: JSONObject): PackageManifest {
+        val filesJson = json.optJSONArray("files") ?: JSONArray()
+        val files = ArrayList<ModelFile>(filesJson.length())
+        for (index in 0 until filesJson.length()) {
+            val item = filesJson.getJSONObject(index)
+            files += ModelFile(
+                path = item.getString("path"),
+                size = item.getLong("size"),
+                sha256 = item.getString("sha256"),
+            )
+        }
+        val engineJson = json.optJSONObject("engine")
+        val engine = engineJson?.let {
+            com.modelshelf.core.EngineInfo(
+                name = it.getString("name"),
+                version = it.getString("version"),
+                requiredAbis = buildList {
+                    val abis = it.optJSONArray("requiredAbis") ?: JSONArray()
+                    for (index in 0 until abis.length()) add(abis.getString(index))
+                },
+            )
+        }
+        return PackageManifest(
+            modelId = json.getString("modelId"),
+            compatVersion = json.getInt("compatVersion"),
+            entry = json.getString("entry"),
+            files = files,
+            engine = engine,
+            schemaVersion = json.optInt("schemaVersion", SdkContract.PACKAGE_SCHEMA_VERSION),
+        )
+    }
+
+    fun toJson(manifest: PackageManifest, contentId: String): JSONObject {
+        val files = JSONArray()
+        manifest.files.sortedBy { it.path }.forEach { file ->
+            files.put(
+                JSONObject()
+                    .put("path", file.path)
+                    .put("size", file.size)
+                    .put("sha256", file.sha256),
+            )
+        }
+        val json = JSONObject()
+            .put("schemaVersion", manifest.schemaVersion)
+            .put("modelId", manifest.modelId)
+            .put("compatVersion", manifest.compatVersion)
+            .put("entry", manifest.entry)
+            .put("contentId", contentId)
+            .put("totalBytes", manifest.totalBytes)
+            .put("files", files)
+        manifest.engine?.let { engine ->
+            json.put(
+                "engine",
+                JSONObject()
+                    .put("name", engine.name)
+                    .put("version", engine.version)
+                    .put("requiredAbis", JSONArray(engine.requiredAbis)),
+            )
+        }
+        return json
+    }
+}

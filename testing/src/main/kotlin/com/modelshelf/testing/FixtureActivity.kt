@@ -1,0 +1,390 @@
+package com.modelshelf.testing
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.modelshelf.core.DeleteResult
+import com.modelshelf.core.EnsureResult
+import com.modelshelf.core.ImportResult
+import com.modelshelf.core.ModelRef
+import com.modelshelf.core.ModelSource
+import com.modelshelf.core.PackageState
+import com.modelshelf.core.StorageSelection
+import com.modelshelf.core.TransferPolicy
+import com.modelshelf.core.VerifyResult
+import com.modelshelf.sdk.LegacySource
+import com.modelshelf.sdk.LibraryOpen
+import com.modelshelf.sdk.ModelLibrary
+import com.modelshelf.sdk.ModelLibrarySdk
+import java.io.FileInputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/**
+ * 两个验收夹具共用的控制台。
+ *
+ * 为什么夹具要有界面而不是纯 instrumented：A01/A02/A06 要求「卸载另一个 App、断网、
+ * 冷启动后仍能推理」，这些跨安装、跨进程、断网的动作必须由真机手工/脚本驱动，
+ * 而每个按钮都会把结果写进 logcat（TAG=FIXTURE），验收脚本只需 `adb logcat -d -s FIXTURE`。
+ *
+ * 点击后的结果同时留在屏幕上：真机截图本身也是证据的一部分。
+ */
+open class FixtureActivity : ComponentActivity() {
+
+    /** 子类覆盖成「夹具 A」「夹具 B」，会出现在标题与日志里。 */
+    protected open val appLabel: String = "验收夹具"
+
+    private val logs = mutableStateListOf<String>()
+    private var library by mutableStateOf<ModelLibrary?>(null)
+    private var statusLine by mutableStateOf("未打开")
+    private val scope = MainScopeCompat()
+
+    private val treePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != Activity.RESULT_OK) {
+            log("pick_tree result=CANCELED")
+            return@registerForActivityResult
+        }
+        val uri = result.data?.data ?: return@registerForActivityResult
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+            log("pick_tree result=OK uri=$uri")
+        } catch (error: SecurityException) {
+            log("pick_tree result=DENIED uri=$uri error=${error.message}")
+        }
+        open(StorageSelection.SharedTree(uri.toString()))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        log("start pkg=$packageName sdk=${ModelLibrarySdk.version}")
+        setContent {
+            MaterialTheme {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    ConsoleScreen()
+                }
+            }
+        }
+        open(StorageSelection.Auto)
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    // ------------------------------------------------------------------ 动作
+
+    private fun pickTree() {
+        val initial = Uri.parse(
+            "content://com.android.externalstorage.documents/document/primary%3ADocuments%2FModelLibrary",
+        )
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            putExtra("android.provider.extra.INITIAL_URI", initial)
+        }
+        treePicker.launch(intent)
+    }
+
+    private fun open(selection: StorageSelection) {
+        scope.io {
+            when (val result = ModelLibrarySdk.open(this, selection)) {
+                is LibraryOpen.Ready -> {
+                    library = result.library
+                    statusLine = "${result.status} ${result.location.kind} ${result.location.opaqueRootId}"
+                    log(
+                        "open selection=$selection status=${result.status} kind=${result.location.kind} " +
+                            "opaqueRoot=${result.location.opaqueRootId} display=${result.location.displayName}",
+                    )
+                }
+                is LibraryOpen.Rejected -> {
+                    library = null
+                    statusLine = result.status.name
+                    log("open selection=$selection rejected status=${result.status} code=${result.error.code}")
+                }
+            }
+        }
+    }
+
+    private fun ensure(modelKey: String) {
+        val lib = library ?: return log("ensure skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry(modelKey)
+            if (entry == null) {
+                log("ensure key=$modelKey result=FAILED reason=index_unavailable")
+                return@io
+            }
+            val started = System.currentTimeMillis()
+            val source = ModelSource(manifestUrl(entry.dir), entry.digest)
+            when (val result = lib.ensure(entry.ref, source, TransferPolicy())) {
+                is EnsureResult.Ready -> log(
+                    "ensure key=$modelKey result=Ready bytes=${result.bytes} network=${result.networkBytes} " +
+                        "resumedFrom=${result.resumedFromBytes} elapsedMs=${System.currentTimeMillis() - started}",
+                )
+                is EnsureResult.Failed -> log(
+                    "ensure key=$modelKey result=Failed code=${result.error.code} message=${result.error.message}",
+                )
+            }
+        }
+    }
+
+    private fun readViaHandle(modelKey: String) {
+        val lib = library ?: return log("read skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry(modelKey) ?: return@io log("read key=$modelKey reason=index_unavailable")
+            try {
+                lib.openModel(entry.ref).use { handle ->
+                    val stream = FileInputStream(handle.fileDescriptor)
+                    val buffer = ByteArray(1024 * 1024)
+                    val read = stream.use { it.read(buffer) }
+                    val digest = MessageDigest.getInstance("SHA-256").apply { update(buffer, 0, maxOf(read, 0)) }.digest()
+                    log(
+                        "read key=$modelKey result=OK entry=${handle.entry} sizeBytes=${handle.sizeBytes} " +
+                            "readBytes=$read digest1M=${digest.toHex()} fdSeekable=try",
+                    )
+                }
+            } catch (error: Exception) {
+                log("read key=$modelKey result=FAILED error=${error.javaClass.simpleName}:${error.message}")
+            }
+        }
+    }
+
+    private fun listStates() {
+        val lib = library ?: return log("list skipped: 库未打开")
+        scope.io {
+            val states = runCatching { lib.list() }.getOrElse {
+                log("list result=FAILED error=${it.javaClass.simpleName}:${it.message}")
+                return@io
+            }
+            log("list count=${states.size}")
+            states.forEach { log("list state=${describe(it)}") }
+        }
+    }
+
+    private fun verifyModel(modelKey: String) {
+        val lib = library ?: return log("verify skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry(modelKey) ?: return@io log("verify key=$modelKey reason=index_unavailable")
+            when (val result = lib.verify(entry.ref)) {
+                is VerifyResult.Valid -> log(
+                    "verify key=$modelKey result=Valid bytes=${result.bytes} files=${result.filesChecked}",
+                )
+                is VerifyResult.Invalid -> log(
+                    "verify key=$modelKey result=Invalid code=${result.error.code} message=${result.error.message}",
+                )
+            }
+        }
+    }
+
+    private fun deleteModel(modelKey: String) {
+        val lib = library ?: return log("delete skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry(modelKey) ?: return@io log("delete key=$modelKey reason=index_unavailable")
+            when (val result = lib.delete(entry.ref)) {
+                is DeleteResult.Deleted -> log("delete key=$modelKey result=Deleted")
+                is DeleteResult.Busy -> log("delete key=$modelKey result=Busy message=${result.error.message}")
+                is DeleteResult.Failed -> log("delete key=$modelKey result=Failed code=${result.error.code}")
+            }
+        }
+    }
+
+    private fun diagnose() {
+        val lib = library ?: return log("diagnose skipped: 库未打开")
+        scope.io {
+            val report = runCatching { lib.diagnose() }.getOrElse {
+                log("diagnose result=FAILED error=${it.javaClass.simpleName}:${it.message}")
+                return@io
+            }
+            log(
+                "diagnose status=${report.status} kind=${report.location?.kind} available=${report.availableBytes} " +
+                    "packages=${report.packages.size} findings=${report.findings.size}",
+            )
+            report.packages.forEach { log("diagnose package=${describe(it)}") }
+            report.findings.forEach { log("diagnose finding severity=${it.severity} code=${it.code} message=${it.message}") }
+        }
+    }
+
+    private fun importLegacy() {
+        val lib = library ?: return log("import skipped: 库未打开")
+        val sources = contentResolver.persistedUriPermissions.map { it.uri.toString() }
+        val source = sources.firstOrNull { !it.contains("ModelLibrary") } ?: sources.firstOrNull()
+        if (source == null) {
+            log("import result=FAILED reason=no_persisted_tree")
+            return
+        }
+        scope.io {
+            val entry = fetchIndexEntry("smoke-tiny") ?: return@io log("import reason=index_unavailable")
+            when (val result = lib.import(entry.ref, LegacySource(source))) {
+                is ImportResult.AlreadyCurrent -> log("import source=$source result=AlreadyCurrent")
+                is ImportResult.Imported -> log("import source=$source result=Imported bytes=${result.bytes}")
+                is ImportResult.Rejected -> log(
+                    "import source=$source result=Rejected code=${result.error.code} message=${result.error.message}",
+                )
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ 数据
+
+    private data class IndexEntry(val key: String, val ref: ModelRef, val dir: String, val digest: String)
+
+    private fun fetchIndexEntry(key: String): IndexEntry? = runCatching {
+        val connection = URL("$SERVER_BASE/models/index.json").openConnection() as HttpURLConnection
+        connection.connectTimeout = 5000
+        connection.readTimeout = 5000
+        val body = connection.inputStream.bufferedReader().use { it.readText() }
+        val root = org.json.JSONObject(body)
+        val json = root.getJSONObject(key)
+        val refText = json.getString("ref")
+        val modelId = refText.substringBefore('@')
+        val compatVersion = refText.substringAfter('@').substringBefore('#').toInt()
+        val digest = refText.substringAfter('#')
+        IndexEntry(key, ModelRef(modelId, compatVersion, digest), json.getString("dir"), digest)
+    }.onFailure { log("index fetch failed: ${it.javaClass.simpleName}:${it.message}") }.getOrNull()
+
+    private fun manifestUrl(dir: String) = "$SERVER_BASE/models/$dir/manifest.json"
+
+    private fun describe(state: PackageState): String = when (state) {
+        is PackageState.Ready -> "Ready ref=${state.ref} bytes=${state.bytes}"
+        is PackageState.Partial -> "Partial ref=${state.ref} written=${state.bytesWritten}/${state.totalBytes}"
+        is PackageState.Missing -> "Missing ref=${state.ref}"
+        is PackageState.Deleting -> "Deleting ref=${state.ref}"
+        is PackageState.Broken -> "Broken ref=${state.ref} code=${state.error.code} message=${state.error.message}"
+    }
+
+    private fun log(message: String) {
+        val stamped = "${timeFormat.format(Date())} $message"
+        Log.i(LOG_TAG, "$appLabel $stamped")
+        runOnUiThread { logs.add(stamped) }
+    }
+
+    // ------------------------------------------------------------------ 界面
+
+    @Composable
+    private fun ConsoleScreen() {
+        val scroll = rememberScrollState()
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            Text(text = "$appLabel（$packageName）", style = MaterialTheme.typography.titleLarge)
+            Text(text = "SDK ${ModelLibrarySdk.version}　服务端 $SERVER_BASE", fontSize = 12.sp)
+            Text(text = "库状态：$statusLine", fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp))
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::pickTree, modifier = Modifier.weight(1f)) { Text("绑定共享目录") }
+                Button(onClick = { open(StorageSelection.AppPrivate) }, modifier = Modifier.weight(1f)) {
+                    Text("用私有目录")
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { open(StorageSelection.Auto) }, modifier = Modifier.weight(1f)) { Text("重开库(Auto)") }
+                Button(onClick = ::listStates, modifier = Modifier.weight(1f)) { Text("列出状态") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { ensure("embedding-large") }, modifier = Modifier.weight(1f)) { Text("下载 440MB") }
+                Button(onClick = { ensure("asr-streaming") }, modifier = Modifier.weight(1f)) { Text("下载 150MB") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { ensure("smoke-tiny") }, modifier = Modifier.weight(1f)) { Text("下载小包") }
+                Button(onClick = { ensure("embedding-large-v2") }, modifier = Modifier.weight(1f)) { Text("下 v2") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { readViaHandle("embedding-large") }, modifier = Modifier.weight(1f)) { Text("读 440MB") }
+                Button(onClick = { readViaHandle("asr-streaming") }, modifier = Modifier.weight(1f)) { Text("读 150MB") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { verifyModel("embedding-large") }, modifier = Modifier.weight(1f)) { Text("校验 440MB") }
+                Button(onClick = { verifyModel("asr-streaming") }, modifier = Modifier.weight(1f)) { Text("校验 150MB") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { deleteModel("embedding-large") }, modifier = Modifier.weight(1f)) { Text("删 440MB") }
+                Button(onClick = { deleteModel("embedding-large-v2") }, modifier = Modifier.weight(1f)) { Text("删 v2") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::diagnose, modifier = Modifier.weight(1f)) { Text("诊断") }
+                Button(onClick = ::importLegacy, modifier = Modifier.weight(1f)) { Text("导入旧目录") }
+            }
+
+            Text(
+                text = logs.joinToString("\n"),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(top = 12.dp).fillMaxWidth().verticalScroll(scroll),
+            )
+        }
+    }
+
+    /** 所有 SDK 调用都是阻塞的，统一丢到 IO 线程；日志回主线程。 */
+    private class MainScopeCompat {
+        private val job = SupervisorJob()
+        private val scope = CoroutineScope(job + Dispatchers.IO)
+
+        fun io(block: suspend () -> Unit) {
+            scope.launch {
+                try {
+                    block()
+                } catch (error: Exception) {
+                    Log.w("FIXTURE", "action failed", error)
+                }
+            }
+        }
+
+        fun cancel() {
+            job.cancel()
+        }
+    }
+
+    companion object {
+        const val LOG_TAG = "FIXTURE"
+        const val SERVER_BASE = "http://127.0.0.1:8080"
+        private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
+    }
+}
+
+private fun ByteArray.toHex(): String {
+    val builder = StringBuilder(size * 2)
+    for (byte in this) {
+        val value = byte.toInt() and 0xFF
+        builder.append("0123456789abcdef"[value ushr 4])
+        builder.append("0123456789abcdef"[value and 0x0F])
+    }
+    return builder.toString()
+}

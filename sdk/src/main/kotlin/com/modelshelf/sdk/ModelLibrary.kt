@@ -1,0 +1,82 @@
+package com.modelshelf.sdk
+
+import com.modelshelf.core.DeleteResult
+import com.modelshelf.core.DiagnosticReport
+import com.modelshelf.core.EnsureResult
+import com.modelshelf.core.ImportResult
+import com.modelshelf.core.LibraryError
+import com.modelshelf.core.ModelHandle
+import com.modelshelf.core.ModelRef
+import com.modelshelf.core.ModelSource
+import com.modelshelf.core.PackageState
+import com.modelshelf.core.StorageLocation
+import com.modelshelf.core.StorageStatus
+import com.modelshelf.core.TransferPolicy
+import com.modelshelf.core.VerifyResult
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * 共享模型库的唯一公开门面。
+ *
+ * 所有方法都可能因容器存储的瞬时状态失败，因此返回结构化的结果类型而不是抛异常；
+ * 只有 [openModel] 因为要给出可用句柄而抛 [com.modelshelf.core.LibraryException]。
+ *
+ * 线程约定：方法本身可以在任意线程调用；阻塞 IO 在内部切到 `Dispatchers.IO`。
+ */
+interface ModelLibrary {
+
+    val location: StorageLocation
+
+    val status: StorageStatus
+
+    /** 当前状态查询：`READY` 只由完整且校验通过的已发布包产生。 */
+    fun query(ref: ModelRef): PackageState
+
+    /** 订阅状态变化。轮询实现（默认 500ms），首个值立即发出。 */
+    fun observe(ref: ModelRef): Flow<PackageState>
+
+    /** 保证包可用；已就绪时不得产生任何网络请求（A02 判据）。 */
+    suspend fun ensure(
+        ref: ModelRef,
+        source: ModelSource,
+        policy: TransferPolicy = TransferPolicy(),
+    ): EnsureResult
+
+    /** 从旧版本私有目录导入（三态见 [ImportResult]）。 */
+    suspend fun import(ref: ModelRef, source: LegacySource): ImportResult
+
+    /** 打开模型文件句柄；持有共享包锁直到 [ModelHandle.close]。 */
+    fun openModel(ref: ModelRef): ModelHandle
+
+    /** 列出当前库内所有包状态。 */
+    fun list(): List<PackageState>
+
+    /** 逐文件校验 SHA-256 并核对内容标识。 */
+    fun verify(ref: ModelRef): VerifyResult
+
+    /** 删除包；仍有加载句柄时返回 `Busy`。 */
+    fun delete(ref: ModelRef): DeleteResult
+
+    /** 结构化诊断：位置、空间、包状态、异常发现。报告可直接导出（不含原始 URI）。 */
+    fun diagnose(): DiagnosticReport
+}
+
+/** 旧版本遗留文件的位置：一个可访问的目录树或私有目录。 */
+data class LegacySource(
+    val treeUri: String? = null,
+)
+
+/** `open` 的结果。失败时也要给出状态与错误码，调用方据此渲染指引而不是猜测。 */
+sealed interface LibraryOpen {
+
+    data class Ready(
+        val library: ModelLibrary,
+        val location: StorageLocation,
+        val status: StorageStatus,
+    ) : LibraryOpen
+
+    data class Rejected(
+        val status: StorageStatus,
+        val error: LibraryError,
+    ) : LibraryOpen
+}

@@ -120,16 +120,3 @@ data class DiagnosticReport(
         enum class Severity { INFO, WARN, ERROR }
     }
 }
-
-/** `ModelLibrarySdk.open` 的返回值：要么拿到库，要么拿到一个明确的状态或错误。 */
-sealed interface LibraryOpenResult {
-    data class Opened(
-        val location: StorageLocation,
-        val status: StorageStatus,
-    ) : LibraryOpenResult
-
-    data class Rejected(
-        val status: StorageStatus,
-        val error: LibraryError,
-    ) : LibraryOpenResult
-}

@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 验收夹具只连接本机 mock 服务端（adb reverse 到 127.0.0.1:8080），
+         因此允许明文 HTTP；发布给业务方的 SDK 与中心 App 不受此设置影响。 -->
     <application
         android:allowBackup="false"
+        android:usesCleartextTraffic="true"
         android:label="夹具 A"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <!-- 当前阶段以平台能力探针作为入口；业务界面在后续任务接入。 -->
+        <!-- 夹具入口：控制台（每个按钮都把结果写进 logcat 的 FIXTURE 标签）。
+             T1 用过的一次性探针仍保留，便于后续真机复测平台能力。 -->
         <activity
-            android:name="com.modelshelf.testing.ProbeActivity"
+            android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
             <intent-filter>
@@ -17,8 +22,8 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".MainActivity"
-            android:exported="false"
+            android:name="com.modelshelf.testing.ProbeActivity"
+            android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 

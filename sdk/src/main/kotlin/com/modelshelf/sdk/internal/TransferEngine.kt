@@ -1,0 +1,341 @@
+package com.modelshelf.sdk.internal
+
+import android.content.Context
+import com.modelshelf.core.EnsureResult
+import com.modelshelf.core.ErrorCode
+import com.modelshelf.core.LibraryError
+import com.modelshelf.core.LibraryException
+import com.modelshelf.core.LibraryLayout
+import com.modelshelf.core.ModelFile
+import com.modelshelf.core.ModelRef
+import com.modelshelf.core.ModelSource
+import com.modelshelf.core.PackageManifest
+import com.modelshelf.core.PackageState
+import com.modelshelf.core.SdkContract
+import com.modelshelf.core.TransferPolicy
+import com.modelshelf.sdk.internal.store.PathStore
+import org.json.JSONObject
+
+/**
+ * 下载与提交。
+ *
+ * 关键约束（来自 PRD §5 与 A02/A07/A08/A09/A10）：
+ * - 只有持有**包级独占锁**的进程才写 staging 与 packages（并发时第二个进程要么等，要么拿到 BUSY）；
+ * - 已就绪的包**不得产生任何网络请求**；
+ * - 续传必须按服务端真实响应决定追加还是重写：发了 Range 不等于一定会得到 206；
+ * - `ready.json` 最后写，任何中途失败都不得让它出现。
+ */
+internal class TransferEngine(
+    private val store: PathStore,
+    private val context: Context,
+    private val locks: LockFiles,
+) {
+
+    private val client = HttpSourceClient(context)
+
+    fun ensure(ref: ModelRef, source: ModelSource, policy: TransferPolicy): EnsureResult {
+        if (policy.requireChargingOnly && !BatteryGate.isCharging(context)) {
+            return EnsureResult.Failed(ref, LibraryError.of(ErrorCode.NETWORK_DISALLOWED, "策略要求充电时才允许传输"))
+        }
+
+        // 第二个进程并发进入：短暂等待持锁者完成，避免它把「别人正在下载」读成 BUSY 而误导用户
+        val deadline = System.currentTimeMillis() + LOCK_WAIT_MILLIS
+        var exclusive: LockHandle? = null
+        while (exclusive == null) {
+            if (queryReady(ref)) {
+                return EnsureResult.Ready(ref, bytesOf(ref), networkBytes = 0, resumedFromBytes = 0)
+            }
+            exclusive = locks.tryExclusive(ref.packageDigest)
+            if (exclusive == null) {
+                if (System.currentTimeMillis() >= deadline) {
+                    return EnsureResult.Failed(
+                        ref,
+                        LibraryError.of(ErrorCode.BUSY, "另一个进程正在写入该模型包"),
+                    )
+                }
+                Thread.sleep(LOCK_POLL_MILLIS)
+            }
+        }
+
+        try {
+            // 拿到锁后再查一次：持锁者可能刚刚提交完成
+            if (queryReady(ref)) {
+                return EnsureResult.Ready(ref, bytesOf(ref), networkBytes = 0, resumedFromBytes = 0)
+            }
+            return download(ref, source, policy)
+        } catch (error: LibraryException) {
+            return EnsureResult.Failed(ref, error.error)
+        } catch (error: Exception) {
+            return EnsureResult.Failed(
+                ref,
+                LibraryError.of(ErrorCode.IO_ERROR, "下载失败：${error.message}", error),
+            )
+        } finally {
+            exclusive.close()
+        }
+    }
+
+    private fun download(ref: ModelRef, source: ModelSource, policy: TransferPolicy): EnsureResult {
+        client.requireNetwork(policy.allowMeteredNetwork)
+
+        val manifest = fetchManifest(source)
+        val expected = source.expectedDigest
+        if (expected != null && expected != manifest.contentId()) {
+            throw LibraryException(
+                LibraryError.of(
+                    ErrorCode.HASH_MISMATCH,
+                    "服务端清单的内容标识 ${manifest.contentId()} 与期望 $expected 不符",
+                ),
+            )
+        }
+        if (manifest.contentId() != ref.packageDigest) {
+            throw LibraryException(
+                LibraryError.of(
+                    ErrorCode.HASH_MISMATCH,
+                    "服务端清单内容标识 ${manifest.contentId()} 与本引用 ${ref.packageDigest} 不符",
+                ),
+            )
+        }
+
+        val checkpoint = DownloadCheckpoint.read(store, ref.packageDigest)
+        val resumedFrom = checkpoint?.currentFileBytes ?: 0L
+        var networkBytes = 0L
+        val available = runCatching { store.availableBytes() }.getOrNull()
+        if (available != null) {
+            val needed = manifest.totalBytes - (checkpoint?.let { completedBytes(manifest, it) } ?: 0L)
+            if (needed > available) {
+                throw LibraryException(
+                    LibraryError.of(
+                        ErrorCode.INSUFFICIENT_SPACE,
+                        "空间不足：需要 $needed 字节，可用 $available 字节",
+                    ),
+                )
+            }
+        }
+
+        store.ensureDir(LibraryLayout.stagingPayload(ref.packageDigest))
+        val files = manifest.files.sortedBy { it.path }
+        var startIndex = checkpoint?.completedFiles ?: 0
+        var generation = (checkpoint?.generation ?: 0L)
+
+        var current = DownloadCheckpoint(
+            ref = ref,
+            totalBytes = manifest.totalBytes,
+            completedFiles = startIndex,
+            currentFile = files.getOrNull(startIndex)?.path,
+            currentFileBytes = checkpoint?.currentFileBytes ?: 0L,
+            etag = checkpoint?.etag,
+            updatedAtMillis = System.currentTimeMillis(),
+            generation = generation,
+        )
+
+        for (index in startIndex until files.size) {
+            val file = files[index]
+            val offset = if (index == startIndex) current.currentFileBytes else 0L
+            val target = LibraryLayout.stagingEntry(ref.packageDigest, file.path)
+            // 续传时目标文件可能已有数据：只在缺失时创建，绝不无条件截断
+            if (!store.exists(target)) store.createFile(target)
+            var position = offset
+            var attempt = 0
+            while (true) {
+                attempt++
+                val response = try {
+                    client.openStream(fileUrl(source, file), position, current.etag)
+                } catch (unsatisfiable: LibraryException) {
+                    // 416：本地比服务端认为的还长，说明检查点不可信，从 0 重来
+                    position = 0
+                    current = current.copy(currentFileBytes = 0, etag = null)
+                    if (attempt > MAX_ATTEMPTS) throw unsatisfiable
+                    continue
+                }
+
+                var writePosition = position
+                if (!response.resumed) {
+                    // 服务端没接受 Range：必须重写，不能把整包追加到已下载字节后面
+                    writePosition = 0
+                    position = 0
+                }
+                response.use { streamResponse ->
+                    store.openOutput(target, append = writePosition > 0).use { output ->
+                        val buffer = ByteArray(BUFFER_SIZE)
+                        while (true) {
+                            val read = streamResponse.stream.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                            writePosition += read
+                            networkBytes += read
+                            if (writePosition % CHECKPOINT_INTERVAL < read) {
+                                generation++
+                                current = current.copy(
+                                    currentFile = file.path,
+                                    currentFileBytes = writePosition,
+                                    etag = streamResponse.etag ?: current.etag,
+                                    updatedAtMillis = System.currentTimeMillis(),
+                                    generation = generation,
+                                )
+                                current.write(store)
+                            }
+                        }
+                        output.flush()
+                    }
+                }
+                position = writePosition
+
+                val actualSize = store.stat(target)?.sizeBytes ?: -1
+                if (actualSize == file.size) break
+                if (actualSize > file.size) {
+                    // 多写了：检查点与磁盘不一致，直接重写该文件
+                    store.createFile(target)
+                    position = 0
+                    current = current.copy(currentFileBytes = 0)
+                    if (attempt > MAX_ATTEMPTS) {
+                        throw LibraryException(
+                            LibraryError.of(
+                                ErrorCode.TRANSFER_FAILED,
+                                "文件 ${file.path} 长度超出期望：$actualSize > ${file.size}",
+                            ),
+                        )
+                    }
+                    continue
+                }
+                if (attempt > MAX_ATTEMPTS) {
+                    throw LibraryException(
+                        LibraryError.of(
+                            ErrorCode.TRANSFER_FAILED,
+                            "文件 ${file.path} 未下载完整：$actualSize / ${file.size}",
+                        ),
+                    )
+                }
+            }
+
+            // 每个文件完成即校验：哈希不符时早失败，避免把坏字节提交成 READY
+            val actualHash = store.openInput(target).use { DigestHelpers.sha256(it) }
+            if (actualHash != file.sha256) {
+                discardStaging(ref)
+                throw LibraryException(
+                    LibraryError.of(
+                        ErrorCode.HASH_MISMATCH,
+                        "文件 ${file.path} 摘要不符：期望 ${file.sha256} 实际 $actualHash",
+                    ),
+                )
+            }
+
+            generation++
+            current = current.copy(
+                completedFiles = index + 1,
+                currentFile = files.getOrNull(index + 1)?.path,
+                currentFileBytes = 0,
+                updatedAtMillis = System.currentTimeMillis(),
+                generation = generation,
+            )
+            current.write(store)
+        }
+
+        commit(ref, manifest)
+        return EnsureResult.Ready(
+            ref = ref,
+            bytes = manifest.totalBytes,
+            networkBytes = networkBytes,
+            resumedFromBytes = resumedFrom,
+        )
+    }
+
+    private fun fetchManifest(source: ModelSource): PackageManifest {
+        val text = client.fetchText(source.manifestUrl)
+        val json = try {
+            JSONObject(text)
+        } catch (error: Exception) {
+            throw LibraryException(
+                LibraryError.of(ErrorCode.TRANSFER_FAILED, "清单不是合法 JSON：${error.message}", error),
+            )
+        }
+        return try {
+            ManifestCodec.parse(json)
+        } catch (error: Exception) {
+            throw LibraryException(
+                LibraryError.of(ErrorCode.TRANSFER_FAILED, "清单结构不合法：${error.message}", error),
+            )
+        }
+    }
+
+    /** 提交：清单 → fsync → `ready.json` 最后写。 */
+    private fun commit(ref: ModelRef, manifest: PackageManifest) {
+        val digest = ref.packageDigest
+        val packageDir = LibraryLayout.packageDir(digest)
+        if (store.exists(LibraryLayout.packageReady(digest))) {
+            // 另一个进程（理论上不可能，锁在手里）已经发布：以已发布为准
+            return
+        }
+        if (store.exists(packageDir) && store.list(packageDir).isNotEmpty()) {
+            // 半成品目录：先清空，避免上次中断留下的旧文件混进新提交（A10）
+            store.deleteTree(packageDir)
+        }
+        store.ensureDir(LibraryLayout.packagePayload(digest))
+
+        manifest.files.forEach { file ->
+            val from = LibraryLayout.stagingEntry(digest, file.path)
+            val to = LibraryLayout.packageEntry(digest, file.path)
+            store.ensureDir(to.substringBeforeLast('/'))
+            // 复制而不是移动：SAF 上跨目录 rename 常被提供方拒绝，复制一遍更可控
+            store.openInput(from).use { input ->
+                store.openOutput(to, append = false).use { output -> input.copyTo(output, BUFFER_SIZE) }
+            }
+        }
+
+        JsonDocuments.writeAtomic(store, LibraryLayout.packageManifest(digest), ManifestCodec.toJson(manifest, manifest.contentId()))
+        val ready = JSONObject()
+            .put("schemaVersion", SdkContract.PACKAGE_SCHEMA_VERSION)
+            .put("contentId", manifest.contentId())
+            .put("totalBytes", manifest.totalBytes)
+            .put("publishedAtMillis", System.currentTimeMillis())
+        JsonDocuments.writeAtomic(store, LibraryLayout.packageReady(digest), ready)
+
+        store.deleteTree(LibraryLayout.stagingDir(digest))
+    }
+
+    private fun discardStaging(ref: ModelRef) {
+        runCatching { store.deleteTree(LibraryLayout.stagingDir(ref.packageDigest)) }
+    }
+
+    private fun fileUrl(source: ModelSource, file: ModelFile): String =
+        source.manifestUrl.substringBeforeLast('/') + "/" + file.path
+
+    private fun queryReady(ref: ModelRef): Boolean {
+        val digest = ref.packageDigest
+        if (!store.exists(LibraryLayout.packageReady(digest))) return false
+        val manifest = runCatching { ManifestCodec.parse(JsonDocuments.read(store, LibraryLayout.packageManifest(digest))!!) }
+            .getOrNull() ?: return false
+        return manifest.contentId() == digest
+    }
+
+    private fun bytesOf(ref: ModelRef): Long = runCatching {
+        val manifest = ManifestCodec.parse(
+            JsonDocuments.read(store, LibraryLayout.packageManifest(ref.packageDigest))
+                ?: return@runCatching 0L,
+        )
+        manifest.totalBytes
+    }.getOrDefault(0L)
+
+    private fun completedBytes(manifest: PackageManifest, checkpoint: DownloadCheckpoint): Long {
+        val files = manifest.files.sortedBy { it.path }
+        val done = files.take(checkpoint.completedFiles).sumOf { it.size }
+        return done + checkpoint.currentFileBytes
+    }
+
+    private companion object {
+        const val BUFFER_SIZE = 128 * 1024
+        const val CHECKPOINT_INTERVAL = 1024L * 1024L
+        const val MAX_ATTEMPTS = 3
+        const val LOCK_WAIT_MILLIS = 10_000L
+        const val LOCK_POLL_MILLIS = 300L
+    }
+}
+
+/** 充电门禁：策略要求时才查询，避免无谓的系统调用。 */
+internal object BatteryGate {
+    fun isCharging(context: Context): Boolean {
+        val manager = context.getSystemService(Context.BATTERY_SERVICE) as? android.os.BatteryManager
+            ?: return true
+        return manager.isCharging
+    }
+}
