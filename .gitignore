@@ -22,11 +22,12 @@ dist/
 
 # 验收产物中的大文件与设备日志
 docs/acceptance/evidence/**/*.logcat
+docs/acceptance/evidence/logs/*.jsonl
 docs/acceptance/evidence/**/*.png
 !docs/acceptance/evidence/**/result.json
 
-# 合成模型与下载缓存
-testing/models/generated/
+# 合成模型与下载缓存（由 scripts/gen_models.py 生成，可复现，不入库）
+models/
 tests/.pytest_cache/
 __pycache__/
 *.pyc
