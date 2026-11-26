@@ -10,6 +10,7 @@
 | SDK Release AAR | `./gradlew :sdk:assembleRelease` | 成功，113 KB |
 | 三个 APK Release | `./gradlew :app-manager:assembleRelease :fixtures:alpha:assembleRelease :fixtures:beta:assembleRelease` | 成功，R8 未报错 |
 | 签名 | `apksigner verify --print-certs` | 三份 APK 签名互不相同（Manager/Alpha/Beta） |
+| 产物版本号 | `aapt2 dump badging` | 三份 APK 均为 `versionCode=100` / `versionName=0.1.0-beta.1`（修复了变量遮蔽导致的空版本号） |
 
 ## 二、A01–A20
 
@@ -41,9 +42,9 @@
 
 ```
 788eb9d60d2b940cbc70b21eb66a17c72a1a627c2649c902c82b4a56b45a4c1f  modelshelf-sdk-0.1.0-beta.1.aar
-130084f2d8964ee860b5c1f96f3d88ddeb1d4c62a9143f72d5f4aefd46bba084  modelshelf-fixture-alpha-0.1.0-beta.1.apk
-96de42c7d80541f245d8200a63deecd5ab76765295a4b7c0715e1bdb39d0c732  modelshelf-fixture-beta-0.1.0-beta.1.apk
-375a4e3075e73b0f14097fbc396d00f6c1ce45d28408b8d16cc5a4e975291b33  modelshelf-manager-0.1.0-beta.1.apk
+2b5114fadd321b87173072b157192d6da50b4429431e7bdcd21794c49fd01dd9  modelshelf-fixture-alpha-0.1.0-beta.1.apk
+12cda243094ef0c9eb589a7d9b5512420df251bd3ae05c4e29739601026f7b39  modelshelf-fixture-beta-0.1.0-beta.1.apk
+2341abe8bfa946420b426eed8eda9ed783c4e1813f6632b1d2995e399e80406f  modelshelf-manager-0.1.0-beta.1.apk
 ```
 
 发布说明：`docs/release_notes_v0.1.0-beta.1.md`（接入示例、产物表、复现步骤）。

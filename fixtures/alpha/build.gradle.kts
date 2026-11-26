@@ -16,8 +16,8 @@ val releaseStore = keystoreProps.getProperty("$signingPrefix.storeFile")
     ?.let { rootProject.file(it) }
 val hasReleaseSigning = releaseStore?.isFile == true
 
-val versionName = providers.gradleProperty("modelshelfVersionName").orNull ?: "0.1.0-beta.1"
-val versionCode = providers.gradleProperty("modelshelfVersionCode").orNull?.toInt() ?: 100
+val appVersionName = providers.gradleProperty("modelshelfVersionName").orNull ?: "0.1.0-beta.1"
+val appVersionCode = providers.gradleProperty("modelshelfVersionCode").orNull?.toInt() ?: 100
 
 android {
     namespace = "com.modelshelf.fixture.alpha"
@@ -28,8 +28,8 @@ android {
         applicationId = "com.modelshelf.fixture.alpha"
         minSdk = 26
         targetSdk = 35
-        this.versionCode = versionCode
-        this.versionName = versionName
+        versionCode = appVersionCode
+        versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

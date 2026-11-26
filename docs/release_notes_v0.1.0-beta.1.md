@@ -20,9 +20,12 @@
 | 文件 | 说明 | SHA-256 |
 | --- | --- | --- |
 | `modelshelf-sdk-0.1.0-beta.1.aar` | 接入方依赖的 SDK | `788eb9d60d2b940cbc70b21eb66a17c72a1a627c2649c902c82b4a56b45a4c1f` |
-| `modelshelf-manager-0.1.0-beta.1.apk` | 中心管理 App | `375a4e3075e73b0f14097fbc396d00f6c1ce45d28408b8d16cc5a4e975291b33` |
-| `modelshelf-fixture-alpha-0.1.0-beta.1.apk` | 夹具 A | `130084f2d8964ee860b5c1f96f3d88ddeb1d4c62a9143f72d5f4aefd46bba084` |
-| `modelshelf-fixture-beta-0.1.0-beta.1.apk` | 夹具 B | `96de42c7d80541f245d8200a63deecd5ab76765295a4b7c0715e1bdb39d0c732` |
+| `modelshelf-manager-0.1.0-beta.1.apk` | 中心管理 App | `2341abe8bfa946420b426eed8eda9ed783c4e1813f6632b1d2995e399e80406f` |
+| `modelshelf-fixture-alpha-0.1.0-beta.1.apk` | 夹具 A | `2b5114fadd321b87173072b157192d6da50b4429431e7bdcd21794c49fd01dd9` |
+| `modelshelf-fixture-beta-0.1.0-beta.1.apk` | 夹具 B | `12cda243094ef0c9eb589a7d9b5512420df251bd3ae05c4e29739601026f7b39` |
+
+三份 APK 内嵌 `versionName=0.1.0-beta.1` / `versionCode=100`（`aapt2 dump badging` 可复核）。
+构建期曾因模块脚本里的局部变量遮蔽了 DSL 属性，导致 manifest 里没有版本号——已在 `versionCode` 赋值处改用不重名的变量修复，产物重新打包并复核。
 
 三份 APK 分别用 `CN=ModelShelf Manager`、`CN=ModelShelf Fixture Alpha`、`CN=ModelShelf Fixture Beta`
 签名（`apksigner verify --print-certs` 可复核），用来证明「不同签名的 App 共享同一份内容」。
