@@ -125,6 +125,10 @@ data class DiagnosticReport(
     val taskStates: List<TaskState> = packages.map { it.toTaskState() },
     /** 设备与存储能力探针；旧调用方不关心时可以忽略。 */
     val probe: ProbeInfo? = null,
+    /** 共享库里的模型总字节数（已发布包之和）。 */
+    val sharedBytes: Long = 0,
+    /** 本 App 兼容缓存占用的字节数；未开启缓存时为 0。 */
+    val cacheBytes: Long = 0,
 ) {
     data class Finding(
         val severity: Severity,

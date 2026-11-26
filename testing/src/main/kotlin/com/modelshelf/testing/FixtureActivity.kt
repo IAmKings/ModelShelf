@@ -295,6 +295,48 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * 模拟「只认文件路径」的引擎：开启兼容缓存 → 拿私有路径 → 按字节读 1 MiB。
+     *
+     * 第一次会复制出完整副本，第二次命中复用；两次都把 reused 与耗时打出来，
+     * 供 A36 与真实模型的测量表对照。
+     */
+    private fun readByPath(modelKey: String) {
+        val lib = library ?: return log("pathRead skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry(modelKey) ?: return@io log("pathRead key=$modelKey reason=index_unavailable")
+            val started = System.currentTimeMillis()
+            val cached = try {
+                lib.cache(entry.ref, CachePolicy(enabled = true, maxBytes = 1024L * 1024 * 1024))
+            } catch (error: Exception) {
+                log("pathRead key=$modelKey result=FAILED error=${error.javaClass.simpleName}:${error.message}")
+                return@io
+            }
+            val copyMs = System.currentTimeMillis() - started
+            if (cached !is CacheResult.Ready) {
+                val reason = if (cached is CacheResult.Disabled) "disabled" else "failed"
+                log("pathRead key=$modelKey result=SKIPPED reason=$reason")
+                return@io
+            }
+            log("pathCache key=$modelKey reused=${cached.reused} bytes=${cached.bytes} copyMs=$copyMs dir=${cached.path}")
+            try {
+                val entryName = lib.details(entry.ref)?.entry ?: "payload.bin"
+                val file = java.io.File(java.io.File(cached.path, "payload"), entryName)
+                val buffer = ByteArray(1024 * 1024)
+                val readStarted = System.currentTimeMillis()
+                val read = file.inputStream().use { it.read(buffer) }
+                val readMs = System.currentTimeMillis() - readStarted
+                val digest = MessageDigest.getInstance("SHA-256").apply { update(buffer, 0, maxOf(read, 0)) }.digest()
+                log(
+                    "pathRead key=$modelKey result=OK entry=$entryName sizeBytes=${file.length()} " +
+                        "readBytes=$read digest1M=${digest.toHex()} reusableFile=true readMs=$readMs",
+                )
+            } catch (error: Exception) {
+                log("pathRead key=$modelKey result=FAILED error=${error.javaClass.simpleName}:${error.message}")
+            }
+        }
+    }
+
     private fun readViaHandle(modelKey: String) {
         val lib = library ?: return log("read skipped: 库未打开")
         scope.io {
@@ -303,11 +345,13 @@ open class FixtureActivity : ComponentActivity() {
                 lib.openModel(entry.ref).use { handle ->
                     val stream = FileInputStream(handle.fileDescriptor)
                     val buffer = ByteArray(1024 * 1024)
+                    val readStarted = System.currentTimeMillis()
                     val read = stream.use { it.read(buffer) }
+                    val readMs = System.currentTimeMillis() - readStarted
                     val digest = MessageDigest.getInstance("SHA-256").apply { update(buffer, 0, maxOf(read, 0)) }.digest()
                     log(
                         "read key=$modelKey result=OK entry=${handle.entry} sizeBytes=${handle.sizeBytes} " +
-                            "readBytes=$read digest1M=${digest.toHex()} fdSeekable=try",
+                            "readBytes=$read digest1M=${digest.toHex()} fdSeekable=try readMs=$readMs",
                     )
                 }
             } catch (error: Exception) {
@@ -558,6 +602,9 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { deleteModel("embedding-large") }, modifier = Modifier.weight(1f)) { Text("删 440MB") }
                 Button(onClick = { deleteModel("embedding-large-v2") }, modifier = Modifier.weight(1f)) { Text("删 v2") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { readByPath("asr-streaming") }, modifier = Modifier.weight(1f)) { Text("路径引擎读150MB") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { readViaHandle("smoke-tiny") }, modifier = Modifier.weight(1f)) { Text("读小包") }

@@ -34,9 +34,11 @@ internal class ModelCache(
             val dir = File(root(), ref.packageDigest)
             val complete = File(dir, COMPLETE)
             val state = File(dir, STATE)
-            val reusable = complete.isFile && state.isFile && runCatching {
-                JSONObject(state.readText()).optString("contentId") == ref.packageDigest
-            }.getOrDefault(false)
+            val existingState = if (state.isFile) runCatching { JSONObject(state.readText()) }.getOrNull() else null
+            val reusable = complete.isFile && existingState != null &&
+                existingState.optString("contentId") == ref.packageDigest &&
+                policy.isFresh(existingState.optLong("lastUsedAtMillis", 0L), System.currentTimeMillis()) &&
+                manifest.files.all { payloadOf(dir, it.path).length() == it.size }
             if (reusable) {
                 touch(state)
                 return CacheResult.Ready(dir.absolutePath, manifest.totalBytes, reused = true)
@@ -107,6 +109,8 @@ internal class ModelCache(
             entries.firstOrNull { it.first.packageDigest == victim.packageDigest }?.second?.deleteRecursively()
         }
     }
+
+    private fun payloadOf(dir: File, path: String): File = File(File(dir, PAYLOAD), path)
 
     private fun touch(state: File) {
         runCatching {

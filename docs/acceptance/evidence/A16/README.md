@@ -64,3 +64,25 @@
 - ✅ App 私有目录没有整包副本 — private=0 KiB
 
 同一设备只保留一份实体；读取走 FD，不做整包复制。
+
+## A16 复用零网络、FD 直读、单份实体 · 通过
+
+- ✅ asr 下载完成 — 11-27 02:03:46.662  4370  7000 I FIXTURE : 夹具 A 02:03:46 ensure key=asr-streaming result=Ready bytes=157290496 network=0 resumedFrom=0 elapsedMs=108
+- ✅ 复用 network=0 — network=0
+- ✅ 复用不产生模型请求 — 0 条
+- ✅ FD 直读 1MiB — 11-27 02:03:54.589  4370  7000 I FIXTURE : 夹具 A 02:03:54 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try
+- ✅ 共享目录约等于两个实体之和 — shared=590.7 MiB / expected≈590.1 MiB
+- ✅ App 私有目录没有整包副本 — private=0 KiB
+
+同一设备只保留一份实体；读取走 FD，不做整包复制。
+
+## A16 复用零网络、FD 直读、单份实体 · 通过
+
+- ✅ asr 下载完成 — 11-27 02:04:45.388  7154  8340 I FIXTURE : 夹具 A 02:04:45 ensure key=asr-streaming result=Ready bytes=157290496 network=0 resumedFrom=0 elapsedMs=79
+- ✅ 复用 network=0 — network=0
+- ✅ 复用不产生模型请求 — 0 条
+- ✅ FD 直读 1MiB — 11-27 02:04:52.802  7154  8340 I FIXTURE : 夹具 A 02:04:52 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
+- ✅ 共享目录约等于两个实体之和 — shared=590.7 MiB / expected≈590.1 MiB
+- ✅ App 私有目录没有整包副本 — private=0 KiB
+
+同一设备只保留一份实体；读取走 FD，不做整包复制。

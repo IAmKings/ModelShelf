@@ -17,6 +17,10 @@ data class CachePolicy(
         require(ttlMillis > 0) { "ttlMillis 必须为正" }
     }
 
+    /** 缓存条目是否还在保留期内；TTL 过后下次使用时重建，而不是直接信任旧副本。 */
+    fun isFresh(lastUsedAtMillis: Long, nowMillis: Long): Boolean =
+        lastUsedAtMillis > 0 && nowMillis - lastUsedAtMillis in 0..ttlMillis
+
     companion object {
         /** 默认上限 512 MiB：够放一个大模型，又不至于把用户空间吃满。 */
         const val DEFAULT_MAX_BYTES: Long = 512L * 1024 * 1024

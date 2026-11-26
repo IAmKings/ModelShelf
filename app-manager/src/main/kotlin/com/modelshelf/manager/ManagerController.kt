@@ -532,7 +532,7 @@ internal class ManagerController(private val appContext: Context) {
             if (report.findings.isEmpty()) findings.add("没有发现问题")
             statusText = report.status.name
             locationText = "${report.location?.kind ?: "—"} · 可用 ${report.availableBytes ?: 0} 字节"
-            log("诊断：${report.packages.size} 个包 / ${report.findings.size} 条发现")
+            log("诊断：${report.packages.size} 个包 / ${report.findings.size} 条发现 / 共享 ${report.sharedBytes} 字节 / 缓存 ${report.cacheBytes} 字节")
             log("遥测 本地 ${runCatching { lib.telemetry().size }.getOrDefault(0)} 条（默认不外发）")
             report.packages.forEach { log("诊断包 ${describe(it)}") }
             exportReport(report)
@@ -546,6 +546,8 @@ internal class ManagerController(private val appContext: Context) {
             .put("status", report.status.name)
             .put("locationKind", report.location?.kind?.name ?: "UNKNOWN")
             .put("availableBytes", report.availableBytes ?: 0)
+            .put("sharedBytes", report.sharedBytes)
+            .put("cacheBytes", report.cacheBytes)
             .put(
                 "findings",
                 org.json.JSONArray(

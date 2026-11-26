@@ -64,3 +64,9 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 | 版本 | 变更 | 类型 |
 | --- | --- | --- |
 | 0.1.0-beta.4 | `LegacySource` 由 `data class(treeUri)` 改为 `sealed interface`（`SharedTree` / `AppPrivate`）；`import` 增加 `deleteSourceAfterImport` 默认参数 | Beta 内破坏性变更（预发布阶段允许，已在此登记） |
+
+### beta.4 之后的增量（只增不改）
+
+- `DiagnosticReport` 新增 `sharedBytes`（共享库已发布包总字节）与 `cacheBytes`（本 App 兼容缓存占用），默认值 0，旧调用方无需改动。
+- `CachePolicy.isFresh(lastUsedAtMillis, nowMillis)`：TTL 判定成为公开纯函数；`ModelCache` 命中条件变为「contentId 一致 + 未过 TTL + 每个缓存文件大小与清单一致」，命中失败会重建而不是信任旧副本。
+- 路径引擎通路：`ModelLibrary.cache(ref, CachePolicy(enabled = true, …))` 返回 `CacheResult.Ready(path, bytes, reused)`，`path` 指向私有 `model-cache/<digest>/payload/`，可直接交给只认文件路径的引擎；默认仍关闭。

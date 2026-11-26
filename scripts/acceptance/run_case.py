@@ -563,6 +563,39 @@ def a34() -> None:
 
 
 @case
+def a36() -> None:
+    """A16 的另一半：只能吃路径的引擎，靠本 App 兼容缓存拿到私有路径，第二次命中复用。"""
+    c = Case("A36", "路径引擎兼容缓存（A16 另一半）")
+    shell("run-as com.modelshelf.fixture.alpha rm -rf files/model-cache")
+    shared_before = du(SHARED)
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具 A 可用", "status=AVAILABLE" in opened, opened)
+
+    mark = mark_log("FIXTURE")
+    tap("路径引擎读150MB")
+    cache1 = wait_new_log("FIXTURE", "pathCache key=asr-streaming", mark, 300)
+    c.check("首次复制出私有副本", cache1 is not None and "reused=false" in cache1, (cache1 or "超时")[:200])
+    read1 = wait_new_log("FIXTURE", "pathRead key=asr-streaming result=OK", mark, 300)
+    c.check("按路径读到 1MiB", read1 is not None and "readBytes=1048576" in read1, (read1 or "超时")[:200])
+
+    cache_dir = shell("run-as com.modelshelf.fixture.alpha du -sk files/model-cache 2>/dev/null").split()
+    cache_kib = int(cache_dir[0]) if cache_dir and cache_dir[0].isdigit() else -1
+    c.check("缓存占用接近 150MB", 140 * 1024 <= cache_kib <= 175 * 1024, f"{cache_kib} KiB")
+
+    mark2 = mark_log("FIXTURE")
+    tap("路径引擎读150MB")
+    cache2 = wait_new_log("FIXTURE", "pathCache key=asr-streaming", mark2, 300)
+    c.check("第二次命中复用", cache2 is not None and "reused=true" in cache2, (cache2 or "超时")[:200])
+    read2 = wait_new_log("FIXTURE", "pathRead key=asr-streaming result=OK", mark2, 120)
+    c.check("复用后仍可读", read2 is not None and "readBytes=1048576" in read2, (read2 or "超时")[:200])
+
+    shared_after = du(SHARED)
+    c.check("共享库未被复制改动", shared_before == shared_after, f"before={shared_before} after={shared_after}")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    return c.finish()
+
+
+@case
 def a35() -> None:
     """匿名遥测：默认不外发；显式开启后只记摘要前缀/字节/耗时/错误码，不含 URI 与包名。"""
     c = Case("A35", "匿名遥测")
@@ -1171,6 +1204,8 @@ def a14() -> None:
 def a16() -> None:
     """首次下载 150MB 后，复用零网络、FD 直读、设备上只有一份。"""
     c = Case("A16", "复用零网络、FD 直读、单份实体")
+    # 前置：A36 会留下 150MB 兼容缓存，先清掉才能量到「设备上只有一份」。
+    shell("run-as com.modelshelf.fixture.alpha rm -rf files/model-cache")
     # 前置：只保留 v1 与 150MB 语音包，得到 PRD 描述的「590MB 稳态」。
     shell(f"rm -rf '{SHARED}/packages/{DIGEST_V2}'")
     start_fixture(PKG_A, "夹具 A")

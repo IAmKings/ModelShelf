@@ -546,6 +546,16 @@ internal class SafeModelLibrary(
             }
         }
 
+        val sharedBytes = packages.filterIsInstance<PackageState.Ready>().sumOf { it.bytes }
+        val cacheBytes = runCatching { ModelCache(store, context).totalBytes() }.getOrDefault(0L)
+        if (cacheBytes > 0) {
+            findings += DiagnosticReport.Finding(
+                DiagnosticReport.Finding.Severity.INFO,
+                "CACHE_PRESENT",
+                "兼容缓存占用 $cacheBytes 字节（共享库 $sharedBytes 字节）；关掉缓存可释放这部分空间",
+            )
+        }
+
         DiagnosticReport(
             sdkVersion = SdkContract.SDK_VERSION,
             librarySchemaVersion = librarySchema,
@@ -556,6 +566,8 @@ internal class SafeModelLibrary(
             findings = findings,
             taskStates = packages.map { it.toTaskState() },
             probe = probe,
+            sharedBytes = sharedBytes,
+            cacheBytes = cacheBytes,
         )
     }
 
