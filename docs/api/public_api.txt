@@ -1,0 +1,94 @@
+== com.modelshelf.sdk.LegacySource
+== com.modelshelf.sdk.LibraryOpen
+== com.modelshelf.sdk.LibraryOpen$Ready
+== com.modelshelf.sdk.LibraryOpen$Rejected
+== com.modelshelf.sdk.LibraryOpen$RequiresConfirmation
+== com.modelshelf.sdk.ModelLibrary
+== com.modelshelf.sdk.ModelLibrary$DefaultImpls
+== com.modelshelf.sdk.ModelLibrarySdk
+== com.modelshelf.sdk.TransferControl
+public abstract com.modelshelf.core.DeleteResult delete(com.modelshelf.core.ModelRef);
+public abstract com.modelshelf.core.DiagnosticReport diagnose();
+public abstract com.modelshelf.core.ModelHandle openModel(com.modelshelf.core.ModelRef);
+public abstract com.modelshelf.core.PackageState query(com.modelshelf.core.ModelRef);
+public abstract com.modelshelf.core.StorageLocation getLocation();
+public abstract com.modelshelf.core.StorageStatus getStatus();
+public abstract com.modelshelf.core.VerifyResult verify(com.modelshelf.core.ModelRef);
+public abstract java.lang.Object ensure(com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
+public abstract java.lang.Object import(com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, kotlin.coroutines.Continuation<? super com.modelshelf.core.ImportResult>);
+public abstract java.util.List<com.modelshelf.core.PackageState> list();
+public abstract kotlinx.coroutines.flow.Flow<com.modelshelf.core.PackageState> observe(com.modelshelf.core.ModelRef);
+public abstract void close();
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public com.modelshelf.sdk.LegacySource();
+public com.modelshelf.sdk.LegacySource(java.lang.String);
+public com.modelshelf.sdk.LegacySource(java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.sdk.LibraryOpen$Ready(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus);
+public com.modelshelf.sdk.LibraryOpen$Rejected(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
+public com.modelshelf.sdk.LibraryOpen$RequiresConfirmation(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
+public com.modelshelf.sdk.TransferControl();
+public default com.modelshelf.core.ModelHandle openModel(com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
+public final boolean isPaused();
+public final class com.modelshelf.sdk.LegacySource {
+public final class com.modelshelf.sdk.LibraryOpen$Ready implements com.modelshelf.sdk.LibraryOpen {
+public final class com.modelshelf.sdk.LibraryOpen$Rejected implements com.modelshelf.sdk.LibraryOpen {
+public final class com.modelshelf.sdk.LibraryOpen$RequiresConfirmation implements com.modelshelf.sdk.LibraryOpen {
+public final class com.modelshelf.sdk.ModelLibrary$DefaultImpls {
+public final class com.modelshelf.sdk.ModelLibrarySdk {
+public final class com.modelshelf.sdk.TransferControl {
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.StorageLocation component1();
+public final com.modelshelf.core.StorageLocation component2();
+public final com.modelshelf.core.StorageLocation getLocation();
+public final com.modelshelf.core.StorageLocation getLocation();
+public final com.modelshelf.core.StorageStatus component1();
+public final com.modelshelf.core.StorageStatus component3();
+public final com.modelshelf.core.StorageStatus getStatus();
+public final com.modelshelf.core.StorageStatus getStatus();
+public final com.modelshelf.sdk.LegacySource copy(java.lang.String);
+public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean);
+public final com.modelshelf.sdk.LibraryOpen$Ready copy(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus);
+public final com.modelshelf.sdk.LibraryOpen$Rejected copy(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
+public final com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
+public final com.modelshelf.sdk.ModelLibrary component1();
+public final com.modelshelf.sdk.ModelLibrary getLibrary();
+public final java.lang.String component1();
+public final java.lang.String getTreeUri();
+public final java.lang.String getVersion();
+public final java.util.List<java.lang.String> component2();
+public final java.util.List<java.lang.String> getForeignEntries();
+public final void pause();
+public final void resume();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public interface com.modelshelf.sdk.LibraryOpen {
+public interface com.modelshelf.sdk.ModelLibrary {
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public static com.modelshelf.core.ModelHandle access$openModel$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
+public static com.modelshelf.core.ModelHandle openModel(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
+public static com.modelshelf.sdk.LegacySource copy$default(com.modelshelf.sdk.LegacySource, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryOpen open$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryOpen$Ready copy$default(com.modelshelf.sdk.LibraryOpen$Ready, com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryOpen$Rejected copy$default(com.modelshelf.sdk.LibraryOpen$Rejected, com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy$default(com.modelshelf.sdk.LibraryOpen$RequiresConfirmation, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);
+public static final com.modelshelf.sdk.ModelLibrarySdk INSTANCE;
+public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
+public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
+}
+}
+}
+}
+}
+}
+}
+}
+}

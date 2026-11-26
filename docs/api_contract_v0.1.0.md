@@ -1,0 +1,60 @@
+# SDK 公开契约冻结（v0.1.0-beta 线）
+
+面向接入方与审计：这份文档说明「哪些东西一旦发布就不能随便动」、「怎么自查」，
+以及当前基线在哪。
+
+## 1. 契约面
+
+只有两个包算公开面，其余（`com.modelshelf.sdk.internal.*`、`store.*`）是实现细节：
+
+| 类型 | 作用 |
+| --- | --- |
+| `ModelLibrarySdk` | 唯一入口：`version`、`open(context, selection, confirmForeign, confirmIdentity)` |
+| `ModelLibrary` | 会话门面：`query/observe/ensure/import/openModel/list/verify/delete/diagnose/close` |
+| `LibraryOpen` | 打开结果：`Ready` / `Rejected` / `RequiresConfirmation` |
+| `LegacySource` | 旧目录导入来源 |
+| `TransferControl` | 进程内暂停/继续开关 |
+
+`com.modelshelf.core` 里的数据类型（`ModelRef`、`PackageState`、`EnsureResult`、`LibraryError`、
+`ErrorCode`、`StorageSelection`、`StorageStatus`、`TransferPolicy`、`EngineInfo`、`TaskState`…）
+出现在上述签名里，因此同样受冻结约束。
+
+## 2. 冻结规则
+
+1. **只增不改**：已有类型、方法、参数名、返回类型不得删除或改语义；新增方法必须有默认实现
+   （Kotlin 接口默认方法），新增构造参数必须给默认值，新增枚举值只追加在末尾。
+2. **错误码稳定**：`ErrorCode` 十五个值已冻结，顺序即文档顺序；新增错误码只能追加。
+3. **JSON 前向兼容**：`sdk-library.json` / `manifest.json` / `ready.json` / `download.json`
+   的 `schemaVersion` 语义是「不高于支持版本可读」；新增字段必须可缺省。
+4. **破坏性变更**只有一种合法形式：主版本号 +1（`0.x` 阶段提前与接入方书面确认），
+   并同步更新基线。
+5. **内部实现不承诺**：`internal` 包、类名、文件布局细节不属于契约。
+
+## 3. 自查方式
+
+```bash
+./gradlew :sdk:assembleRelease
+python3 scripts/verify_public_api.py          # 与基线比对，少一行即失败
+python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，需要评审
+```
+
+脚本用 `javap -public` 直接读 AAR 里的字节码，避免源码扫描对默认参数、`internal`、
+`@JvmOverloads` 的误判。基线在 `docs/api/public_api.txt`（当前 94 行）。
+
+新增行会被打印但**不算失败**；删除或改签名会列出差异并返回非零，CI 里直接拦住。
+
+## 4. 版本与兼容矩阵
+
+| 版本 | 契约变化 | 兼容性 |
+| --- | --- | --- |
+| 0.1.0-beta.1 | 首版 | — |
+| 0.1.0-beta.2 | 新增 `TransferControl`、`EnsureResult.Paused`、`ModelLibrary.ensure(control)` | 旧调用方省略参数即可，源码兼容 |
+| 0.1.0-beta.3 | 无签名变化（行为：坏 206 不再重试） | 二进制兼容 |
+| 0.1.0-beta.4（计划） | 新增 `LibraryOpen.RequiresConfirmation`、`open(confirmForeign, confirmIdentity)`、`openModel(ref, requirements)`、`DiagnosticReport.taskStates`、`query`/`verify` 的指纹字段 | 新参数均有默认值；`when` 穷举调用方需处理新分支（Kotlin 会编译报错，属预期的显式适配） |
+
+## 5. 接入方需要做的事
+
+- 处理 `LibraryOpen.RequiresConfirmation`：展示「目录里有无关内容，是否继续」，确认后
+  用 `confirmForeign = true` 重开。
+- 处理 `LibraryOpen.Rejected`：按 `error.code` 渲染指引，不要只弹「打开失败」。
+- 升级 SDK 时跑一次接入方的编译与 `scripts/verify_public_api.py`。

@@ -329,6 +329,10 @@ internal class ManagerController(private val appContext: Context) {
                 "packages",
                 org.json.JSONArray(report.packages.map { JSONObject().put("state", describe(it)) }),
             )
+            .put(
+                "taskStates",
+                org.json.JSONArray(report.taskStates.map { JSONObject().put("code", it.code).put("ref", it.ref.toString()) }),
+            )
         val dir = File(appContext.filesDir, "diagnostics").apply { mkdirs() }
         val file = File(dir, "report-${System.currentTimeMillis()}.json")
         runCatching {

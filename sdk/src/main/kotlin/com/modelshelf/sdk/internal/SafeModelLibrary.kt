@@ -9,6 +9,7 @@ import com.modelshelf.core.EngineCompatibility
 import com.modelshelf.core.EngineInfo
 import com.modelshelf.core.ErrorCode
 import com.modelshelf.core.FilesFingerprint
+import com.modelshelf.core.toTaskState
 import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
 import com.modelshelf.core.LibraryException
@@ -374,6 +375,7 @@ internal class SafeModelLibrary(
             availableBytes = runCatching { store.availableBytes() }.getOrNull(),
             packages = packages,
             findings = findings,
+            taskStates = packages.map { it.toTaskState() },
         )
     }
 

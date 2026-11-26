@@ -102,4 +102,8 @@
 | 2026-11-26 | W1-01 任务态十一态 | 完成 | `core/.../TaskState.kt` + `TaskStateTest`（6 例） |
 | 2026-11-26 | W1-02 引擎兼容校验 | 完成 | `EngineCompatibility` + `openModel(ref, requirements)`，单测 7 例 |
 | 2026-11-26 | W1-06 峰值空间估算 | 完成 | `SpacePlan` + `TransferEngine` 接入，单测 4 例 |
-| — | W1-03/04/05/07/08 | 进行中 | 见任务 `feat-11-26-prd` |
+| 2026-11-26 | W1-03 重新授权比对 libraryId | 完成 | `LibraryOpener` 按 `opaqueRootId` 存基线，换身份报 `DIRECTORY_UNAVAILABLE`，`confirmIdentity` 可放行 |
+| 2026-11-26 | W1-04 无关文件引导 | 完成 | `LibraryOpen.RequiresConfirmation` + `foreignEntries`；管理 App「在该目录继续」；未确认前不写任何库文件 |
+| 2026-11-26 | W1-05 已核验缓存元数据 | 完成 | `FilesFingerprint` + `ready.json` 的 `verifiedAtMillis/filesFingerprint`；`query` 比对、`verify` 刷新 |
+| 2026-11-26 | W1-07 诊断带任务态 | 完成 | `DiagnosticReport.taskStates`，管理 App 导出 JSON 含 `taskStates` |
+| 2026-11-26 | W1-08 契约冻结 | 完成 | `docs/api_contract_v0.1.0.md` + `scripts/verify_public_api.py` + `docs/api/public_api.txt`（94 行） |
