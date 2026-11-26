@@ -1,10 +1,10 @@
 {
   "title": "SDK 锁引用计数与同进程重入",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "check",
     "execution_lane": "quick"
   },
   "description": "同一进程多次打开同一模型包时，共享读锁应复用底层 FileLock 并按引用计数释放；排他锁仍保持单持有者（拿不到返回 BUSY）。改完重跑 A07/A12/A14 与新增的同进程双句柄用例。"
