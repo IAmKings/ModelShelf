@@ -8,6 +8,8 @@ import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
 import com.modelshelf.core.ModelHandle
 import com.modelshelf.core.EngineInfo
+import com.modelshelf.core.CachePolicy
+import com.modelshelf.core.CacheResult
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageDetails
@@ -54,6 +56,14 @@ interface ModelLibrary {
     ): EnsureResult
 
     /** 从旧版本私有目录导入（三态见 [ImportResult]）。 */
+    /**
+     * 给「只能读文件路径」的引擎准备一份私有缓存。
+     *
+     * 默认 [CachePolicy.Disabled]：一个字节都不写。打开后同一内容只复制一次，
+     * 之后命中直接返回路径（`reused = true`）。
+     */
+    fun cache(ref: ModelRef, policy: CachePolicy = CachePolicy.Disabled): CacheResult = CacheResult.Disabled
+
     suspend fun import(
         ref: ModelRef,
         source: LegacySource,

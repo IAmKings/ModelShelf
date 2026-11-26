@@ -33,6 +33,7 @@ public com.modelshelf.sdk.LibraryOpen$Ready(com.modelshelf.sdk.ModelLibrary, com
 public com.modelshelf.sdk.LibraryOpen$Rejected(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
 public com.modelshelf.sdk.LibraryOpen$RequiresConfirmation(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
 public com.modelshelf.sdk.TransferControl();
+public default com.modelshelf.core.CacheResult cache(com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy);
 public default com.modelshelf.core.CleanupResult cleanup();
 public default com.modelshelf.core.ModelHandle openModel(com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
 public default com.modelshelf.core.PackageDetails details(com.modelshelf.core.ModelRef);
@@ -90,6 +91,10 @@ public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
+public static com.modelshelf.core.CacheResult access$cache$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy);
+public static com.modelshelf.core.CacheResult cache$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy, int, java.lang.Object);
+public static com.modelshelf.core.CacheResult cache$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy, int, java.lang.Object);
+public static com.modelshelf.core.CacheResult cache(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy);
 public static com.modelshelf.core.CleanupResult access$cleanup$jd(com.modelshelf.sdk.ModelLibrary);
 public static com.modelshelf.core.CleanupResult cleanup(com.modelshelf.sdk.ModelLibrary);
 public static com.modelshelf.core.ModelHandle access$openModel$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);

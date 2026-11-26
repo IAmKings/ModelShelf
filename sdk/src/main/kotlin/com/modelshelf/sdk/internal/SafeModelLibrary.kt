@@ -18,6 +18,8 @@ import com.modelshelf.core.LibraryException
 import com.modelshelf.core.LibraryLayout
 import com.modelshelf.core.ModelFile
 import com.modelshelf.core.ModelHandle
+import com.modelshelf.core.CachePolicy
+import com.modelshelf.core.CacheResult
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageDetails
@@ -194,6 +196,17 @@ internal class SafeModelLibrary(
         control: TransferControl?,
     ): EnsureResult = withContext(Dispatchers.IO) {
         TransferEngine(store, context, lockGuard).ensure(ref, source, policy, control)
+    }
+
+    override fun cache(ref: ModelRef, policy: CachePolicy): CacheResult = withIo {
+        val state = query(ref)
+        if (state !is PackageState.Ready) {
+            return@withIo CacheResult.Failed(LibraryError.of(ErrorCode.MODEL_MISSING, "包未就绪，无法缓存"))
+        }
+        val manifestJson = JsonDocuments.read(store, LibraryLayout.packageManifest(ref.packageDigest))
+            ?: return@withIo CacheResult.Failed(LibraryError.of(ErrorCode.MODEL_MISSING, "缺少清单"))
+        val manifest = ManifestCodec.parse(manifestJson)
+        ModelCache(store, context).ensure(ref, manifest, policy)
     }
 
     override suspend fun import(

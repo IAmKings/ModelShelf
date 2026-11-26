@@ -502,6 +502,31 @@ def a32() -> None:
 
 
 @case
+def a33() -> None:
+    """兼容缓存骨架：默认关闭；显式开启后复制一次、再命中即复用。"""
+    c = Case("A33", "兼容缓存骨架")
+    shell("run-as com.modelshelf.fixture.alpha sh -c 'rm -rf files/model-cache'")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具 A 可用", "status=AVAILABLE" in opened, opened)
+    before = shell("run-as com.modelshelf.fixture.alpha ls files/model-cache 2>&1").strip()
+    c.check("默认不写缓存", "No such file" in before or before == "", before or "意外存在")
+
+    tap("缓存小包")
+    first = wait_log("FIXTURE", "cache enabled result=Ready", 60)
+    c.check("首次写入缓存", first is not None and "reused=false" in first and "bytes=66048" in first, first or "超时")
+    mark = mark_log("FIXTURE")
+    tap("缓存小包")
+    second = wait_new_log("FIXTURE", "cache enabled result=Ready", mark, 60)
+    c.check("再次命中复用", second is not None and "reused=true" in second, second or "超时")
+
+    used = shell("run-as com.modelshelf.fixture.alpha du -sk files/model-cache 2>&1").strip()
+    c.check("私有缓存目录有数据", bool(used) and int(used.split()[0]) >= 64, used or "为空")
+    shell("run-as com.modelshelf.fixture.alpha sh -c 'rm -rf files/model-cache'")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    return c.finish()
+
+
+@case
 def a30() -> None:
     """运行中撤走授权：查询/列表/诊断降级为 ACCESS_LOST，进程不倒。"""
     c = Case("A30", "运行中撤销授权降级为 ACCESS_LOST")

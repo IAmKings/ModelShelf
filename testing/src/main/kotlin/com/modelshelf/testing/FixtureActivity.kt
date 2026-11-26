@@ -38,6 +38,8 @@ import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageState
 import com.modelshelf.core.StorageSelection
+import com.modelshelf.core.CachePolicy
+import com.modelshelf.core.CacheResult
 import com.modelshelf.core.TransferPolicy
 import com.modelshelf.core.toTaskState
 import com.modelshelf.core.VerifyResult
@@ -148,6 +150,21 @@ open class FixtureActivity : ComponentActivity() {
         // 刻意保留 KEY_TREE：撤销授权后仍要能「显式打开」这个目录并看到 AUTH_REQUIRED，
         // 而不是假装什么都没发生过（A04/A15）。
         log("revoke result=OK count=${permissions.size} saved=${prefs.getString(KEY_TREE, null) != null}")
+    }
+
+    /** 兼容缓存骨架：显式开启后把 smoke-tiny 复制到本 App 私有目录。 */
+    private fun cacheSmoke() {
+        val lib = library ?: return log("cache skipped reason=library_closed")
+        scope.io {
+            val reference = ModelRef("smoke-tiny", 1, SMOKE_DIGEST)
+            when (val result = lib.cache(reference, CachePolicy(enabled = true, maxBytes = 200L * 1024 * 1024))) {
+                CacheResult.Disabled -> log("cache result=Disabled")
+                is CacheResult.Ready -> log(
+                    "cache enabled result=Ready bytes=${result.bytes} reused=${result.reused} path=${result.path}",
+                )
+                is CacheResult.Failed -> log("cache result=Failed code=${result.error.code}")
+            }
+        }
     }
 
     /** 运行中撤销授权后立刻自检：库会话还在，任何访问都应降级为 ACCESS_LOST 而不是崩溃。 */
@@ -529,6 +546,10 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::twoHandles, modifier = Modifier.weight(1f)) { Text("双句柄") }
                 Button(onClick = ::diagnose, modifier = Modifier.weight(1f)) { Text("诊断") }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::cacheSmoke, modifier = Modifier.weight(1f)) { Text("缓存小包") }
+            }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(

@@ -44,6 +44,7 @@ python3 scripts/acceptance/run_case.py A02
 | A27 | 详情页与跨 App 进度（补充） | 通过 | 夹具 A 暂停在 `19922944/461373440`；管理 App `progresses count=1 embedding-large@1 … age=9s`；详情 `smoke-tiny@1 … state=READY entry=weights.bin files=2` |
 | A28 | 下载确认门禁（补充） | 通过 | `等待确认 … bytes=66048 wifiOnly=true` 期间 0 请求；取消后仍 0 请求；`确认并下载` 后 `network=66048` 完成 |
 | A30 | 运行中撤权（补充） | 通过 | `撤销后自检` 后 `diagnose status=AUTH_REQUIRED findings=ACCESS_LOST`、`query … code=ACCESS_LOST`；进程存活、logcat 无 FATAL |
+| A33 | 兼容缓存骨架（补充） | 通过 | 默认 `files/model-cache` 不存在；显式开启后 `reused=false → reused=true`、`bytes=66048`、目录 87 KiB；用例结束清理 |
 | A32 | 私有旧副本迁移（补充） | 通过 | 私有 `files/legacy-model` 三步导入 → `新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true`；`run-as ls` 确认目录消失、共享库 `ready.json` 出现 |
 | A31 | 第四个签名夹具（补充） | 通过 | 夹具 C `status=AVAILABLE kind=SHARED_TREE`、`ensure … network=0`、`readBytes=65536`；四条签名 `6d80e5e4/0dcab51c/7c56155a/4cd947a5` 互不相同 |
 | A29 | 下载队列（补充） | 通过 | 下载 150MB 期间加入 smoke-tiny → `队列 加入 … position=1`，排队 3 秒 0 请求；第一项完成后 `队列 开始 smoke-tiny@1 remaining=0`，`network=66048` 完成 |
@@ -65,3 +66,4 @@ python3 scripts/acceptance/run_case.py A02
 | 7 | 探针文件按「能力 ID + 写入者短标识」命名：同一设备同一目录的探针 ID 相同，靠文件名区分写入者；与 PRD 字面 `probes/<probeId>.json` 有差异，已在此标注 | A26 |
 | 8 | 「仅 Wi-Fi」策略只断言到确认态与日志（`wifiOnly=true`）；没有 4G 环境实测拦截，`NETWORK_DISALLOWED` 分支由单测与代码路径保证 | A28 |
 | 9 | 队列是中心 App 本地状态（SharedPreferences），不跨 App 共享；同库内仍由 SDK 保证「同一时刻一次传输」 | A29 |
+| 10 | 兼容缓存只做「复制 + 命中 + 上限淘汰」骨架：默认关闭、无 TTL 清理任务、未接诊断报表；是否值得开由真实模型的测量表决定 | A33 |
