@@ -39,6 +39,7 @@ internal data class ModelTarget(
     val key: String,
     val ref: ModelRef,
     val dir: String,
+    val totalBytes: Long,
 )
 
 /**
@@ -56,6 +57,11 @@ internal class ManagerController(private val appContext: Context) {
     var serverBase by mutableStateOf("http://127.0.0.1:8080")
     var selectedModel by mutableStateOf("embedding-large")
     var progressText by mutableStateOf("—")
+        private set
+    /** 下载前的确认态：非空表示界面上正等用户点「确认下载」。 */
+    var pendingDownload by mutableStateOf<ModelTarget?>(null)
+        private set
+    var wifiOnly by mutableStateOf(true)
         private set
     var detailsText by mutableStateOf("—")
         private set
@@ -78,6 +84,8 @@ internal class ManagerController(private val appContext: Context) {
     private var downloadJob: Job? = null
 
     fun attach(context: Context) {
+        wifiOnly = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_WIFI_ONLY, true)
         log("start sdk=${ModelLibrarySdk.version} pkg=${context.packageName}")
     }
 
@@ -280,6 +288,41 @@ internal class ManagerController(private val appContext: Context) {
     }
 
     // ------------------------------------------------------------------ 传输
+
+    /** 先给用户看体积与网络策略，确认后才真正开始（PRD §3.1）。 */
+    fun requestDownload(key: String) {
+        io {
+            val target = fetchTarget(key) ?: return@io
+            pendingDownload = target
+            log(
+                "等待确认 key=${target.key} ref=${target.ref} bytes=${target.totalBytes} " +
+                    "wifiOnly=$wifiOnly",
+            )
+        }
+    }
+
+    fun confirmDownload() {
+        val target = pendingDownload ?: return log("没有待确认的下载")
+        pendingDownload = null
+        policyOverride = if (wifiOnly) TransferPolicy(allowMeteredNetwork = false) else TransferPolicy()
+        log("确认下载 ${target.ref} wifiOnly=$wifiOnly")
+        startDownload(target.key)
+    }
+
+    fun cancelPendingDownload() {
+        val target = pendingDownload ?: return
+        pendingDownload = null
+        log("取消待确认的下载 key=${target.key}")
+    }
+
+    fun updateWifiOnly(value: Boolean) {
+        wifiOnly = value
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_WIFI_ONLY, value).apply()
+        log("网络策略 wifiOnly=$value")
+    }
+
+    private var policyOverride: TransferPolicy? = null
 
     fun startDownload(key: String) {
         val lib = library ?: return log("下载：库未打开")
@@ -492,7 +535,8 @@ internal class ManagerController(private val appContext: Context) {
             compatVersion = refText.substringAfter('@').substringBefore('#').toInt(),
             packageDigest = refText.substringAfter('#'),
         )
-        ModelTarget(key, ref, json.getString("dir"))
+        val totalBytes = json.optJSONObject("package")?.optLong("totalBytes", 0L) ?: 0L
+        ModelTarget(key, ref, json.getString("dir"), totalBytes)
     }.onFailure { log("取模型 index 失败：${it.message}") }.getOrNull()
 
     private fun describe(state: PackageState): String = when (state) {
@@ -502,6 +546,9 @@ internal class ManagerController(private val appContext: Context) {
         is PackageState.Deleting -> "${state.ref} · 删除中"
         is PackageState.Broken -> "${state.ref} ✕ ${state.error.code} ${state.error.message}"
     }
+
+    /** 给界面用的体积文案；与日志里的 MiB 口径一致。 */
+    fun describeBytes(bytes: Long): String = mib(bytes)
 
     private fun mib(bytes: Long): String = when {
         bytes >= 1024L * 1024L * 1024L -> String.format(Locale.US, "%.2f GiB", bytes / 1024.0 / 1024.0 / 1024.0)
@@ -524,6 +571,7 @@ internal class ManagerController(private val appContext: Context) {
         const val TAG = "MANAGER"
         const val PREFS = "modelshelf-manager"
         const val KEY_TREE = "treeUri"
+        const val KEY_WIFI_ONLY = "wifiOnly"
         val TIME: SimpleDateFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
     }
 }

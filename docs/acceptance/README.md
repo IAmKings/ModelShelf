@@ -42,6 +42,7 @@ python3 scripts/acceptance/run_case.py A02
 | A25 | 诊断探针与稳定 ID（补充） | 通过 | `probe id=f24151d76df0e91b api=34 abis=arm64-v8a,… writable=true seekable=true lock=true`；两次诊断 ID 一致；报告不含 `content://` |
 | A26 | 跨 App 探针可读（补充） | 通过 | 两个夹具各写一份 + 管理 App 自己一份，`probes count=3`，`probes/<probeId>-<writerTag>.json` 各不覆盖 |
 | A27 | 详情页与跨 App 进度（补充） | 通过 | 夹具 A 暂停在 `19922944/461373440`；管理 App `progresses count=1 embedding-large@1 … age=9s`；详情 `smoke-tiny@1 … state=READY entry=weights.bin files=2` |
+| A28 | 下载确认门禁（补充） | 通过 | `等待确认 … bytes=66048 wifiOnly=true` 期间 0 请求；取消后仍 0 请求；`确认并下载` 后 `network=66048` 完成 |
 
 ## 已知限制（在本期范围内接受，接入试点前需补）
 
@@ -58,3 +59,4 @@ python3 scripts/acceptance/run_case.py A02
 - 真实业务 App 接入（包名、最低版本、真实模型清单与 SHA-256、HTTPS 生产端点、默认目录品牌名）：
   PRD §9.1 列为待补输入，本期用合成模型与 `http://127.0.0.1:8080` 的本机服务端完成验收。
 | 7 | 探针文件按「能力 ID + 写入者短标识」命名：同一设备同一目录的探针 ID 相同，靠文件名区分写入者；与 PRD 字面 `probes/<probeId>.json` 有差异，已在此标注 | A26 |
+| 8 | 「仅 Wi-Fi」策略只断言到确认态与日志（`wifiOnly=true`）；没有 4G 环境实测拦截，`NETWORK_DISALLOWED` 分支由单测与代码路径保证 | A28 |

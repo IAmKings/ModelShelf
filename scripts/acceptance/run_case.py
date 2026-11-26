@@ -439,6 +439,40 @@ def a25() -> None:
 
 @case
 @case
+def a28() -> None:
+    """下载前确认：没点「确认下载」之前，一个字节都不该发出去。"""
+    c = Case("A28", "下载确认与网络策略")
+    sh(f"rm -rf {SHARED}/packages/{DIGEST_SMOKE} {SHARED}/staging/{DIGEST_SMOKE}")
+    start_manager()
+    tap("传输")
+    tap("smoke-tiny")
+    tap("开始下载")
+    pending = wait_log("MANAGER", "等待确认", 30)
+    c.check("先进入确认态", pending is not None, pending or "超时")
+    if pending:
+        c.check("确认态带体积与网络策略", "bytes=66048" in pending and "wifiOnly=true" in pending, pending)
+
+    mark = server_mark()
+    time.sleep(3)
+    early = file_requests(server_since(mark), "smoke-tiny")
+    c.check("确认之前零请求", len(early) == 0, f"{len(early)} 个请求")
+
+    tap("取消")
+    cancelled = wait_log("MANAGER", "取消待确认的下载", 20)
+    c.check("取消后不下载", cancelled is not None, cancelled or "超时")
+    mark = server_mark()
+    time.sleep(2)
+    c.check("取消之后仍零请求", len(file_requests(server_since(mark), "smoke-tiny")) == 0)
+
+    tap("开始下载")
+    c.check("重新进入确认态", wait_log("MANAGER", "等待确认", 30) is not None, "第二次确认")
+    tap("确认并下载")
+    done = wait_log("MANAGER", "下载完成 smoke-tiny@1", 120)
+    c.check("确认后开始并完成", done is not None and "network=66048" in done, done or "超时")
+    return c.finish()
+
+
+@case
 def a27() -> None:
     """详情页与跨 App 进度：管理 App 能看到夹具 A 正在写的包。"""
     c = Case("A27", "详情与跨 App 进度")

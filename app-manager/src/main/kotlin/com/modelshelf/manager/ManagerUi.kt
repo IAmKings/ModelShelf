@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -157,10 +158,31 @@ private fun TransferPage(controller: ManagerController) {
                 ) { Text(if (controller.selectedModel == key) "● $key" else key, fontSize = 12.sp) }
             }
         }
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text("仅 Wi-Fi 下载", fontSize = 12.sp)
+            Switch(
+                checked = controller.wifiOnly,
+                onCheckedChange = { controller.updateWifiOnly(it) },
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
         Buttons(
-            "开始下载" to { controller.startDownload(controller.selectedModel) },
+            "开始下载" to { controller.requestDownload(controller.selectedModel) },
             "暂停" to { controller.pauseDownload() },
         )
+        controller.pendingDownload?.let { pending ->
+            Section("确认下载") {
+                Text(
+                    "将向共享目录下载「${pending.key}」，约 ${controller.describeBytes(pending.totalBytes)}。" +
+                        if (controller.wifiOnly) "当前设置为仅 Wi-Fi。" else "当前允许移动网络。",
+                    fontSize = 12.sp,
+                )
+                Buttons(
+                    "确认并下载" to { controller.confirmDownload() },
+                    "取消" to { controller.cancelPendingDownload() },
+                )
+            }
+        }
         Buttons(
             "继续" to { controller.resumeDownload(controller.selectedModel) },
             "取消下载" to { controller.cancelDownload() },
