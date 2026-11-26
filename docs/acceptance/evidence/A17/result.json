@@ -1,8 +1,8 @@
 {
   "case": "A17",
   "title": "旧目录导入三态",
-  "startedAt": "2026-11-26T19:52:07+0800",
-  "finishedAt": "2026-11-26T19:53:16+0800",
+  "startedAt": "2026-11-27T01:27:05+0800",
+  "finishedAt": "2026-11-27T01:28:13+0800",
   "passed": true,
   "checks": [
     {
@@ -23,17 +23,17 @@
     {
       "name": "首次导入成功（新增）",
       "ok": true,
-      "detail": "11-26 19:53:03.687 21114  9068 I MANAGER : 19:53:03 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FLegacySmoke) sourceDeleted=false"
+      "detail": "11-27 01:28:03.541 17095 17820 I MANAGER : 01:28:03 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FLegacySmoke) sourceDeleted=false"
     },
     {
       "name": "再次导入返回已最新",
       "ok": true,
-      "detail": "11-26 19:53:07.069 21114  9069 I MANAGER : 19:53:07 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新"
+      "detail": "11-27 01:28:06.940 17095 17796 I MANAGER : 01:28:06 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新"
     },
     {
       "name": "内容不符时整包拒绝",
       "ok": true,
-      "detail": "11-26 19:53:10.918 21114  9068 I MANAGER : 19:53:10 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c 被拒绝：HASH_MISMATCH 来源文件摘要不符：weights.bin"
+      "detail": "11-27 01:28:10.575 17095 17796 I MANAGER : 01:28:10 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c 被拒绝：HASH_MISMATCH 来源文件摘要不符：weights.bin"
     },
     {
       "name": "拒绝时库内包仍完整",
@@ -48,7 +48,7 @@
     {
       "name": "恢复来源后不再被拒",
       "ok": true,
-      "detail": "11-26 19:53:14.761 21114  9068 I MANAGER : 19:53:14 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新"
+      "detail": "11-27 01:28:14.544 17095 17796 I MANAGER : 01:28:14 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新"
     },
     {
       "name": "导入后包已发布",
@@ -59,6 +59,6 @@
   "notes": "导入只读来源；三态用日志区分，拒绝路径不改共享库也不改来源。",
   "logs": {
     "fixture-logcat": "",
-    "manager-logcat": "--------- beginning of main\n11-26 19:52:14.297 21114 21114 I MANAGER : 19:52:14 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 19:52:14.646 21114 21114 I MANAGER : 19:52:14 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 19:52:15.528 21114  9060 I MANAGER : 19:52:15 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 19:52:15.708 21114  9060 I MANAGER : 19:52:15 列表 2 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-26 19:52:15.800 21114  9069 I MANAGER : 19:52:15 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 19:52:15.976 21114  9069 I MANAGER : 19:52:15 列表 2 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-26 19:52:33.287 21114 21114 I MANAGER : 19:52:33 已绑定共享目录（原始 URI 不落日志）\n11-26 19:52:34.702 21114  9069 I MANAGER : 19:52:34 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 19:52:35.021 21114  9068 I MANAGER : 19:52:35 列表 2 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-26 19:52:54.886 21114 21114 I MANAGER : 19:52:54 已选择旧目录（不记录原文），可从「导入」页发起导入\n11-26 19:53:03.687 21114  9068 I MANAGER : 19:53:03 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FLegacySmoke) sourceDeleted=false\n11-26 19:53:04.316 21114  9069 I MANAGER : 19:53:04 列表 3 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-26 19:53:07.069 21114  9069 I MANAGER : 19:53:07 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新\n11-26 19:53:07.407 21114  9068 I MANAGER : 19:53:07 列表 3 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-26 19:53:10.918 21114  9068 I MANAGER : 19:53:10 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c 被拒绝：HASH_MISMATCH 来源文件摘要不符：weights.bin\n11-26 19:53:11.231 21114  9068 I MANAGER : 19:53:11 列表 3 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-26 19:53:14.761 21114  9068 I MANAGER : 19:53:14 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新\n11-26 19:53:15.153 21114  9069 I MANAGER : 19:53:15 列表 3 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB"
+    "manager-logcat": "--------- beginning of main\n11-27 01:27:13.627 17095 17095 I MANAGER : 01:27:13 start sdk=0.1.0-beta.4 pkg=com.modelshelf.manager\n11-27 01:27:13.964 17095 17095 I MANAGER : 01:27:13 start sdk=0.1.0-beta.4 pkg=com.modelshelf.manager\n11-27 01:27:14.666 17095 17797 I MANAGER : 01:27:14 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 01:27:14.887 17095 17796 I MANAGER : 01:27:14 列表 2 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:27:15.105 17095 17798 I MANAGER : 01:27:15 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 01:27:15.325 17095 17798 I MANAGER : 01:27:15 列表 2 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:27:31.809 17095 17095 I MANAGER : 01:27:31 已绑定共享目录（原始 URI 不落日志）\n11-27 01:27:33.430 17095 17798 I MANAGER : 01:27:33 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 01:27:33.749 17095 17820 I MANAGER : 01:27:33 列表 2 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:27:54.581 17095 17095 I MANAGER : 01:27:54 已选择旧目录（不记录原文），可从「导入」页发起导入\n11-27 01:28:03.541 17095 17820 I MANAGER : 01:28:03 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FLegacySmoke) sourceDeleted=false\n11-27 01:28:04.052 17095 17796 I MANAGER : 01:28:04 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:28:06.940 17095 17796 I MANAGER : 01:28:06 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新\n11-27 01:28:07.354 17095 17796 I MANAGER : 01:28:07 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:28:10.575 17095 17796 I MANAGER : 01:28:10 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c 被拒绝：HASH_MISMATCH 来源文件摘要不符：weights.bin\n11-27 01:28:10.946 17095 17796 I MANAGER : 01:28:10 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:28:14.544 17095 17796 I MANAGER : 01:28:14 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新\n11-27 01:28:14.908 17095 17796 I MANAGER : 01:28:14 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB"
   }
 }

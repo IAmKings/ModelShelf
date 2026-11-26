@@ -1,8 +1,8 @@
 {
   "case": "A07",
   "title": "跨进程并发下载",
-  "startedAt": "2026-11-26T14:36:21+0800",
-  "finishedAt": "2026-11-26T14:41:34+0800",
+  "startedAt": "2026-11-27T01:11:54+0800",
+  "finishedAt": "2026-11-27T01:17:06+0800",
   "passed": true,
   "checks": [
     {
@@ -13,7 +13,7 @@
     {
       "name": "只有一个 READY",
       "ok": true,
-      "detail": "ready.json 155 字节"
+      "detail": "ready.json 274 字节"
     },
     {
       "name": "暂存目录已清空",
@@ -23,7 +23,7 @@
   ],
   "notes": "文件锁 + 单 staging：并发 ensure 收敛为一次传输，后到者直接复用。",
   "logs": {
-    "ensure 记录": "11-26 14:37:23.194 25703 26420 I FIXTURE : 夹具 A 14:37:23 ensure key=asr-streaming result=Ready bytes=157290496 network=157290496 resumedFrom=0 elapsedMs=56833",
+    "ensure 记录": "11-27 01:12:57.464  8851  9955 I FIXTURE : 夹具 A 01:12:57 ensure key=asr-streaming result=Ready bytes=157290496 network=157290496 resumedFrom=0 elapsedMs=56440",
     "server-log": ""
   }
 }

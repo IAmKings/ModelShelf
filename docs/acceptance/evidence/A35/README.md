@@ -24,3 +24,37 @@
 - ✅ 事件不含 URI/包名/路径 — 11-26 20:38:49.494 17214 19722 I FIXTURE : 夹具 A 20:38:49 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.3,34
 - ✅ 样本字段可控 — 11-26 20:38:49.494 17214 19722 I FIXTURE : 夹具 A 20:38:49 telemetry sample=ensure:21fcd133aaa4:OK:66048
 - ✅ 自检后已清空 — 无文件
+
+## A35 匿名遥测 · 通过
+
+- ✅ 夹具 A 可用 — 11-27 01:00:19.834 26927 29441 I FIXTURE : 夹具 A 01:00:19 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 默认不落盘 — ls: files/modelshelf-telemetry: No such file or directory
+- ✅ 遥测可开启并产生事件 — 11-27 01:00:23.800 26927 29441 I FIXTURE : 夹具 A 01:00:23 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.3,34
+- ✅ 事件不含 URI/包名/路径 — 11-27 01:00:23.800 26927 29441 I FIXTURE : 夹具 A 01:00:23 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.3,34
+- ✅ 样本字段可控 — 11-27 01:00:23.800 26927 29441 I FIXTURE : 夹具 A 01:00:23 telemetry sample=ensure:21fcd133aaa4:OK:66048
+- ✅ 自检后已清空 — 无文件
+
+## A35 匿名遥测 · 通过
+
+- ✅ 夹具 A 可用 — 11-27 01:37:58.000 23976 25522 I FIXTURE : 夹具 A 01:37:58 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 默认不落盘 — ls: files/modelshelf-telemetry: No such file or directory
+- ✅ 遥测可开启并产生事件 — 11-27 01:38:02.760 23976 25522 I FIXTURE : 夹具 A 01:38:02 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34
+- ✅ 事件不含 URI/包名/路径 — 11-27 01:38:02.760 23976 25522 I FIXTURE : 夹具 A 01:38:02 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34
+- ✅ 样本字段可控 — 11-27 01:38:02.760 23976 25522 I FIXTURE : 夹具 A 01:38:02 telemetry sample=ensure:21fcd133aaa4:OK:66048
+- ✅ 自检后已清空 — 无文件
+
+## A35 匿名遥测 · 未通过
+
+- ✅ 夹具 A 可用 — 11-27 01:40:06.353 27218 27920 I FIXTURE : 夹具 A 01:40:06 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ❌ 默认不落盘 — run-as: package not debuggable: com.modelshelf.fixture.alpha
+- ✅ 遥测可开启并产生事件 — 11-27 01:40:10.235 27218 27920 I FIXTURE : 夹具 A 01:40:10 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34
+- ✅ 事件不含 URI/包名/路径 — 11-27 01:40:10.235 27218 27920 I FIXTURE : 夹具 A 01:40:10 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34
+- ✅ 样本字段可控 — 11-27 01:40:10.236 27218 27920 I FIXTURE : 夹具 A 01:40:10 telemetry sample=ensure:21fcd133aaa4:OK:66048
+- ❌ 自检后已清空 — run-as: package not debuggable: com.modelshelf.fixture.alpha
+
+## A35 匿名遥测 · 通过
+
+- ✅ 夹具 A 可用 — 11-27 01:44:24.873 28559 31006 I FIXTURE : 夹具 A 01:44:24 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 遥测可开启并产生事件 — 11-27 01:44:29.912 28559 31006 I FIXTURE : 夹具 A 01:44:29 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34
+- ✅ 事件不含 URI/包名/路径 — 11-27 01:44:29.912 28559 31006 I FIXTURE : 夹具 A 01:44:29 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34
+- ✅ 样本字段可控 — 11-27 01:44:29.912 28559 31006 I FIXTURE : 夹具 A 01:44:29 telemetry sample=ensure:21fcd133aaa4:OK:66048

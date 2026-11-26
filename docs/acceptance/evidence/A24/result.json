@@ -1,29 +1,29 @@
 {
   "case": "A24",
   "title": "残留清理",
-  "startedAt": "2026-11-26T16:56:25+0800",
-  "finishedAt": "2026-11-26T16:56:34+0800",
+  "startedAt": "2026-11-27T01:31:59+0800",
+  "finishedAt": "2026-11-27T01:32:10+0800",
   "passed": true,
   "checks": [
     {
       "name": "清理已执行",
       "ok": true,
-      "detail": "11-26 16:56:34.046 20499 22807 I MANAGER : 16:56:34 cleanup staging=2 deletions=1 freed=786432 skipped=0"
+      "detail": "11-27 01:32:11.106 19371 21045 I MANAGER : 01:32:11 cleanup staging=2 deletions=1 freed=786432 skipped=0"
     },
     {
       "name": "两个 staging 被清",
       "ok": true,
-      "detail": "11-26 16:56:34.046 20499 22807 I MANAGER : 16:56:34 cleanup staging=2 deletions=1 freed=786432 skipped=0"
+      "detail": "11-27 01:32:11.106 19371 21045 I MANAGER : 01:32:11 cleanup staging=2 deletions=1 freed=786432 skipped=0"
     },
     {
       "name": "待删包收尾",
       "ok": true,
-      "detail": "11-26 16:56:34.046 20499 22807 I MANAGER : 16:56:34 cleanup staging=2 deletions=1 freed=786432 skipped=0"
+      "detail": "11-27 01:32:11.106 19371 21045 I MANAGER : 01:32:11 cleanup staging=2 deletions=1 freed=786432 skipped=0"
     },
     {
       "name": "没有被锁挡住的条目",
       "ok": true,
-      "detail": "11-26 16:56:34.046 20499 22807 I MANAGER : 16:56:34 cleanup staging=2 deletions=1 freed=786432 skipped=0"
+      "detail": "11-27 01:32:11.106 19371 21045 I MANAGER : 01:32:11 cleanup staging=2 deletions=1 freed=786432 skipped=0"
     },
     {
       "name": "staging 残留目录已消失",
@@ -44,6 +44,6 @@
   "notes": "清理只作用于本库的 staging 与 delete.pending 包，无关文件保持不变。",
   "logs": {
     "制造残留": "staging×2 + 待删包×1 + 无关文件×1",
-    "manager-logcat": "--------- beginning of main\n11-26 16:56:25.955 20499 20499 I MANAGER : 16:56:25 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 16:56:26.359 20499 20499 I MANAGER : 16:56:26 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 16:56:27.442 20499 22769 I MANAGER : 16:56:27 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 16:56:27.719 20499 22770 I MANAGER : 16:56:27 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 16:56:27.793 20499 22771 I MANAGER : 16:56:27 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 16:56:28.068 20499 22807 I MANAGER : 16:56:28 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 16:56:34.046 20499 22807 I MANAGER : 16:56:34 cleanup staging=2 deletions=1 freed=786432 skipped=0\n11-26 16:56:34.456 20499 22771 I MANAGER : 16:56:34 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB"
+    "manager-logcat": "--------- beginning of main\n11-27 01:32:02.340 19371 19371 I MANAGER : 01:32:02 start sdk=0.1.0-beta.4 pkg=com.modelshelf.manager\n11-27 01:32:02.677 19371 19371 I MANAGER : 01:32:02 start sdk=0.1.0-beta.4 pkg=com.modelshelf.manager\n11-27 01:32:03.702 19371 21044 I MANAGER : 01:32:03 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 01:32:03.976 19371 21043 I MANAGER : 01:32:03 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:32:03.979 19371 21045 I MANAGER : 01:32:03 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 01:32:04.366 19371 21045 I MANAGER : 01:32:04 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:32:11.106 19371 21045 I MANAGER : 01:32:11 cleanup staging=2 deletions=1 freed=786432 skipped=0\n11-27 01:32:11.412 19371 21072 I MANAGER : 01:32:11 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB"
   }
 }

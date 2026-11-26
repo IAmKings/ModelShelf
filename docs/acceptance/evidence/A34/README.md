@@ -20,3 +20,36 @@
 - ✅ 后台完成下载 — 11-26 20:25:53.237 11491 15518 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0
 - ✅ 包已发布 — ready.json
 - ✅ staging 已清 — -1
+
+## A34 后台传输（前台服务） · 通过
+
+- ✅ 管理 App 可用 — 11-27 00:57:51.302 26570 27415 I MANAGER : 00:57:51 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 服务已接手下载 — 11-27 00:58:02.688 26570 26570 I MANAGER : 后台服务 启动 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c
+- ✅ 退到后台后服务仍在 — 3
+
+- ✅ 后台继续传输 — first=15760384 second=56695808
+- ✅ 后台完成下载 — 11-27 01:00:17.183 26570 27446 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0
+- ✅ 包已发布 — ready.json
+- ✅ staging 已清 — -1
+
+## A34 后台传输（前台服务） · 通过
+
+- ✅ 管理 App 可用 — 11-27 01:35:30.490 23581 24485 I MANAGER : 01:35:30 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 服务已接手下载 — 11-27 01:35:42.172 23581 23581 I MANAGER : 后台服务 启动 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c
+- ✅ 退到后台后服务仍在 — 3
+
+- ✅ 后台继续传输 — first=12614656 second=52497408
+- ✅ 后台完成下载 — 11-27 01:37:54.992 23581 24486 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0
+- ✅ 包已发布 — ready.json
+- ✅ staging 已清 — -1
+
+## A34 后台传输（前台服务） · 通过
+
+- ✅ 管理 App 可用 — 11-27 01:40:29.142 27461 28400 I MANAGER : 01:40:29 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 服务已接手下载 — 11-27 01:40:40.680 27461 27461 I MANAGER : 后台服务 启动 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c
+- ✅ 退到后台后服务仍在 — 3
+
+- ✅ 后台继续传输 — first=13659136 second=50396160
+- ✅ 后台完成下载 — 11-27 01:43:13.560 27461 28841 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0
+- ✅ 包已发布 — ready.json
+- ✅ staging 已清 — -1

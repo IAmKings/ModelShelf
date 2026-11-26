@@ -195,6 +195,7 @@ def a05() -> None:
     tap("asr-streaming")
     mark = mark_log("MANAGER")
     tap("开始下载")
+    tap("确认并下载")
     started = wait_new_log("MANAGER", "开始下载 asr-streaming", mark, 20)
     c.check("下载已开始", started is not None, started or "超时")
     time.sleep(5)
@@ -567,16 +568,21 @@ def a35() -> None:
     c = Case("A35", "匿名遥测")
     opened = start_fixture(PKG_A, "夹具 A")
     c.check("夹具 A 可用", "status=AVAILABLE" in opened, opened)
+    debuggable = "uid=" in shell("run-as com.modelshelf.fixture.alpha id 2>&1")
     before = shell("run-as com.modelshelf.fixture.alpha ls files/modelshelf-telemetry 2>&1").strip()
-    c.check("默认不落盘", "No such file" in before or before == "", before or "无文件")
+    if debuggable:
+        c.check("默认不落盘", "No such file" in before or before == "", before or "无文件")
+    else:
+        c.note("release 构建不可 run-as", "文件系统两项断言跳过，以 logcat 证据为准")
     tap("遥测自检")
     line = wait_log("FIXTURE", "telemetry enabled=", 60)
     c.check("遥测可开启并产生事件", line is not None and "count=1" in line, line or "超时")
     c.check("事件不含 URI/包名/路径", line is not None and "clean=true" in line, line or "")
     sample = wait_log("FIXTURE", "telemetry sample=", 10) or ""
     c.check("样本字段可控", "ensure:" in sample and "smoke-tiny" not in sample, sample[:200])
-    after = shell("run-as com.modelshelf.fixture.alpha ls files/modelshelf-telemetry 2>&1").strip()
-    c.check("自检后已清空", "No such file" in after or after == "", after or "无文件")
+    if debuggable:
+        after = shell("run-as com.modelshelf.fixture.alpha ls files/modelshelf-telemetry 2>&1").strip()
+        c.check("自检后已清空", "No such file" in after or after == "", after or "无文件")
     snapshot_notes(c, "fixture-logcat", "FIXTURE")
     return c.finish()
 

@@ -14,3 +14,19 @@
 - ✅ 首次写入缓存 — 11-26 20:04:20.375  8948 11437 I FIXTURE : 夹具 A 20:04:20 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
 - ✅ 再次命中复用 — 11-26 20:04:24.227  8948 11437 I FIXTURE : 夹具 A 20:04:24 cache enabled result=Ready bytes=66048 reused=true path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
 - ✅ 私有缓存目录有数据 — 87	files/model-cache
+
+## A33 兼容缓存骨架 · 通过
+
+- ✅ 夹具 A 可用 — 11-27 00:57:40.981 26181 27209 I FIXTURE : 夹具 A 00:57:40 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 默认不写缓存 — ls: files/model-cache: No such file or directory
+- ✅ 首次写入缓存 — 11-27 00:57:45.060 26181 27209 I FIXTURE : 夹具 A 00:57:45 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
+- ✅ 再次命中复用 — 11-27 00:57:48.643 26181 27209 I FIXTURE : 夹具 A 00:57:48 cache enabled result=Ready bytes=66048 reused=true path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
+- ✅ 私有缓存目录有数据 — 87	files/model-cache
+
+## A33 兼容缓存骨架 · 通过
+
+- ✅ 夹具 A 可用 — 11-27 01:35:19.105 23192 24255 I FIXTURE : 夹具 A 01:35:19 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 默认不写缓存 — ls: files/model-cache: No such file or directory
+- ✅ 首次写入缓存 — 11-27 01:35:23.974 23192 24255 I FIXTURE : 夹具 A 01:35:23 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
+- ✅ 再次命中复用 — 11-27 01:35:27.850 23192 24255 I FIXTURE : 夹具 A 01:35:27 cache enabled result=Ready bytes=66048 reused=true path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
+- ✅ 私有缓存目录有数据 — 87	files/model-cache

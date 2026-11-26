@@ -570,11 +570,10 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::twoHandles, modifier = Modifier.weight(1f)) { Text("双句柄") }
                 Button(onClick = ::diagnose, modifier = Modifier.weight(1f)) { Text("诊断") }
-
+            }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::cacheSmoke, modifier = Modifier.weight(1f)) { Text("缓存小包") }
                 Button(onClick = ::telemetrySelfCheck, modifier = Modifier.weight(1f)) { Text("遥测自检") }
-            }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(

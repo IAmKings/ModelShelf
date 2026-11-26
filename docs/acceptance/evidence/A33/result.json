@@ -1,14 +1,14 @@
 {
   "case": "A33",
   "title": "兼容缓存骨架",
-  "startedAt": "2026-11-26T20:04:15+0800",
-  "finishedAt": "2026-11-26T20:04:25+0800",
+  "startedAt": "2026-11-27T01:35:16+0800",
+  "finishedAt": "2026-11-27T01:35:26+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 可用",
       "ok": true,
-      "detail": "11-26 20:04:15.942  8948 11437 I FIXTURE : 夹具 A 20:04:15 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-27 01:35:19.105 23192 24255 I FIXTURE : 夹具 A 01:35:19 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "默认不写缓存",
@@ -18,12 +18,12 @@
     {
       "name": "首次写入缓存",
       "ok": true,
-      "detail": "11-26 20:04:20.375  8948 11437 I FIXTURE : 夹具 A 20:04:20 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
+      "detail": "11-27 01:35:23.974 23192 24255 I FIXTURE : 夹具 A 01:35:23 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
     },
     {
       "name": "再次命中复用",
       "ok": true,
-      "detail": "11-26 20:04:24.227  8948 11437 I FIXTURE : 夹具 A 20:04:24 cache enabled result=Ready bytes=66048 reused=true path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
+      "detail": "11-27 01:35:27.850 23192 24255 I FIXTURE : 夹具 A 01:35:27 cache enabled result=Ready bytes=66048 reused=true path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
     },
     {
       "name": "私有缓存目录有数据",
@@ -33,6 +33,6 @@
   ],
   "notes": "",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-26 20:04:15.828  8948  8948 I FIXTURE : 夹具 A 20:04:15 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.3\n11-26 20:04:15.942  8948 11437 I FIXTURE : 夹具 A 20:04:15 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 20:04:16.217  8948  8948 I FIXTURE : 夹具 A 20:04:16 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.3\n11-26 20:04:16.310  8948 11437 I FIXTURE : 夹具 A 20:04:16 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 20:04:20.375  8948 11437 I FIXTURE : 夹具 A 20:04:20 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c\n11-26 20:04:24.227  8948 11437 I FIXTURE : 夹具 A 20:04:24 cache enabled result=Ready bytes=66048 reused=true path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
+    "fixture-logcat": "--------- beginning of main\n11-27 01:35:18.990 23192 23192 I FIXTURE : 夹具 A 01:35:18 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:35:19.105 23192 24255 I FIXTURE : 夹具 A 01:35:19 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:35:19.376 23192 23192 I FIXTURE : 夹具 A 01:35:19 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:35:19.471 23192 24255 I FIXTURE : 夹具 A 01:35:19 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:35:23.974 23192 24255 I FIXTURE : 夹具 A 01:35:23 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c\n11-27 01:35:27.850 23192 24255 I FIXTURE : 夹具 A 01:35:27 cache enabled result=Ready bytes=66048 reused=true path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
   }
 }

@@ -1,8 +1,8 @@
 {
   "case": "A23",
   "title": "暂停零请求与检查点续传",
-  "startedAt": "2026-11-26T17:17:31+0800",
-  "finishedAt": "2026-11-26T17:20:43+0800",
+  "startedAt": "2026-11-27T01:28:57+0800",
+  "finishedAt": "2026-11-27T01:31:59+0800",
   "passed": true,
   "checks": [
     {
@@ -13,12 +13,12 @@
     {
       "name": "暂停在缓冲区边界生效",
       "ok": true,
-      "detail": "11-26 17:17:42.089 32744  4275 I FIXTURE : 夹具 A 17:17:42 ensure key=embedding-large result=Paused bytes=18407424/461373440"
+      "detail": "11-27 01:29:10.355 19131 19728 I FIXTURE : 夹具 A 01:29:10 ensure key=embedding-large result=Paused bytes=22027820/461373440"
     },
     {
       "name": "已保留部分进度",
       "ok": true,
-      "detail": "18407424/461373440 字节"
+      "detail": "22027820/461373440 字节"
     },
     {
       "name": "暂停期间零网络",
@@ -28,17 +28,17 @@
     {
       "name": "暂停时设备上只有部分数据",
       "ok": true,
-      "detail": "staging/payload 18432000 字节"
+      "detail": "staging/payload 22056960 字节"
     },
     {
       "name": "恢复后下载完成",
       "ok": true,
-      "detail": "11-26 17:20:42.644 32744  4275 I FIXTURE : 夹具 A 17:20:42 ensure key=embedding-large result=Ready bytes=461373440 network=442966016 resumedFrom=18407424 elapsedMs=173232"
+      "detail": "11-27 01:32:01.273 19131 19728 I FIXTURE : 夹具 A 01:32:01 ensure key=embedding-large result=Ready bytes=461373440 network=439345620 resumedFrom=22027820 elapsedMs=162980"
     },
     {
       "name": "恢复走的是续传而不是重下",
       "ok": true,
-      "detail": "resumedFrom=18407424"
+      "detail": "resumedFrom=22027820"
     },
     {
       "name": "READY 可见",

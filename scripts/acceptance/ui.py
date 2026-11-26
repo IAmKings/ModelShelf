@@ -104,9 +104,17 @@ def cmd_tap(args) -> None:
     """
     deadline = time.time() + args.timeout
     width, height = screen_size()
+    misses = 0
     while time.time() < deadline:
         root = dump_tree()
         el = find(root, args.needle)
+        if el is None:
+            # Compose 的 LazyColumn 只组合可见项：找不到时向下翻，直到组合出来。
+            misses += 1
+            if misses % 3 == 0:
+                swipe("up", width, height)
+            time.sleep(0.5)
+            continue
         if el is not None:
             x, y = center(el.get("bounds", ""))
             if y > height - 60:

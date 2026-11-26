@@ -19,3 +19,17 @@
 - ✅ 共享库已就绪时零下载 — 11-26 18:02:47.853 17939 21055 I FIXTURE : 夹具 C 18:02:47 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=77
 - ✅ 第四个签名能直读 FD — 11-26 18:02:51.713 17939 21055 I FIXTURE : 夹具 C 18:02:51 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try
 - ✅ 四条签名互不相同 — {'app-manager-debug.apk': '6d80e5e441d23928', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}
+
+## A31 第四个独立签名夹具共用同一份模型 · 通过
+
+- ✅ 夹具 C 能打开共享库 — 11-27 00:57:14.697 25060 26515 I FIXTURE : 夹具 C 00:57:14 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 共享库已就绪时零下载 — 11-27 00:57:18.579 25060 26515 I FIXTURE : 夹具 C 00:57:18 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=99
+- ✅ 第四个签名能直读 FD — 11-27 00:57:22.056 25060 26515 I FIXTURE : 夹具 C 00:57:22 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try
+- ✅ 四条签名互不相同 — {'app-manager-debug.apk': '6d80e5e441d23928', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}
+
+## A31 第四个独立签名夹具共用同一份模型 · 通过
+
+- ✅ 夹具 C 能打开共享库 — 11-27 01:34:51.409 22213 23514 I FIXTURE : 夹具 C 01:34:51 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 共享库已就绪时零下载 — 11-27 01:34:55.467 22213 23514 I FIXTURE : 夹具 C 01:34:55 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=83
+- ✅ 第四个签名能直读 FD — 11-27 01:34:59.603 22213 23514 I FIXTURE : 夹具 C 01:34:59 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try
+- ✅ 四条签名互不相同 — {'app-manager-debug.apk': '6d80e5e441d23928', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}

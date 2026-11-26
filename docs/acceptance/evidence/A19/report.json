@@ -1,19 +1,52 @@
 {
-  "sdkVersion": "0.1.0-beta.1",
+  "sdkVersion": "0.1.0-beta.4",
   "librarySchemaVersion": 1,
   "status": "AVAILABLE",
   "locationKind": "SHARED_TREE",
-  "availableBytes": 828380303360,
+  "availableBytes": 828327989248,
   "findings": [],
   "packages": [
     {
       "state": "smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB"
     },
     {
-      "state": "embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB"
+      "state": "asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB"
     },
     {
-      "state": "asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB"
+      "state": "embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB"
     }
-  ]
+  ],
+  "taskStates": [
+    {
+      "code": "READY",
+      "ref": "smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
+    },
+    {
+      "code": "READY",
+      "ref": "asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2"
+    },
+    {
+      "code": "READY",
+      "ref": "embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c"
+    }
+  ],
+  "probe": {
+    "probeId": "f24151d76df0e91b",
+    "capturedAtMillis": 1795714125032,
+    "sdkVersion": "0.1.0-beta.4",
+    "apiLevel": 34,
+    "supportedAbis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "armeabi"
+    ],
+    "storageKind": "SHARED_TREE",
+    "displayName": "ModelLibrary",
+    "opaqueRootId": "84aa6d149c333945",
+    "writable": true,
+    "seekable": true,
+    "lockSupported": true,
+    "availableBytes": 828327989248,
+    "writer": "com.modelshelf.manager"
+  }
 }

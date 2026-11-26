@@ -1,24 +1,24 @@
 {
   "case": "A19",
   "title": "诊断与清理",
-  "startedAt": "2026-11-26T02:19:46+0800",
-  "finishedAt": "2026-11-26T02:19:55+0800",
+  "startedAt": "2026-11-27T01:28:35+0800",
+  "finishedAt": "2026-11-27T01:28:43+0800",
   "passed": true,
   "checks": [
     {
       "name": "诊断已运行",
       "ok": true,
-      "detail": "11-26 02:19:54.289 24289 25834 I MANAGER : 02:19:54 诊断：3 个包 / 0 条发现"
+      "detail": "11-27 01:28:45.161 17692 19052 I MANAGER : 01:28:45 诊断：3 个包 / 0 条发现"
     },
     {
       "name": "报告已写出",
       "ok": true,
-      "detail": "11-26 02:19:54.296 24289 25834 I MANAGER : 02:19:54 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795630794293.json"
+      "detail": "11-27 01:28:45.170 17692 19052 I MANAGER : 01:28:45 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795714125165.json"
     },
     {
       "name": "报告不含 content:// 原文",
       "ok": true,
-      "detail": "569 字节"
+      "detail": "1473 字节"
     },
     {
       "name": "报告不含 /storage/ 路径原文",
@@ -43,7 +43,7 @@
   ],
   "notes": "诊断报告只含不透明标识与计数，可以直接外发；验收产生的临时目录都能清掉。",
   "logs": {
-    "报告已从私有目录读出": "569 字节",
-    "manager-logcat": "--------- beginning of main\n11-26 02:19:47.217 24289 24289 I MANAGER : 02:19:47 start sdk=0.1.0-beta.1 pkg=com.modelshelf.manager\n11-26 02:19:47.560 24289 24289 I MANAGER : 02:19:47 start sdk=0.1.0-beta.1 pkg=com.modelshelf.manager\n11-26 02:19:48.153 24289 25812 I MANAGER : 02:19:48 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 02:19:48.425 24289 25815 I MANAGER : 02:19:48 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 02:19:48.462 24289 25813 I MANAGER : 02:19:48 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:19:48.683 24289 25834 I MANAGER : 02:19:48 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:19:54.289 24289 25834 I MANAGER : 02:19:54 诊断：3 个包 / 0 条发现\n11-26 02:19:54.290 24289 25834 I MANAGER : 02:19:54 诊断包 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-26 02:19:54.290 24289 25834 I MANAGER : 02:19:54 诊断包 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-26 02:19:54.291 24289 25834 I MANAGER : 02:19:54 诊断包 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 02:19:54.296 24289 25834 I MANAGER : 02:19:54 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795630794293.json"
+    "报告已从私有目录读出": "1473 字节",
+    "manager-logcat": "--------- beginning of main\n11-27 01:28:37.698 17692 17692 I MANAGER : 01:28:37 start sdk=0.1.0-beta.4 pkg=com.modelshelf.manager\n11-27 01:28:38.019 17692 17692 I MANAGER : 01:28:38 start sdk=0.1.0-beta.4 pkg=com.modelshelf.manager\n11-27 01:28:39.057 17692 19050 I MANAGER : 01:28:39 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 01:28:39.264 17692 19052 I MANAGER : 01:28:39 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 01:28:39.314 17692 19051 I MANAGER : 01:28:39 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:28:39.621 17692 19052 I MANAGER : 01:28:39 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:28:45.161 17692 19052 I MANAGER : 01:28:45 诊断：3 个包 / 0 条发现\n11-27 01:28:45.162 17692 19052 I MANAGER : 01:28:45 遥测 本地 0 条（默认不外发）\n11-27 01:28:45.162 17692 19052 I MANAGER : 01:28:45 诊断包 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-27 01:28:45.163 17692 19052 I MANAGER : 01:28:45 诊断包 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-27 01:28:45.163 17692 19052 I MANAGER : 01:28:45 诊断包 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 01:28:45.165 17692 19052 I MANAGER : 01:28:45 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true\n11-27 01:28:45.170 17692 19052 I MANAGER : 01:28:45 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795714125165.json"
   }
 }

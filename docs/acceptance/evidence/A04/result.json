@@ -1,14 +1,14 @@
 {
   "case": "A04",
   "title": "授权按 App 隔离",
-  "startedAt": "2026-11-26T01:34:50+0800",
-  "finishedAt": "2026-11-26T01:35:23+0800",
+  "startedAt": "2026-11-27T01:09:16+0800",
+  "finishedAt": "2026-11-27T01:09:47+0800",
   "passed": true,
   "checks": [
     {
       "name": "A 打开共享库",
       "ok": true,
-      "detail": "11-26 01:34:51.205 28147 29986 I FIXTURE : 夹具 A 01:34:51 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-27 01:09:19.049  3368  5469 I FIXTURE : 夹具 A 01:09:19 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "A 可读大包",
@@ -18,7 +18,7 @@
     {
       "name": "B 打开同一个共享库",
       "ok": true,
-      "detail": "11-26 01:34:57.172 28456 30256 I FIXTURE : 夹具 B 01:34:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-27 01:09:24.318  4847  5835 I FIXTURE : 夹具 B 01:09:24 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "B 撤销自己的授权",
@@ -28,12 +28,12 @@
     {
       "name": "B 显式打开被拒",
       "ok": true,
-      "detail": "11-26 01:35:03.620 28456 30256 I FIXTURE : 夹具 B 01:35:03 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED"
+      "detail": "11-27 01:09:31.150  4847  5835 I FIXTURE : 夹具 B 01:09:31 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED"
     },
     {
       "name": "A 仍持有授权",
       "ok": true,
-      "detail": "11-26 01:35:04.327 28855 30676 I FIXTURE : 夹具 A 01:35:04 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-27 01:09:31.874  5160  6225 I FIXTURE : 夹具 A 01:09:31 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "B 撤销后 A 仍能读",
@@ -48,6 +48,6 @@
   ],
   "notes": "持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-26 01:35:04.209 28855 28855 I FIXTURE : 夹具 A 01:35:04 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 01:35:04.327 28855 30676 I FIXTURE : 夹具 A 01:35:04 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 01:35:04.566 28855 28855 I FIXTURE : 夹具 A 01:35:04 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 01:35:04.653 28855 30676 I FIXTURE : 夹具 A 01:35:04 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 01:35:08.233 28855 30676 I FIXTURE : 夹具 A 01:35:08 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try\n11-26 01:35:09.119 28456 28456 I FIXTURE : 夹具 B 01:35:09 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.1\n11-26 01:35:09.131 28456 30256 I FIXTURE : 夹具 B 01:35:09 open selection=Auto status=AVAILABLE kind=APP_PRIVATE opaqueRoot=7d162f534e686f5b display=AppPrivate\n11-26 01:35:21.993 28456 28456 I FIXTURE : 夹具 B 01:35:21 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n11-26 01:35:22.118 28456 30256 I FIXTURE : 夹具 B 01:35:22 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    "fixture-logcat": "--------- beginning of main\n11-27 01:09:31.739  5160  5160 I FIXTURE : 夹具 A 01:09:31 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:09:31.874  5160  6225 I FIXTURE : 夹具 A 01:09:31 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:09:32.146  5160  5160 I FIXTURE : 夹具 A 01:09:32 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:09:32.236  5160  6225 I FIXTURE : 夹具 A 01:09:32 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:09:36.119  5160  6225 I FIXTURE : 夹具 A 01:09:36 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try\n11-27 01:09:48.748  4847  4847 I FIXTURE : 夹具 B 01:09:48 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n11-27 01:09:48.881  4847  5835 I FIXTURE : 夹具 B 01:09:48 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
   }
 }

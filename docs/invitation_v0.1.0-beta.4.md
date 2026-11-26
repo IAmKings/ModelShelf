@@ -1,31 +1,32 @@
-# ModelShelf 共享模型库 · v0.1.0-beta.3 内测邀请
+# ModelShelf 共享模型库 · v0.1.0-beta.4 内测邀请
 
 你好，ModelShelf 的第一版内测包可以装了。它的目标只有一件：**让 440 MB 级的 embedding 和 150 MB 级的语音模型在设备上只存在一份，多个不同签名的 App 读同一份内容**——第二个 App 复用时不出网、不复制、耗时约 90 ms。
 
 这一版是内测：SDK 对外接口已经收口，中心管理 App 可用，验收矩阵 A01–A20 全部在真机上跑通。真实业务 App 的接入还没开始，需要贵方提供下面第八节的输入（前四项是开工必需）。
 
-> **beta.3 相对 beta.2 改的是传输体验**：下载失败会按 1s→30s 指数退避重试；下载过程中可以「暂停」，暂停后不再占用网络，点「继续」从断点续传而不是从头下载。新增 A23 用例，并复跑 A07/A08/A09/A12/A14。若你手上已有 beta.2，直接用 beta.3 覆盖安装即可，目录授权与已下载模型都保留。
+> **beta.4 补齐的是「可交付审计」这一层**：任务态十一态、引擎兼容校验、库身份校验、无关文件确认、已核验指纹、峰值空间估算、契约冻结；以及残留清理、跨 App 诊断探针、详情与跨 App 进度、下载确认与仅 Wi-Fi、队列、后台传输、运行中撤权降级、私有源导入、第四签名夹具、匿名遥测、兼容缓存骨架。全量回归 **33/33 通过**。若你手上已有 beta.3，可直接覆盖安装，目录授权与已下载模型都保留（beta.4 增了一个夹具 C，需要单独装）。
 
 ---
 
 ## 一、你会拿到什么
 
-`dist/v0.1.0-beta.3/`，四个文件加一份校验清单：
+`dist/v0.1.0-beta.4/`，五个文件加一份校验清单：
 
 | 文件 | 是什么 | 大小 | SHA-256（完整值见同目录 `SHA256SUMS`） |
 | --- | --- | --- | --- |
-| `modelshelf-manager-0.1.0-beta.3.apk` | 中心管理 App：绑目录、看列表、下载、校验、删除、导入、导出诊断 | 1.6 MB | `4da6769321129fe3…` |
-| `modelshelf-sdk-0.1.0-beta.3.aar` | 接入用的 SDK | 121 KB | `7d49df163c4fd9f3…` |
-| `modelshelf-fixture-alpha-0.1.0-beta.3.apk` | 夹具 A（模拟业务 App） | 1.4 MB | `9af0bd085898ba59…` |
-| `modelshelf-fixture-beta-0.1.0-beta.3.apk` | 夹具 B（模拟另一个业务 App，签名与 A 不同） | 1.4 MB | `08c0994fba91c918…` |
+| `modelshelf-manager-0.1.0-beta.4.apk` | 中心管理 App：绑目录、列表与详情、下载/暂停/队列/确认、清理残留、探针、诊断导出 | 1.6 MB | `9f26508178a3c388…` |
+| `modelshelf-sdk-0.1.0-beta.4.aar` | 接入用的 SDK（契约面已冻结，见 `docs/api_contract_v0.1.0.md`） | 169 KB | `a43e59c8461500ea…` |
+| `modelshelf-fixture-alpha-0.1.0-beta.4.apk` | 夹具 A（模拟业务 App） | 1.4 MB | `140a2fd6d0d7a09d…` |
+| `modelshelf-fixture-beta-0.1.0-beta.4.apk` | 夹具 B（模拟另一个业务 App，签名与 A 不同） | 1.4 MB | `de410c64edc605b0…` |
+| `modelshelf-fixture-gamma-0.1.0-beta.4.apk` | 夹具 C（第四个签名，验证多 App 共存） | 1.4 MB | `aafbed32cd3676fb…` |
 
 三份 APK 分别用 `CN=ModelShelf Manager`、`CN=ModelShelf Fixture Alpha`、`CN=ModelShelf Fixture Beta` 三张证书签名，可以自己复核：
 
 ```bash
-apksigner verify --print-certs modelshelf-manager-0.1.0-beta.3.apk
+apksigner verify --print-certs modelshelf-manager-0.1.0-beta.4.apk
 ```
 
-> 版本号：三份 APK 都是 `versionName=0.1.0-beta.3`、`versionCode=100`（`0*10000 + 1*100 + 0`，与本仓库的版本约定一致）。
+> 版本号：四份 APK 都是 `versionName=0.1.0-beta.4`、`versionCode=100`（`0*10000 + 1*100 + 0`，与本仓库的版本约定一致）。
 
 ## 二、这一版包含什么、不包含什么
 
@@ -40,9 +41,10 @@ apksigner verify --print-certs modelshelf-manager-0.1.0-beta.3.apk
 **方式一（工程师，推荐，能完整走通下载）**
 
 ```bash
-adb install -r modelshelf-manager-0.1.0-beta.3.apk
-adb install -r modelshelf-fixture-alpha-0.1.0-beta.3.apk
-adb install -r modelshelf-fixture-beta-0.1.0-beta.3.apk
+adb install -r modelshelf-manager-0.1.0-beta.4.apk
+adb install -r modelshelf-fixture-alpha-0.1.0-beta.4.apk
+adb install -r modelshelf-fixture-beta-0.1.0-beta.4.apk
+adb install -r modelshelf-fixture-gamma-0.1.0-beta.4.apk
 
 # 本机起一个模型服务端（模型由 scripts/gen_models.py 生成，约 1.5 GB）
 python3 scripts/mock_server.py --models models --port 8080 --log /tmp/server.jsonl &
@@ -68,6 +70,10 @@ adb reverse tcp:8080 tcp:8080
 6. 在夹具 A 上点「读 440MB」：应输出 `readBytes=1048576 digest1M=… fdSeekable=try`——这是**直接读文件描述符**，没有整包复制。
 7. 打开夹具 B，点「下载 440MB」：应当**秒回**，`network=0`。这就是这一版想证明的事：第二个 App 没有重新下载。
 8. 回夹具 A 点「持句柄20秒」，这 20 秒内在管理 App 上点「删 440MB」：应被拒绝并显示 `BUSY`。句柄释放后再删，应当成功。
+
+12. 管理 App「传输」页：点「开始下载」后先出现确认区，确认前服务端 0 请求；勾「仅 Wi-Fi 下载」会拒绝移动网络。再点「暂停」「继续」验证断点续传。
+13. 管理 App「诊断」页：点「运行诊断并导出报告」，再点「读取各 App 探针」——应当同时看到夹具 A、B、C 与管理 App 自己的探针（同一目录 probeId 相同）。
+14. 夹具 A 点「双句柄」：同一进程同时打开两个模型句柄，应打印 `handles result=PASS`；这是 beta.2 修掉的合法用法。
 
 想更进一步验证隔离性：在夹具 B 上点「撤销授权」，然后点「显式共享库」——它应当报 `AUTH_REQUIRED`，而夹具 A 依然能正常读。这说明授权是按 App 隔离的，一个 App 撤销不影响另一个。
 
@@ -128,7 +134,7 @@ adb shell run-as com.modelshelf.manager cat files/diagnostics/<报告文件名> 
 
 ```
 设备型号 / Android 版本：
-安装是否成功：管理 App / 夹具 A / 夹具 B
+安装是否成功：管理 App / 夹具 A / 夹具 B / 夹具 C
 目录绑定是否成功（显示 SHARED_TREE）：
 下载 440MB 耗时：
 夹具 B 复用是否 network=0：
@@ -137,4 +143,4 @@ adb shell run-as com.modelshelf.manager cat files/diagnostics/<报告文件名> 
 
 ---
 
-产物与代码在同一仓库，tag `v0.1.0-beta.3`；所有验收证据在 `docs/acceptance/evidence/`，可复跑：`python3 scripts/acceptance/run_case.py --all`。
+产物与代码在同一仓库，tag `v0.1.0-beta.4`；所有验收证据在 `docs/acceptance/evidence/`，可复跑：`python3 scripts/acceptance/run_case.py --all`。

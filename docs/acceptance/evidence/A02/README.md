@@ -53,3 +53,58 @@
 - ✅ FD 直读 1MiB 成功 — 11-26 15:31:27.126 26607  9843 I FIXTURE : 夹具 B 15:31:27 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try
 
 第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 11-27 00:15:27.499 11903 24048 I FIXTURE : 夹具 B 00:15:27 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 11-27 00:15:31.444 11903 24048 I FIXTURE : 夹具 B 00:15:31 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=108
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=108
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 11-27 00:15:35.096 11903 24048 I FIXTURE : 夹具 B 00:15:35 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 11-27 00:29:26.687  6189  8119 I FIXTURE : 夹具 B 00:29:26 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 11-27 00:29:30.705  6189  8119 I FIXTURE : 夹具 B 00:29:30 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=107
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=107
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 11-27 00:29:34.279  6189  8119 I FIXTURE : 夹具 B 00:29:34 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 11-27 01:08:59.076 31343  4720 I FIXTURE : 夹具 B 01:08:59 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 11-27 01:09:02.971 31343  4720 I FIXTURE : 夹具 B 01:09:02 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=90
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=90
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 11-27 01:09:06.742 31343  4720 I FIXTURE : 夹具 B 01:09:06 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 11-27 01:39:51.183 26836 27391 I FIXTURE : 夹具 B 01:39:51 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 11-27 01:39:54.991 26836 27391 I FIXTURE : 夹具 B 01:39:54 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=67
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=67
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 11-27 01:39:58.435 26836 27391 I FIXTURE : 夹具 B 01:39:58 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 11-27 01:44:31.450 30705 31212 I FIXTURE : 夹具 B 01:44:31 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 11-27 01:44:35.126 30705 31212 I FIXTURE : 夹具 B 01:44:35 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=60
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=60
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 11-27 01:44:38.658 30705 31212 I FIXTURE : 夹具 B 01:44:38 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。

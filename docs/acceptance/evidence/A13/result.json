@@ -1,24 +1,24 @@
 {
   "case": "A13",
   "title": "删除失败可重试",
-  "startedAt": "2026-11-26T02:15:47+0800",
-  "finishedAt": "2026-11-26T02:15:59+0800",
+  "startedAt": "2026-11-27T01:26:03+0800",
+  "finishedAt": "2026-11-27T01:26:16+0800",
   "passed": true,
   "checks": [
     {
       "name": "删除仍给出确定结果",
       "ok": true,
-      "detail": "11-26 02:15:52.263 21268 23875 I FIXTURE : 夹具 A 02:15:52 delete key=smoke-tiny result=Deleted"
+      "detail": "11-27 01:26:10.544 13837 16175 I FIXTURE : 夹具 A 01:26:10 delete key=smoke-tiny result=Deleted"
     },
     {
       "name": "之后可重新下载",
       "ok": true,
-      "detail": "11-26 02:15:58.949 22152 24035 I FIXTURE : 夹具 A 02:15:58 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1759"
+      "detail": "11-27 01:26:17.299 14521 16411 I FIXTURE : 夹具 A 01:26:17 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1733"
     }
   ],
   "notes": "删除失败不吞错：要么留下死包等待清理，要么明确失败，绝不假装删干净。",
   "logs": {
-    "已知限制：本机 SAF 无法注入删除期 I/O 错误": "chmod 500 未阻止删除，实际结果：11-26 02:15:52.263 21268 23875 I FIXTURE : 夹具 A 02:15:52 delete key=smoke-tiny result=Deleted。CLEANUP_PENDING 分支由代码路径保证，未在真机触发。",
-    "fixture-logcat": "--------- beginning of main\n11-26 02:15:53.273 22152 22152 I FIXTURE : 夹具 A 02:15:53 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 02:15:53.394 22152 24035 I FIXTURE : 夹具 A 02:15:53 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 02:15:53.689 22152 22152 I FIXTURE : 夹具 A 02:15:53 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 02:15:53.773 22152 24035 I FIXTURE : 夹具 A 02:15:53 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 02:15:58.949 22152 24035 I FIXTURE : 夹具 A 02:15:58 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1759"
+    "已知限制：本机 SAF 无法注入删除期 I/O 错误": "chmod 500 未阻止删除，实际结果：11-27 01:26:10.544 13837 16175 I FIXTURE : 夹具 A 01:26:10 delete key=smoke-tiny result=Deleted。CLEANUP_PENDING 分支由代码路径保证，未在真机触发。",
+    "fixture-logcat": "--------- beginning of main\n11-27 01:26:11.513 14521 14521 I FIXTURE : 夹具 A 01:26:11 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:26:11.655 14521 16411 I FIXTURE : 夹具 A 01:26:11 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:26:11.899 14521 14521 I FIXTURE : 夹具 A 01:26:11 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:26:11.987 14521 16411 I FIXTURE : 夹具 A 01:26:11 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:26:17.299 14521 16411 I FIXTURE : 夹具 A 01:26:17 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1733"
   }
 }

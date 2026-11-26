@@ -25,3 +25,21 @@
 - ✅ 第一项完成 — 11-26 20:27:43.388 13357 17157 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
 - ✅ 队列自动开始下一项 — 11-26 20:27:43.965 13357 17350 I MANAGER : 20:27:43 队列 开始 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c remaining=0
 - ✅ 第二项完成 — 11-26 20:27:46.142 13357 17621 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0
+
+## A29 下载队列 · 通过
+
+- ✅ 第一项开始 — 11-27 00:55:56.737 24451 25371 I MANAGER : 00:55:56 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）
+- ✅ 第二项进入队列 — 11-27 00:56:22.177 24451 25371 I MANAGER : 00:56:22 队列 加入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c position=1 bytes=66048
+- ✅ 排队期间不下载第二项 — 0 个请求
+- ✅ 第一项完成 — 11-27 00:56:46.186 24451 25370 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
+- ✅ 队列自动开始下一项 — 11-27 00:56:46.889 24451 25386 I MANAGER : 00:56:46 队列 开始 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c remaining=0
+- ✅ 第二项完成 — 11-27 00:56:49.095 24451 26000 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0
+
+## A29 下载队列 · 通过
+
+- ✅ 第一项开始 — 11-27 01:33:35.127 21584 22564 I MANAGER : 01:33:35 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）
+- ✅ 第二项进入队列 — 11-27 01:34:00.898 21584 22563 I MANAGER : 01:34:00 队列 加入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c position=1 bytes=66048
+- ✅ 排队期间不下载第二项 — 0 个请求
+- ✅ 第一项完成 — 11-27 01:34:23.234 21584 22562 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
+- ✅ 队列自动开始下一项 — 11-27 01:34:23.253 21584 22562 I MANAGER : 01:34:23 队列 开始 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c remaining=0
+- ✅ 第二项完成 — 11-27 01:34:25.470 21584 23046 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0
