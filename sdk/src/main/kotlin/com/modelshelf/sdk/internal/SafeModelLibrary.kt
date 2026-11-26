@@ -1,9 +1,12 @@
 package com.modelshelf.sdk.internal
 
 import android.content.Context
+import android.os.Build
 import com.modelshelf.core.DeleteResult
 import com.modelshelf.core.DiagnosticReport
 import com.modelshelf.core.EnsureResult
+import com.modelshelf.core.EngineCompatibility
+import com.modelshelf.core.EngineInfo
 import com.modelshelf.core.ErrorCode
 import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
@@ -160,7 +163,9 @@ internal class SafeModelLibrary(
             LegacyImporter(store, context, lockGuard).import(ref, source)
         }
 
-    override fun openModel(ref: ModelRef): ModelHandle = withIo {
+    override fun openModel(ref: ModelRef): ModelHandle = openModel(ref, null)
+
+    override fun openModel(ref: ModelRef, requirements: EngineInfo?): ModelHandle = withIo {
         val state = query(ref)
         if (state !is PackageState.Ready) {
             throw LibraryException(
@@ -172,6 +177,19 @@ internal class SafeModelLibrary(
         }
         val manifest = readManifestOrNull(ref.packageDigest)
             ?: throw LibraryException(LibraryError.of(ErrorCode.MODEL_MISSING, "清单缺失"))
+        // 引擎兼容性在拿锁与开 FD 之前判定（PRD §4.1）：让失败停在码上，而不是让引擎加载到一半崩。
+        val engine = manifest.engine
+        if (engine == null) {
+            // 旧清单可以不带 engine；但调用方明确给了期望引擎时，不能假装校验过。
+            if (requirements != null) {
+                throw LibraryException(
+                    LibraryError.of(ErrorCode.ENGINE_INCOMPATIBLE, "清单未声明引擎，无法确认与 ${requirements.name} 兼容"),
+                )
+            }
+        } else {
+            val verdict = EngineCompatibility.check(engine, Build.SUPPORTED_ABIS.toList(), requirements)
+            EngineCompatibility.errorOrNull(verdict)?.let { throw LibraryException(it) }
+        }
         // 共享锁：读者之间互不阻塞，但会挡住 delete 的独占锁（A12）
         val handle = lockGuard.tryShared(ref.packageDigest)
             ?: throw LibraryException(LibraryError.of(ErrorCode.BUSY, "包正在被写入或删除"))

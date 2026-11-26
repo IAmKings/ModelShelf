@@ -6,6 +6,7 @@ import com.modelshelf.core.EnsureResult
 import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
 import com.modelshelf.core.ModelHandle
+import com.modelshelf.core.EngineInfo
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageState
@@ -53,6 +54,12 @@ interface ModelLibrary {
 
     /** 打开模型文件句柄；持有共享包锁直到 [ModelHandle.close]。 */
     fun openModel(ref: ModelRef): ModelHandle
+
+    /**
+     * 打开模型并校验引擎兼容性（PRD §4.1）。[requirements] 为空时只校验 ABI；
+     * 不匹配抛 `ENGINE_INCOMPATIBLE`，不会返回一个「打开了但引擎吃不下」的句柄。
+     */
+    fun openModel(ref: ModelRef, requirements: EngineInfo?): ModelHandle = openModel(ref)
 
     /** 列出当前库内所有包状态。 */
     fun list(): List<PackageState>

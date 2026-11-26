@@ -1,0 +1,10 @@
+{
+  "title": "补齐 PRD 剩余可内部完成项",
+  "status": "in_progress",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "impl",
+    "execution_lane": "standard"
+  }
+}
