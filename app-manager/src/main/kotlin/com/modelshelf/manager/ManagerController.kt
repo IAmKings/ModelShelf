@@ -428,17 +428,42 @@ internal class ManagerController(private val appContext: Context) {
 
     // ------------------------------------------------------------------ 导入与诊断
 
+    /** 导入来源：共享目录里别的 App 留下的旧目录，或本 App 私有目录里的旧布局。 */
+    var legacyUsePrivate by mutableStateOf(false)
+        private set
+    var legacyPrivatePath by mutableStateOf("legacy-model")
+    var deleteAfterImport by mutableStateOf(false)
+        private set
+
+    fun toggleLegacyUsePrivate(value: Boolean) {
+        legacyUsePrivate = value
+        log("导入来源 切换 private=$value")
+    }
+
+    fun toggleDeleteAfterImport(value: Boolean) {
+        deleteAfterImport = value
+        log("导入后删旧副本 $value")
+    }
+
     fun importLegacy(sourceUri: String?, key: String) {
         val lib = library ?: return log("导入：库未打开")
-        if (sourceUri.isNullOrBlank()) {
+        if (!legacyUsePrivate && sourceUri.isNullOrBlank()) {
             log("导入：尚未选择旧目录")
             return
         }
         io {
             val target = fetchTarget(key) ?: return@io
-            when (val result = lib.import(target.ref, LegacySource(sourceUri))) {
+            val source = if (legacyUsePrivate) {
+                LegacySource.AppPrivate(legacyPrivatePath.trim())
+            } else {
+                LegacySource.SharedTree(sourceUri!!)
+            }
+            when (val result = lib.import(target.ref, source, deleteSourceAfterImport = deleteAfterImport && legacyUsePrivate)) {
                 is ImportResult.AlreadyCurrent -> log("导入 ${target.ref}：已是最新")
-                is ImportResult.Imported -> log("导入 ${target.ref}：新增 ${result.bytes} 字节")
+                is ImportResult.Imported -> {
+                    val removed = legacyUsePrivate && !java.io.File(appContext.filesDir, legacyPrivatePath.trim()).exists()
+                    log("导入 ${target.ref}：新增 ${result.bytes} 字节 source=$source sourceDeleted=$removed")
+                }
                 is ImportResult.Rejected -> log("导入 ${target.ref} 被拒绝：${result.error.code} ${result.error.message}")
             }
             refreshModels()

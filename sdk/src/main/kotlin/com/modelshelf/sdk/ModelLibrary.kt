@@ -54,7 +54,11 @@ interface ModelLibrary {
     ): EnsureResult
 
     /** 从旧版本私有目录导入（三态见 [ImportResult]）。 */
-    suspend fun import(ref: ModelRef, source: LegacySource): ImportResult
+    suspend fun import(
+        ref: ModelRef,
+        source: LegacySource,
+        deleteSourceAfterImport: Boolean = false,
+    ): ImportResult
 
     /** 打开模型文件句柄；持有共享包锁直到 [ModelHandle.close]。 */
     fun openModel(ref: ModelRef): ModelHandle
@@ -114,9 +118,17 @@ interface ModelLibrary {
 }
 
 /** 旧版本遗留文件的位置：一个可访问的目录树或私有目录。 */
-data class LegacySource(
-    val treeUri: String? = null,
-)
+/**
+ * 旧版本模型的来源。两种形态：
+ * - [SharedTree]：别的 App 留在共享目录里的旧目录（用户显式挑选）；
+ * - [AppPrivate]：本 App 私有目录里的旧版布局，路径相对 `filesDir`，用于「迁移到共享库」。
+ */
+sealed interface LegacySource {
+
+    data class SharedTree(val treeUri: String) : LegacySource
+
+    data class AppPrivate(val relativePath: String) : LegacySource
+}
 
 /** `open` 的结果。失败时也要给出状态与错误码，调用方据此渲染指引而不是猜测。 */
 sealed interface LibraryOpen {

@@ -84,3 +84,18 @@
 - ✅ 导入后包已发布
 
 导入只读来源；三态用日志区分，拒绝路径不改共享库也不改来源。
+
+## A17 旧目录导入三态 · 通过
+
+- ✅ 先清掉目标
+- ✅ 管理 App 已绑定共享库根
+- ✅ 旧目录已选为导入来源
+- ✅ 首次导入成功（新增） — 11-26 19:53:03.687 21114  9068 I MANAGER : 19:53:03 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FLegacySmoke) sourceDeleted=false
+- ✅ 再次导入返回已最新 — 11-26 19:53:07.069 21114  9069 I MANAGER : 19:53:07 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新
+- ✅ 内容不符时整包拒绝 — 11-26 19:53:10.918 21114  9068 I MANAGER : 19:53:10 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c 被拒绝：HASH_MISMATCH 来源文件摘要不符：weights.bin
+- ✅ 拒绝时库内包仍完整
+- ✅ 源目录没有被写入 — config.json,manifest.json,weights.bin
+- ✅ 恢复来源后不再被拒 — 11-26 19:53:14.761 21114  9068 I MANAGER : 19:53:14 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：已是最新
+- ✅ 导入后包已发布
+
+导入只读来源；三态用日志区分，拒绝路径不改共享库也不改来源。

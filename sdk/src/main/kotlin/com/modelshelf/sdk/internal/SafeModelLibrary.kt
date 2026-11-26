@@ -196,9 +196,13 @@ internal class SafeModelLibrary(
         TransferEngine(store, context, lockGuard).ensure(ref, source, policy, control)
     }
 
-    override suspend fun import(ref: ModelRef, source: LegacySource): ImportResult =
+    override suspend fun import(
+        ref: ModelRef,
+        source: LegacySource,
+        deleteSourceAfterImport: Boolean,
+    ): ImportResult =
         withContext(Dispatchers.IO) {
-            LegacyImporter(store, context, lockGuard).import(ref, source)
+            LegacyImporter(store, context, lockGuard).import(ref, source, deleteSourceAfterImport)
         }
 
     override fun openModel(ref: ModelRef): ModelHandle = openModel(ref, null)

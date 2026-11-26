@@ -13,8 +13,10 @@ import com.modelshelf.core.PackageState
 import com.modelshelf.core.SdkContract
 import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.internal.store.PathStore
+import com.modelshelf.sdk.internal.store.PrivatePathStore
 import com.modelshelf.sdk.internal.store.SafPathStore
 import org.json.JSONObject
+import java.io.File
 
 /**
  * 旧版本私有目录导入。
@@ -30,20 +32,53 @@ internal class LegacyImporter(
     private val locks: LockFiles,
 ) {
 
-    fun import(ref: ModelRef, source: LegacySource): ImportResult {
-        val treeUri = source.treeUri
-            ?: return ImportResult.Rejected(ref, LibraryError.of(ErrorCode.MODEL_MISSING, "未指定导入来源"))
-        val granted = context.contentResolver.persistedUriPermissions.any {
-            it.uri.toString() == treeUri && it.isReadPermission
-        }
-        if (!granted) {
-            return ImportResult.Rejected(ref, LibraryError.of(ErrorCode.DIRECTORY_AUTH_REQUIRED, "导入来源缺少读授权"))
-        }
-
-        val sourceStore = try {
-            SafPathStore(context, android.net.Uri.parse(treeUri))
-        } catch (error: Exception) {
-            return ImportResult.Rejected(ref, LibraryError.of(ErrorCode.DIRECTORY_UNAVAILABLE, "导入来源不可达", error))
+    fun import(
+        ref: ModelRef,
+        source: LegacySource,
+        deleteSourceAfterImport: Boolean = false,
+    ): ImportResult {
+        val sourceStore: PathStore
+        val privateSourceRoot: File?
+        when (source) {
+            is LegacySource.SharedTree -> {
+                val treeUri = source.treeUri
+                val granted = context.contentResolver.persistedUriPermissions.any {
+                    it.uri.toString() == treeUri && it.isReadPermission
+                }
+                if (!granted) {
+                    return ImportResult.Rejected(
+                        ref,
+                        LibraryError.of(ErrorCode.DIRECTORY_AUTH_REQUIRED, "导入来源缺少读授权"),
+                    )
+                }
+                sourceStore = try {
+                    SafPathStore(context, android.net.Uri.parse(treeUri))
+                } catch (error: Exception) {
+                    return ImportResult.Rejected(
+                        ref,
+                        LibraryError.of(ErrorCode.DIRECTORY_UNAVAILABLE, "导入来源不可达", error),
+                    )
+                }
+                privateSourceRoot = null
+            }
+            is LegacySource.AppPrivate -> {
+                val relative = source.relativePath
+                if (relative.isBlank() || ".." in relative || relative.startsWith("/") || '\\' in relative) {
+                    return ImportResult.Rejected(
+                        ref,
+                        LibraryError.of(ErrorCode.MODEL_MISSING, "私有来源路径不合法：$relative"),
+                    )
+                }
+                val root = File(context.filesDir, relative)
+                if (!root.isDirectory) {
+                    return ImportResult.Rejected(
+                        ref,
+                        LibraryError.of(ErrorCode.MODEL_MISSING, "私有来源不存在：$relative"),
+                    )
+                }
+                sourceStore = PrivatePathStore(root)
+                privateSourceRoot = root
+            }
         }
 
         return try {
@@ -117,6 +152,9 @@ internal class LegacyImporter(
                 }
 
                 commit(ref, manifest)
+                if (deleteSourceAfterImport && privateSourceRoot != null) {
+                    deletePrivateSource(privateSourceRoot)
+                }
                 ImportResult.Imported(ref, bytes)
             } finally {
                 exclusive.close()
@@ -128,6 +166,14 @@ internal class LegacyImporter(
         } finally {
             runCatching { sourceStore.close() }
         }
+    }
+
+    /** 迁移成功后删掉私有旧副本。只允许删 `filesDir` 下的目录，避免路径穿越误删。 */
+    private fun deletePrivateSource(root: File) {
+        val base = context.filesDir.canonicalFile
+        val target = root.canonicalFile
+        if (!target.path.startsWith(base.path + File.separator)) return
+        target.deleteRecursively()
     }
 
     private fun commit(ref: ModelRef, manifest: PackageManifest) {

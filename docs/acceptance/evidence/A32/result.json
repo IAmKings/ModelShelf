@@ -1,0 +1,48 @@
+{
+  "case": "A32",
+  "title": "私有旧副本迁移并删除来源",
+  "startedAt": "2026-11-26T19:51:34+0800",
+  "finishedAt": "2026-11-26T19:51:52+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "私有旧布局就绪",
+      "ok": true,
+      "detail": "['manifest.json', 'config.json', 'weights.bin']"
+    },
+    {
+      "name": "切到私有来源",
+      "ok": true,
+      "detail": "11-26 19:51:42.972 20406 20406 I MANAGER : 19:51:42 导入来源 切换 private=true"
+    },
+    {
+      "name": "开启导入后删旧副本",
+      "ok": true,
+      "detail": "11-26 19:51:45.455 20406 20406 I MANAGER : 19:51:45 导入后删旧副本 true"
+    },
+    {
+      "name": "导入成功",
+      "ok": true,
+      "detail": "11-26 19:51:52.008 20406  8328 I MANAGER : 19:51:52 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true"
+    },
+    {
+      "name": "来源目录已删除",
+      "ok": true,
+      "detail": "11-26 19:51:52.008 20406  8328 I MANAGER : 19:51:52 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true"
+    },
+    {
+      "name": "设备上私有旧目录消失",
+      "ok": true,
+      "detail": "ls: files/legacy-model: No such file or directory"
+    },
+    {
+      "name": "共享库出现 READY",
+      "ok": true,
+      "detail": "/storage/emulated/0/Documents/ModelLibrary/packages/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/ready.json"
+    }
+  ],
+  "notes": "",
+  "logs": {
+    "manager-logcat": "--------- beginning of main\n11-26 19:51:35.228 20406 20406 I MANAGER : 19:51:35 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 19:51:35.622 20406 20406 I MANAGER : 19:51:35 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 19:51:36.416 20406  8327 I MANAGER : 19:51:36 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 19:51:36.612 20406  8328 I MANAGER : 19:51:36 列表 2 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-26 19:51:36.695 20406  8329 I MANAGER : 19:51:36 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 19:51:36.849 20406  8328 I MANAGER : 19:51:36 列表 2 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-26 19:51:42.972 20406 20406 I MANAGER : 19:51:42 导入来源 切换 private=true\n11-26 19:51:45.455 20406 20406 I MANAGER : 19:51:45 导入后删旧副本 true\n11-26 19:51:52.008 20406  8328 I MANAGER : 19:51:52 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true\n11-26 19:51:52.513 20406  8421 I MANAGER : 19:51:52 列表 3 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB"
+  }
+}

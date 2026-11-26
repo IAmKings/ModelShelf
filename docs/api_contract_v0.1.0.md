@@ -58,3 +58,9 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
   用 `confirmForeign = true` 重开。
 - 处理 `LibraryOpen.Rejected`：按 `error.code` 渲染指引，不要只弹「打开失败」。
 - 升级 SDK 时跑一次接入方的编译与 `scripts/verify_public_api.py`。
+
+## 变更登记
+
+| 版本 | 变更 | 类型 |
+| --- | --- | --- |
+| 0.1.0-beta.4 | `LegacySource` 由 `data class(treeUri)` 改为 `sealed interface`（`SharedTree` / `AppPrivate`）；`import` 增加 `deleteSourceAfterImport` 默认参数 | Beta 内破坏性变更（预发布阶段允许，已在此登记） |

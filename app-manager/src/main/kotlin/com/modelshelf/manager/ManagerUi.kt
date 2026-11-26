@@ -222,11 +222,27 @@ private fun ImportPage(controller: ManagerController, onPickLegacy: () -> Unit) 
             ) { Text(if (controller.selectedModel == key) "● $key" else key, fontSize = 12.sp) }
         }
         Buttons(
-            "选择旧目录" to onPickLegacy,
-            "导入为 ${controller.selectedModel}" to {
-                controller.importLegacy(controller.legacySource, controller.selectedModel)
+            "来源：共享目录" to { controller.toggleLegacyUsePrivate(false) },
+            "来源：私有旧目录" to { controller.toggleLegacyUsePrivate(true) },
+            "删旧副本：${if (controller.deleteAfterImport) "开" else "关"}" to {
+                controller.toggleDeleteAfterImport(!controller.deleteAfterImport)
             },
         )
+        KeyValue("当前来源", if (controller.legacyUsePrivate) "私有 filesDir/${controller.legacyPrivatePath}" else "共享目录（需选择）")
+        if (controller.legacyUsePrivate) {
+            OutlinedTextField(
+                value = controller.legacyPrivatePath,
+                onValueChange = { controller.legacyPrivatePath = it },
+                label = { Text("相对 filesDir 的路径") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            OutlinedButton(onClick = onPickLegacy) { Text("选择旧目录") }
+        }
+        Button(onClick = {
+            controller.importLegacy(controller.legacySource, controller.selectedModel)
+        }) { Text("导入为 ${controller.selectedModel}") }
         KeyValue("旧目录", controller.legacySource?.let { "已选择（不显示原文）" } ?: "未选择")
     }
 }

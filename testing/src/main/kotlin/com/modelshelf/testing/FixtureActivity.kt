@@ -403,7 +403,7 @@ open class FixtureActivity : ComponentActivity() {
         }
         scope.io {
             val entry = fetchIndexEntry("smoke-tiny") ?: return@io log("import reason=index_unavailable")
-            when (val result = lib.import(entry.ref, LegacySource(source))) {
+            when (val result = lib.import(entry.ref, LegacySource.SharedTree(source))) {
                 is ImportResult.AlreadyCurrent -> log("import source=$source result=AlreadyCurrent")
                 is ImportResult.Imported -> log("import source=$source result=Imported bytes=${result.bytes}")
                 is ImportResult.Rejected -> log(

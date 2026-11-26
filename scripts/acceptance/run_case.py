@@ -473,6 +473,35 @@ def a29() -> None:
 
 
 @case
+def a32() -> None:
+    """私有旧副本迁入共享库后，旧副本被删除（W2-09 / W2-13 私有来源）。"""
+    c = Case("A32", "私有旧副本迁移并删除来源")
+    files = prepare_private_legacy()
+    c.check("私有旧布局就绪", len(files) == 3, str(files))
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_SMOKE} {SHARED}/staging/{DIGEST_SMOKE}")
+
+    start_manager()
+    tap("导入")
+    tap("来源：私有旧目录")
+    toggle = wait_log("MANAGER", "导入来源 切换 private=true", 20)
+    c.check("切到私有来源", toggle is not None, toggle or "超时")
+    tap("删旧副本：关")
+    enabled = wait_log("MANAGER", "导入后删旧副本 true", 20)
+    c.check("开启导入后删旧副本", enabled is not None, enabled or "超时")
+    tap("smoke-tiny")
+    tap("导入为 smoke-tiny")
+    imported = wait_log("MANAGER", "导入 smoke-tiny@1", 90)
+    c.check("导入成功", imported is not None and "新增" in imported, imported or "超时")
+    c.check("来源目录已删除", imported is not None and "sourceDeleted=true" in imported, imported or "")
+    gone = shell(f"run-as {PKG_MANAGER} ls files/{PRIVATE_LEGACY} 2>&1").strip()
+    c.check("设备上私有旧目录消失", "No such file" in gone or gone == "", gone or "仍存在")
+    ready = shell(f"ls {SHARED}/packages/{DIGEST_SMOKE}/ready.json 2>&1").strip()
+    c.check("共享库出现 READY", "No such file" not in ready and ready != "", ready or "缺 ready.json")
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    return c.finish()
+
+
+@case
 def a30() -> None:
     """运行中撤走授权：查询/列表/诊断降级为 ACCESS_LOST，进程不倒。"""
     c = Case("A30", "运行中撤销授权降级为 ACCESS_LOST")
@@ -1128,6 +1157,28 @@ def grant_legacy_to_manager() -> None:
     time.sleep(2)
     tap("允许")
     time.sleep(2)
+
+
+
+PRIVATE_LEGACY = "legacy-model"
+
+
+def prepare_private_legacy(relative: str = PRIVATE_LEGACY) -> list[str]:
+    """把 smoke-tiny 的旧布局塞进管理 App 的私有目录（模拟迁移前的本地副本）。
+
+    用 `run-as ... tee` 写文件：不需要存储权限，也不经过 SAF。
+    """
+    shell(f"run-as {PKG_MANAGER} sh -c 'rm -rf files/{relative} && mkdir -p files/{relative}'")
+    written = []
+    for name in ("manifest.json", "config.json", "weights.bin"):
+        local = ROOT / "models/smoke-tiny/1" / name
+        with local.open("rb") as handle:
+            subprocess.run(
+                ["adb", "shell", "run-as", PKG_MANAGER, "tee", f"files/{relative}/{name}"],
+                stdin=handle, capture_output=True,
+            )
+        written.append(name)
+    return written
 
 
 @case
