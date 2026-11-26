@@ -76,6 +76,7 @@ open class FixtureActivity : ComponentActivity() {
     private val logs = mutableStateListOf<String>()
     private var library by mutableStateOf<ModelLibrary?>(null)
     private var statusLine by mutableStateOf("未打开")
+    private var pendingForeignSelection by mutableStateOf<com.modelshelf.core.StorageSelection?>(null)
     private val scope = MainScopeCompat()
 
     private val treePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -173,6 +174,15 @@ open class FixtureActivity : ComponentActivity() {
                     library = null
                     statusLine = result.status.name
                     log("open selection=$selection rejected status=${result.status} code=${result.error.code}")
+                }
+                is LibraryOpen.RequiresConfirmation -> {
+                    library = null
+                    statusLine = "目录含无关文件：${result.foreignEntries.joinToString()}"
+                    log(
+                        "open selection=$selection result=RequiresConfirmation " +
+                            "entries=${result.foreignEntries.joinToString(",")}",
+                    )
+                    pendingForeignSelection = selection
                 }
             }
         }

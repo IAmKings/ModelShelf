@@ -98,6 +98,20 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
             "撤销本 App 授权" to { controller.revokeShare() },
         )
     }
+    if (controller.foreignEntries.isNotEmpty()) {
+        Section("目录里有无关内容") {
+            Text(
+                "这个目录里已有 ${controller.foreignEntries.size} 项不属于模型库的内容：" +
+                    controller.foreignEntries.take(5).joinToString("、") +
+                    "。可以换一个目录，也可以确认继续——继续只会在旁边新建库文件，不会动这些内容。",
+                fontSize = 12.sp,
+            )
+            Buttons(
+                "在该目录继续" to { controller.confirmForeign() },
+                "换一个目录" to onPickTree,
+            )
+        }
+    }
     Section("当前状态") {
         KeyValue("状态", controller.statusText)
         KeyValue("位置", controller.locationText)

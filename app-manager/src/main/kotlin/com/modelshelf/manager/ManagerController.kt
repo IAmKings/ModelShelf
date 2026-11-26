@@ -79,7 +79,20 @@ internal class ManagerController(private val appContext: Context) {
 
     // ------------------------------------------------------------------ 打开
 
+    var foreignEntries by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    private var lastSelection: StorageSelection? = null
+
     fun openAuto() = open(StorageSelection.Auto)
+
+    /** 用户确认「就在这个目录里继续」：重开并放行无关文件检查。 */
+    fun confirmForeign() {
+        val selection = lastSelection ?: return log("没有待确认的目录")
+        log("用户确认在当前目录继续，无关条目 ${foreignEntries.size} 项")
+        foreignEntries = emptyList()
+        open(selection, confirmForeign = true)
+    }
 
     /** 上次选过的共享目录优先；没有记录才走 Auto（有授权用授权，否则私有）。 */
     fun openSavedOrAuto() {
@@ -102,9 +115,9 @@ internal class ManagerController(private val appContext: Context) {
     fun openSharedFromPrefs(): String? =
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TREE, null)
 
-    private fun open(selection: StorageSelection) {
+    private fun open(selection: StorageSelection, confirmForeign: Boolean = false) {
         io {
-            when (val result = ModelLibrarySdk.open(appContext, selection)) {
+            when (val result = ModelLibrarySdk.open(appContext, selection, confirmForeign)) {
                 is LibraryOpen.Ready -> {
                     library = result.library
                     statusText = result.status.name
@@ -127,6 +140,14 @@ internal class ManagerController(private val appContext: Context) {
                     statusText = result.status.name
                     locationText = "打开失败：${result.error.code}"
                     log("open rejected status=${result.status} code=${result.error.code} message=${result.error.message}")
+                }
+                is LibraryOpen.RequiresConfirmation -> {
+                    library = null
+                    lastSelection = selection
+                    statusText = "UNCONFIGURED"
+                    foreignEntries = result.foreignEntries
+                    locationText = "该目录已有 ${result.foreignEntries.size} 项无关内容，需要确认后才能使用"
+                    log("open result=RequiresConfirmation entries=${result.foreignEntries.joinToString(",")}")
                 }
             }
         }

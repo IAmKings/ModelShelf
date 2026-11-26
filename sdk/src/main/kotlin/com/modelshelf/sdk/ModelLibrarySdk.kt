@@ -23,5 +23,7 @@ object ModelLibrarySdk {
     fun open(
         context: Context,
         selection: StorageSelection = StorageSelection.Auto,
-    ): LibraryOpen = LibraryOpener.open(context.applicationContext, selection)
+        confirmForeign: Boolean = false,
+        confirmIdentity: Boolean = false,
+    ): LibraryOpen = LibraryOpener.open(context.applicationContext, selection, confirmForeign, confirmIdentity)
 }

@@ -100,4 +100,13 @@ sealed interface LibraryOpen {
         val status: StorageStatus,
         val error: LibraryError,
     ) : LibraryOpen
+
+    /**
+     * 目录里已有不属于本 SDK 的内容，且没有库标记。PRD §2.1 要求先问用户，
+     * 而不是直接在别人的目录里建 `locks/packages/staging`。
+     */
+    data class RequiresConfirmation(
+        val location: StorageLocation,
+        val foreignEntries: List<String>,
+    ) : LibraryOpen
 }

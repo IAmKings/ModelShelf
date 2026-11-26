@@ -25,7 +25,12 @@ import java.util.UUID
  */
 internal object LibraryOpener {
 
-    fun open(context: Context, selection: StorageSelection): LibraryOpen {
+    fun open(
+        context: Context,
+        selection: StorageSelection,
+        confirmForeign: Boolean = false,
+        confirmIdentity: Boolean = false,
+    ): LibraryOpen {
         val store = try {
             createStore(context, selection)
         } catch (rejected: Rejection) {
@@ -33,8 +38,18 @@ internal object LibraryOpener {
         }
 
         return try {
+            // PRD §2.1：没有库标记却已有别人的文件时，先问用户，不能直接在人家目录里开工。
+            if (!confirmForeign) {
+                foreignEntries(store)?.let { foreign ->
+                    runCatching { store.close() }
+                    return LibraryOpen.RequiresConfirmation(
+                        locationOf(store),
+                        foreign,
+                    )
+                }
+            }
             probe(store)?.let { return it }
-            val library = initialize(context, store)
+            val library = initialize(context, store, confirmIdentity)
             LibraryOpen.Ready(
                 library = library,
                 location = library.location,
@@ -131,7 +146,23 @@ internal object LibraryOpener {
         }
     }
 
-    private fun initialize(context: Context, store: PathStore): SafeModelLibrary {
+    /** 返回非 null 表示目录含无关条目且没有库标记，需要用户确认。 */
+    private fun foreignEntries(store: PathStore): List<String>? {
+        if (store.exists(LibraryLayout.LIBRARY_JSON)) return null
+        val entries = runCatching { store.list("") }.getOrElse { return null }
+        val foreign = entries
+            .map { it.name }
+            .filter { it !in LibraryLayout.rootEntries }
+        return foreign.ifEmpty { null }
+    }
+
+    private fun locationOf(store: PathStore) = StorageLocation(
+        kind = store.kind,
+        displayName = store.displayName,
+        opaqueRootId = store.opaqueRootId,
+    )
+
+    private fun initialize(context: Context, store: PathStore, confirmIdentity: Boolean): SafeModelLibrary {
         val path = LibraryLayout.LIBRARY_JSON
         val lock = LockFile(store, LibraryLayout.LIBRARY_LOCK).exclusiveOrBusy()
         val identity = try {
@@ -150,12 +181,24 @@ internal object LibraryOpener {
         } finally {
             lock.close()
         }
+        // PRD §2.2：同一个路径重新授权后，若库身份换了，说明这个目录被换掉过。
+        // 不能在旧任务的检查点上继续写或删。首次打开没有基线，不拦。
+        val currentId = identity.optString("libraryId").ifEmpty { null }
+        if (currentId != null) {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val knownId = prefs.getString(keyFor(store), null)
+            if (knownId != null && knownId != currentId && !confirmIdentity) {
+                throw LibraryException(
+                    LibraryError.of(
+                        ErrorCode.DIRECTORY_UNAVAILABLE,
+                        "该目录里的库身份已变化（可能是同名目录被替换），请确认后再继续",
+                    ),
+                )
+            }
+            prefs.edit().putString(keyFor(store), currentId).apply()
+        }
 
-        val location = StorageLocation(
-            kind = store.kind,
-            displayName = store.displayName,
-            opaqueRootId = store.opaqueRootId,
-        )
+        val location = locationOf(store)
         // 私有目录不是「共享」，但也不是错误：诊断报告里会标注 APP_PRIVATE_ONLY，
         // 避免用户以为多 App 共享已经生效（不做静默降级）。
         return SafeModelLibrary(store, identity, location, StorageStatus.AVAILABLE, context)
@@ -179,6 +222,11 @@ internal object LibraryOpener {
         ErrorCode.SCHEMA_UNSUPPORTED -> StorageStatus.UNSUPPORTED
         else -> StorageStatus.UNAVAILABLE
     }
+
+    /** 每个库根一条基线；键里放不透明标识，不写真实路径。 */
+    private fun keyFor(store: PathStore): String = "libraryId:" + store.opaqueRootId
+
+    private const val PREFS = "modelshelf-library"
 
     private class Rejection(val status: StorageStatus, val error: LibraryError) : Exception(error.message)
 }
