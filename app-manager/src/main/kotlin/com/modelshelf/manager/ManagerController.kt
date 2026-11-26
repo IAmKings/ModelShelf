@@ -292,6 +292,45 @@ internal class ManagerController(private val appContext: Context) {
         }
     }
 
+    /** 读出各 App 写下的能力探针（W2-07）：管理 App 不需要有运行中的会话就能看到。 */
+    fun readProbes() {
+        val lib = library ?: return log("探针：库未打开")
+        io {
+            val list = runCatching { lib.probes() }.getOrElse {
+                log("读取探针失败：${it.javaClass.simpleName}:${it.message}")
+                return@io
+            }
+            val writers = list.map { it.writer }.filter { it.isNotEmpty() }.distinct()
+            log(
+                "probes count=${list.size} writers=${writers.joinToString(",")} " +
+                    "ids=${list.map { it.probeId }.distinct().joinToString(",")}",
+            )
+            list.forEach {
+                findings.add(
+                    "INFO · PROBE · ${it.writer.ifEmpty { "未知写入者" }} · ${it.probeId} · " +
+                        "api=${it.apiLevel} · abis=${it.supportedAbis.joinToString(",")} · " +
+                        "w=${it.writable}/s=${it.seekable}/l=${it.lockSupported}",
+                )
+            }
+        }
+    }
+
+    fun cleanup() {
+        val lib = library ?: return log("清理：库未打开")
+        io {
+            val result = runCatching { lib.cleanup() }.getOrElse {
+                log("清理失败：${it.javaClass.simpleName}:${it.message}")
+                return@io
+            }
+            log(
+                "cleanup staging=${result.removedStaging} deletions=${result.completedDeletions} " +
+                    "freed=${result.freedBytes} skipped=${result.skipped.size}" +
+                    if (result.skipped.isEmpty()) "" else " skippedIds=${result.skipped.joinToString(",")}",
+            )
+            refreshModels()
+        }
+    }
+
     fun diagnose() {
         val lib = library ?: return log("诊断：库未打开")
         io {
@@ -333,6 +372,21 @@ internal class ManagerController(private val appContext: Context) {
                 "taskStates",
                 org.json.JSONArray(report.taskStates.map { JSONObject().put("code", it.code).put("ref", it.ref.toString()) }),
             )
+        report.probe?.let { probe ->
+            json.put(
+                "probe",
+                JSONObject(probe.toJsonMap().mapValues { (_, value) ->
+                    when (value) {
+                        is List<*> -> org.json.JSONArray(value)
+                        else -> value ?: JSONObject.NULL
+                    }
+                }),
+            )
+            log(
+                "probe id=${probe.probeId} api=${probe.apiLevel} abis=${probe.supportedAbis.joinToString(",")} " +
+                    "writable=${probe.writable} seekable=${probe.seekable} lock=${probe.lockSupported}",
+            )
+        }
         val dir = File(appContext.filesDir, "diagnostics").apply { mkdirs() }
         val file = File(dir, "report-${System.currentTimeMillis()}.json")
         runCatching {

@@ -353,6 +353,123 @@ def a19() -> None:
     return c
 
 
+# --------------------------------------------------------------- A24 / A25 / A26
+
+@case
+def a24() -> None:
+    """残留清理只删 staging 与 delete.pending，不动共享目录里的无关文件。"""
+    c = Case("A24", "残留清理")
+    start_manager()
+    tap("诊断")
+
+    staging_a, staging_b, doomed = "f" * 64, "e" * 64, "d" * 64
+    shell(f"mkdir -p {SHARED}/staging/{staging_a} {SHARED}/staging/{staging_b} {SHARED}/packages/{doomed}")
+    shell(f"dd if=/dev/zero of={SHARED}/staging/{staging_a}/part.bin bs=1024 count=512 2>/dev/null")
+    shell(f"dd if=/dev/zero of={SHARED}/staging/{staging_b}/part.bin bs=1024 count=256 2>/dev/null")
+    shell(f"echo 1 > {SHARED}/packages/{doomed}/delete.pending")
+    shell(f"mkdir -p {SHARED}/user-data && echo keep-me > {SHARED}/user-data/notes.txt")
+    c.note("制造残留", "staging×2 + 待删包×1 + 无关文件×1")
+
+    mark = mark_log("MANAGER")
+    tap("清理残留")
+    line = wait_new_log("MANAGER", "cleanup ", mark, 60)
+    c.check("清理已执行", line is not None, line or "超时")
+    if line:
+        c.check("两个 staging 被清", "staging=2" in line, line)
+        c.check("待删包收尾", "deletions=1" in line, line)
+        c.check("没有被锁挡住的条目", "skipped=0" in line, line)
+    c.check("staging 残留目录已消失", not path_exists(f"{SHARED}/staging/{staging_a}"))
+    c.check("待删包目录已消失", not path_exists(f"{SHARED}/packages/{doomed}"))
+    notes = shell(f"cat {SHARED}/user-data/notes.txt 2>/dev/null").strip()
+    c.check("无关文件没被动", notes == "keep-me", notes or "读不到")
+    shell(f"rm -rf {SHARED}/user-data")
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    c.finish("清理只作用于本库的 staging 与 delete.pending 包，无关文件保持不变。")
+    return c
+
+
+@case
+def a25() -> None:
+    """诊断探针给出写入/随机访问/加锁结论与稳定探针 ID，且不泄露真实路径。"""
+    c = Case("A25", "诊断探针")
+    start_manager()
+    tap("诊断")
+    mark = mark_log("MANAGER")
+    tap("运行诊断并导出报告")
+    line = wait_new_log("MANAGER", "probe id=", mark, 60)
+    c.check("探针已运行", line is not None, line or "超时")
+
+    report_path = None
+    path_line = wait_new_log("MANAGER", "诊断报告已写入", mark, 60)
+    if path_line:
+        report_path = path_line.split("写入", 1)[-1].strip()
+    c.check("报告已写出", report_path is not None, report_path or "超时")
+
+    probe = {}
+    if line:
+        for key in ("writable", "seekable", "lock"):
+            c.check(f"探针判定 {key}", f"{key}=true" in line, line)
+    if report_path:
+        read = subprocess.run(
+            ["adb", "-s", REQUIRED, "shell", "run-as", PKG_MANAGER, "cat", report_path],
+            capture_output=True, text=True,
+        )
+        try:
+            probe = json.loads(read.stdout).get("probe") or {}
+        except json.JSONDecodeError:
+            probe = {}
+        c.check("报告含 probe 段", bool(probe), "已解析" if probe else read.stdout[:120])
+        c.check("probeId 为 16 位", len(str(probe.get("probeId", ""))) == 16, str(probe.get("probeId")))
+        c.check("记录 API 级别", int(probe.get("apiLevel", 0)) >= 26, str(probe.get("apiLevel")))
+        c.check("记录 ABI", bool(probe.get("supportedAbis")), str(probe.get("supportedAbis")))
+        c.check("不含 content:// 原文", "content://" not in read.stdout)
+
+        # 再跑一次：环境没变，探针 ID 应该一致（便于两次诊断之间比对）
+        mark2 = mark_log("MANAGER")
+        tap("运行诊断并导出报告")
+        second = wait_new_log("MANAGER", "probe id=", mark2, 60)
+        if second and line:
+            first_id = line.split("probe id=", 1)[-1][:16]
+            second_id = second.split("probe id=", 1)[-1][:16]
+            c.check("探针 ID 跨两次诊断稳定", first_id == second_id, f"{first_id} vs {second_id}")
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    c.finish("探针覆盖写入/随机访问/加锁/API/ABI，ID 可跨次比对，报告不含真实路径。")
+    return c
+
+
+@case
+def a26() -> None:
+    """两个夹具各写一份能力探针，管理 App 不改动它们也能读出来。"""
+    c = Case("A26", "跨 App 探针")
+    start_fixture(PKG_A, "夹具 A")
+    tap("诊断")
+    first = wait_log("FIXTURE", "diagnose status=", 40)
+    c.check("夹具 A 写下探针", first is not None, first or "超时")
+
+    start_fixture(PKG_B, "夹具 B")
+    tap("诊断")
+    second = wait_log("FIXTURE", "diagnose status=", 40)
+    c.check("夹具 B 写下探针", second is not None, second or "超时")
+
+    files = shell(f"ls {SHARED}/probes 2>/dev/null").strip()
+    names = [name for name in files.splitlines() if name.endswith(".json")]
+    c.check("目录里至少两份探针", len(names) >= 2, " / ".join(names))
+
+    start_manager()
+    tap("诊断")
+    mark = mark_log("MANAGER")
+    tap("读取各 App 探针")
+    line = wait_new_log("MANAGER", "probes count=", mark, 40)
+    c.check("管理 App 读到探针", line is not None, line or "超时")
+    if line:
+        count = re.search(r"count=(\d+)", line)
+        c.check("读到至少两份", bool(count) and int(count.group(1)) >= 2, line)
+        c.check("两个夹具都出现过", PKG_A in line and PKG_B in line, line)
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    c.finish("能力探针按写入者分别落盘，管理 App 无需持有业务会话即可读取并复测。")
+    return c
+
+
 # --------------------------------------------------------------------- A06
 
 @case

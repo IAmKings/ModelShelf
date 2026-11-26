@@ -194,6 +194,8 @@ private fun DiagnosePage(controller: ManagerController) {
     Section("诊断") {
         Buttons(
             "运行诊断并导出报告" to { controller.diagnose() },
+            "清理残留" to { controller.cleanup() },
+            "读取各 App 探针" to { controller.readProbes() },
         )
         KeyValue("报告路径", controller.reportPath ?: "（尚未生成）")
         if (controller.findings.isEmpty()) Text("（尚未运行）", fontSize = 12.sp)

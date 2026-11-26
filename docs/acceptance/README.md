@@ -38,6 +38,9 @@ python3 scripts/acceptance/run_case.py A02
 | A20 | 格式前进时明确拒绝 + 多签名共存 | 通过 | `SCHEMA_UNSUPPORTED`；三份 APK 签名 SHA-256 互不相同 |
 | A22 | 同进程双句柄按引用计数共享（补充回归） | 通过 | 第二个句柄打开成功，关闭其一后另一个仍可用，全部关闭后可重开 |
 | A23 | 暂停零网络、恢复走检查点续传（补充） | 通过 | `Paused 18874368/461373440`；暂停 4 秒零请求；`resumedFrom=18874368`，补送 442 MB |
+| A24 | 残留清理只动本库残留（补充） | 通过 | `cleanup staging=2 deletions=1 freed=786432 skipped=0`；staging 与待删包消失，`user-data/notes.txt` 仍为 `keep-me` |
+| A25 | 诊断探针与稳定 ID（补充） | 通过 | `probe id=f24151d76df0e91b api=34 abis=arm64-v8a,… writable=true seekable=true lock=true`；两次诊断 ID 一致；报告不含 `content://` |
+| A26 | 跨 App 探针可读（补充） | 通过 | 两个夹具各写一份 + 管理 App 自己一份，`probes count=3`，`probes/<probeId>-<writerTag>.json` 各不覆盖 |
 
 ## 已知限制（在本期范围内接受，接入试点前需补）
 
@@ -53,3 +56,4 @@ python3 scripts/acceptance/run_case.py A02
 
 - 真实业务 App 接入（包名、最低版本、真实模型清单与 SHA-256、HTTPS 生产端点、默认目录品牌名）：
   PRD §9.1 列为待补输入，本期用合成模型与 `http://127.0.0.1:8080` 的本机服务端完成验收。
+| 7 | 探针文件按「能力 ID + 写入者短标识」命名：同一设备同一目录的探针 ID 相同，靠文件名区分写入者；与 PRD 字面 `probes/<probeId>.json` 有差异，已在此标注 | A26 |

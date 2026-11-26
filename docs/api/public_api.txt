@@ -30,7 +30,9 @@ public com.modelshelf.sdk.LibraryOpen$Ready(com.modelshelf.sdk.ModelLibrary, com
 public com.modelshelf.sdk.LibraryOpen$Rejected(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
 public com.modelshelf.sdk.LibraryOpen$RequiresConfirmation(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
 public com.modelshelf.sdk.TransferControl();
+public default com.modelshelf.core.CleanupResult cleanup();
 public default com.modelshelf.core.ModelHandle openModel(com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
+public default java.util.List<com.modelshelf.core.ProbeInfo> probes();
 public final boolean isPaused();
 public final class com.modelshelf.sdk.LegacySource {
 public final class com.modelshelf.sdk.LibraryOpen$Ready implements com.modelshelf.sdk.LibraryOpen {
@@ -73,6 +75,8 @@ public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
+public static com.modelshelf.core.CleanupResult access$cleanup$jd(com.modelshelf.sdk.ModelLibrary);
+public static com.modelshelf.core.CleanupResult cleanup(com.modelshelf.sdk.ModelLibrary);
 public static com.modelshelf.core.ModelHandle access$openModel$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
 public static com.modelshelf.core.ModelHandle openModel(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
 public static com.modelshelf.sdk.LegacySource copy$default(com.modelshelf.sdk.LegacySource, java.lang.String, int, java.lang.Object);
@@ -83,6 +87,8 @@ public static com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy$default(c
 public static final com.modelshelf.sdk.ModelLibrarySdk INSTANCE;
 public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
+public static java.util.List access$probes$jd(com.modelshelf.sdk.ModelLibrary);
+public static java.util.List<com.modelshelf.core.ProbeInfo> probes(com.modelshelf.sdk.ModelLibrary);
 }
 }
 }

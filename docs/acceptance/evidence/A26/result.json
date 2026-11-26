@@ -1,0 +1,43 @@
+{
+  "case": "A26",
+  "title": "跨 App 探针",
+  "startedAt": "2026-11-26T17:01:06+0800",
+  "finishedAt": "2026-11-26T17:01:26+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "夹具 A 写下探针",
+      "ok": true,
+      "detail": "11-26 17:01:11.647 23966 24983 I FIXTURE : 夹具 A 17:01:11 diagnose status=AVAILABLE kind=SHARED_TREE available=828436807680 packages=3 findings=0"
+    },
+    {
+      "name": "夹具 B 写下探针",
+      "ok": true,
+      "detail": "11-26 17:01:17.831 24324 25129 I FIXTURE : 夹具 B 17:01:17 diagnose status=AVAILABLE kind=SHARED_TREE available=828403216384 packages=3 findings=0"
+    },
+    {
+      "name": "目录里至少两份探针",
+      "ok": true,
+      "detail": "f24151d76df0e91b-03035022.json / f24151d76df0e91b-a0f3baca.json / f24151d76df0e91b-ce6a498b.json"
+    },
+    {
+      "name": "管理 App 读到探针",
+      "ok": true,
+      "detail": "11-26 17:01:25.289 24716 25294 I MANAGER : 17:01:25 probes count=3 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b"
+    },
+    {
+      "name": "读到至少两份",
+      "ok": true,
+      "detail": "11-26 17:01:25.289 24716 25294 I MANAGER : 17:01:25 probes count=3 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b"
+    },
+    {
+      "name": "两个夹具都出现过",
+      "ok": true,
+      "detail": "11-26 17:01:25.289 24716 25294 I MANAGER : 17:01:25 probes count=3 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b"
+    }
+  ],
+  "notes": "能力探针按写入者分别落盘，管理 App 无需持有业务会话即可读取并复测。",
+  "logs": {
+    "manager-logcat": "--------- beginning of main\n11-26 17:01:18.432 24716 24716 I MANAGER : 17:01:18 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 17:01:18.772 24716 24716 I MANAGER : 17:01:18 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 17:01:19.833 24716 25293 I MANAGER : 17:01:19 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 17:01:20.112 24716 25293 I MANAGER : 17:01:20 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 17:01:20.164 24716 25294 I MANAGER : 17:01:20 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 17:01:20.584 24716 25294 I MANAGER : 17:01:20 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 17:01:25.289 24716 25294 I MANAGER : 17:01:25 probes count=3 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b"
+  }
+}

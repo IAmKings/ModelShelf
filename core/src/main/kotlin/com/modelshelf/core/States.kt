@@ -123,6 +123,8 @@ data class DiagnosticReport(
     val findings: List<Finding>,
     /** 每个包在任务语义下的状态（PRD §4.3 十一态），便于接入方对齐 UI。 */
     val taskStates: List<TaskState> = packages.map { it.toTaskState() },
+    /** 设备与存储能力探针；旧调用方不关心时可以忽略。 */
+    val probe: ProbeInfo? = null,
 ) {
     data class Finding(
         val severity: Severity,

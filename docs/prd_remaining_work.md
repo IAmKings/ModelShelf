@@ -106,4 +106,6 @@
 | 2026-11-26 | W1-04 无关文件引导 | 完成 | `LibraryOpen.RequiresConfirmation` + `foreignEntries`；管理 App「在该目录继续」；未确认前不写任何库文件 |
 | 2026-11-26 | W1-05 已核验缓存元数据 | 完成 | `FilesFingerprint` + `ready.json` 的 `verifiedAtMillis/filesFingerprint`；`query` 比对、`verify` 刷新 |
 | 2026-11-26 | W1-07 诊断带任务态 | 完成 | `DiagnosticReport.taskStates`，管理 App 导出 JSON 含 `taskStates` |
+| 2026-11-26 | W2-06 残留一键清理 | 完成 | `ModelLibrary.cleanup()` + 管理 App「清理残留」；A24（staging=2/deletions=1/skipped=0，无关文件不动） |
+| 2026-11-26 | W2-07 诊断探针 | 完成 | `ProbeInfo` + `probes/<probeId>-<writerTag>.json` + `probes()`；A25（写入/寻址/锁、ID 稳定）、A26（两个夹具各写一份，管理 App 读到 3 份） |
 | 2026-11-26 | W1-08 契约冻结 | 完成 | `docs/api_contract_v0.1.0.md` + `scripts/verify_public_api.py` + `docs/api/public_api.txt`（94 行） |

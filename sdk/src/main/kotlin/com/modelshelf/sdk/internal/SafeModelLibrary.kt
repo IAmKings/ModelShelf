@@ -7,8 +7,10 @@ import com.modelshelf.core.DiagnosticReport
 import com.modelshelf.core.EnsureResult
 import com.modelshelf.core.EngineCompatibility
 import com.modelshelf.core.EngineInfo
+import com.modelshelf.core.CleanupResult
 import com.modelshelf.core.ErrorCode
 import com.modelshelf.core.FilesFingerprint
+import com.modelshelf.core.ProbeInfo
 import com.modelshelf.core.toTaskState
 import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
@@ -294,18 +296,7 @@ internal class SafeModelLibrary(
             )
         try {
             store.writeText(LibraryLayout.packageDeletePending(digest), System.currentTimeMillis().toString())
-            JsonDocuments.deleteIfExists(store, LibraryLayout.packageReady(digest))
-            if (store.exists(LibraryLayout.packagePayload(digest))) {
-                store.deleteTree(LibraryLayout.packagePayload(digest))
-            }
-            JsonDocuments.deleteIfExists(store, LibraryLayout.packageManifest(digest))
-            JsonDocuments.deleteIfExists(store, LibraryLayout.packageDeletePending(digest))
-            if (store.exists(LibraryLayout.packageDir(digest))) {
-                store.delete(LibraryLayout.packageDir(digest))
-            }
-            if (store.exists(LibraryLayout.stagingDir(digest))) {
-                store.deleteTree(LibraryLayout.stagingDir(digest))
-            }
+            finishDeletion(digest)
             DeleteResult.Deleted(ref)
         } catch (error: Exception) {
             // 删到一半：保留 delete.pending，下次 delete/diagnose 继续清理
@@ -319,6 +310,74 @@ internal class SafeModelLibrary(
             )
         } finally {
             exclusive.close()
+        }
+    }
+
+    override fun probes(): List<ProbeInfo> = withIo { CapabilityProbe.readAll(store) }
+
+    override fun cleanup(): CleanupResult = withIo {
+        var freed = 0L
+        var removedStaging = 0
+        var completedDeletions = 0
+        val skipped = ArrayList<String>()
+
+        val staging = runCatching { store.list(LibraryLayout.STAGING_DIR) }.getOrDefault(emptyList())
+        staging.filter { it.isDirectory }.forEach { entry ->
+            val lock = lockGuard.tryExclusive(entry.name)
+            if (lock == null) {
+                skipped += entry.name
+                return@forEach
+            }
+            try {
+                val path = "${LibraryLayout.STAGING_DIR}/${entry.name}"
+                val size = runCatching { CapabilityProbe.treeSize(store, path) }.getOrDefault(0L)
+                store.deleteTree(path)
+                freed += size
+                removedStaging++
+            } catch (error: Exception) {
+                skipped += entry.name
+            } finally {
+                lock.close()
+            }
+        }
+
+        val pending = runCatching { store.list(LibraryLayout.PACKAGES_DIR) }.getOrDefault(emptyList())
+            .filter { it.isDirectory && store.exists(LibraryLayout.packageDeletePending(it.name)) }
+        pending.forEach { entry ->
+            val lock = lockGuard.tryExclusive(entry.name)
+            if (lock == null) {
+                skipped += entry.name
+                return@forEach
+            }
+            try {
+                val payload = LibraryLayout.packagePayload(entry.name)
+                val size = runCatching { CapabilityProbe.treeSize(store, payload) }.getOrDefault(0L)
+                finishDeletion(entry.name)
+                freed += size
+                completedDeletions++
+            } catch (error: Exception) {
+                skipped += entry.name
+            } finally {
+                lock.close()
+            }
+        }
+
+        CleanupResult(freed, removedStaging, completedDeletions, skipped)
+    }
+
+    /** 删除的收尾步骤；[cleanup] 与 [delete] 共用，保证顺序一致（ready 先删，目录最后删）。 */
+    private fun finishDeletion(digest: String) {
+        JsonDocuments.deleteIfExists(store, LibraryLayout.packageReady(digest))
+        if (store.exists(LibraryLayout.packagePayload(digest))) {
+            store.deleteTree(LibraryLayout.packagePayload(digest))
+        }
+        JsonDocuments.deleteIfExists(store, LibraryLayout.packageManifest(digest))
+        JsonDocuments.deleteIfExists(store, LibraryLayout.packageDeletePending(digest))
+        if (store.exists(LibraryLayout.packageDir(digest))) {
+            store.delete(LibraryLayout.packageDir(digest))
+        }
+        if (store.exists(LibraryLayout.stagingDir(digest))) {
+            store.deleteTree(LibraryLayout.stagingDir(digest))
         }
     }
 
@@ -367,6 +426,31 @@ internal class SafeModelLibrary(
             )
         }
 
+        val probe = runCatching { CapabilityProbe.capture(store, context) }.getOrNull()
+        if (probe != null) {
+            if (!probe.writable) {
+                findings += DiagnosticReport.Finding(
+                    DiagnosticReport.Finding.Severity.ERROR,
+                    "PROBE_NOT_WRITABLE",
+                    "目录当前不可写：下载与提交都会失败",
+                )
+            }
+            if (!probe.seekable) {
+                findings += DiagnosticReport.Finding(
+                    DiagnosticReport.Finding.Severity.ERROR,
+                    "PROBE_NOT_SEEKABLE",
+                    "提供方不支持随机访问：续传与锁都不可靠",
+                )
+            }
+            if (!probe.lockSupported) {
+                findings += DiagnosticReport.Finding(
+                    DiagnosticReport.Finding.Severity.WARN,
+                    "PROBE_NO_LOCK",
+                    "目录不支持文件锁：多 App 并发只能靠上层退避，可能重复下载",
+                )
+            }
+        }
+
         DiagnosticReport(
             sdkVersion = SdkContract.SDK_VERSION,
             librarySchemaVersion = librarySchema,
@@ -376,6 +460,7 @@ internal class SafeModelLibrary(
             packages = packages,
             findings = findings,
             taskStates = packages.map { it.toTaskState() },
+            probe = probe,
         )
     }
 

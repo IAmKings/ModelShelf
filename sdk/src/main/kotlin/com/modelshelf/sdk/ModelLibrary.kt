@@ -1,5 +1,6 @@
 package com.modelshelf.sdk
 
+import com.modelshelf.core.CleanupResult
 import com.modelshelf.core.DeleteResult
 import com.modelshelf.core.DiagnosticReport
 import com.modelshelf.core.EnsureResult
@@ -10,6 +11,7 @@ import com.modelshelf.core.EngineInfo
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageState
+import com.modelshelf.core.ProbeInfo
 import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageStatus
 import com.modelshelf.core.TransferPolicy
@@ -70,8 +72,19 @@ interface ModelLibrary {
     /** 删除包；仍有加载句柄时返回 `Busy`。 */
     fun delete(ref: ModelRef): DeleteResult
 
-    /** 结构化诊断：位置、空间、包状态、异常发现。报告可直接导出（不含原始 URI）。 */
+    /** 结构化诊断：位置、空间、包状态、能力探针、异常发现。报告可直接导出（不含原始 URI）。 */
     fun diagnose(): DiagnosticReport
+
+    /**
+     * 清理本库的残留：中断的下载目录、删到一半的包。
+     *
+     * 只动 `staging/` 与带 `delete.pending` 的包；共享目录里的其他文件不碰。
+     * 拿不到锁的条目跳过并计入 [CleanupResult.skipped]。
+     */
+    fun cleanup(): CleanupResult = CleanupResult.None
+
+    /** 读出共享目录里各 App 写下的能力探针（W2-07），按写入时间倒序。 */
+    fun probes(): List<ProbeInfo> = emptyList()
 
     /**
      * 释放本次会话持有的资源（目录缓存、未关闭的句柄）。

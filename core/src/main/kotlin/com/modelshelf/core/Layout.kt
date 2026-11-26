@@ -18,6 +18,11 @@ object LibraryLayout {
     const val DOWNLOAD_JSON: String = "download.json"
     const val PAYLOAD_DIR: String = "payload"
 
+    /** 各 App 写下的能力探针；文件名带写入者短标识，同一台设备可以有多份。 */
+    const val PROBES_DIR = "probes"
+
+    fun probeFile(probeId: String, writerTag: String): String = "$PROBES_DIR/$probeId-$writerTag.json"
+
     fun lockFile(packageDigest: String): String = "$LOCKS_DIR/$packageDigest.lock"
 
     fun packageDir(packageDigest: String): String = "$PACKAGES_DIR/$packageDigest"
@@ -49,6 +54,7 @@ object LibraryLayout {
         LOCKS_DIR,
         PACKAGES_DIR,
         STAGING_DIR,
+        PROBES_DIR,
     )
 }
 
