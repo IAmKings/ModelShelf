@@ -8,6 +8,7 @@ import com.modelshelf.core.EnsureResult
 import com.modelshelf.core.EngineCompatibility
 import com.modelshelf.core.EngineInfo
 import com.modelshelf.core.ErrorCode
+import com.modelshelf.core.FilesFingerprint
 import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
 import com.modelshelf.core.LibraryException
@@ -91,8 +92,12 @@ internal class SafeModelLibrary(
                 ),
             )
         }
+        val lastModified = LinkedHashMap<String, Long>(manifest.files.size)
         val missing = manifest.files.firstOrNull { file ->
             val stat = store.stat(LibraryLayout.packageEntry(digest, file.path))
+            if (stat != null && stat.sizeBytes == file.size) {
+                lastModified[file.path] = stat.lastModifiedMillis
+            }
             stat == null || stat.sizeBytes != file.size
         }
         if (missing != null) {
@@ -101,10 +106,22 @@ internal class SafeModelLibrary(
                 error = LibraryError.of(ErrorCode.MODEL_MISSING, "包内文件缺失或大小不符：${missing.path}"),
             )
         }
+        // 廉价指纹：明显被外部改过的包，不等到 verify 才降级（PRD §7.2）。
+        val recorded = ready.optString("filesFingerprint").ifEmpty { null }
+        val current = FilesFingerprint.ofFiles(manifest.files, lastModified)
+        if (recorded != null && current != null && recorded != current) {
+            return@withIo PackageState.Broken(
+                ref = ref,
+                error = LibraryError.of(
+                    ErrorCode.HASH_MISMATCH,
+                    "包内文件在发布后被改动：内容指纹与 ready.json 记录不符",
+                ),
+            )
+        }
         PackageState.Ready(
             ref = ref,
             bytes = manifest.totalBytes,
-            contentVerifiedAtMillis = ready.optLong("publishedAtMillis", 0L),
+            contentVerifiedAtMillis = ready.optLong("verifiedAtMillis", ready.optLong("publishedAtMillis", 0L)),
         )
     }
 
@@ -245,6 +262,19 @@ internal class SafeModelLibrary(
                 ref,
                 LibraryError.of(ErrorCode.HASH_MISMATCH, "内容标识不符：清单 $contentId，引用 ${ref.packageDigest}"),
             )
+        }
+        // 全量校验通过 → 刷新「已核验」时间与指纹，后续 query 用廉价比对即可。
+        val ready = readReadyOrNull(ref.packageDigest)
+        if (ready != null) {
+            val lastModified = LinkedHashMap<String, Long>(manifest.files.size)
+            manifest.files.forEach { file ->
+                store.stat(LibraryLayout.packageEntry(ref.packageDigest, file.path))?.let {
+                    lastModified[file.path] = it.lastModifiedMillis
+                }
+            }
+            FilesFingerprint.ofFiles(manifest.files, lastModified)?.let { ready.put("filesFingerprint", it) }
+            ready.put("verifiedAtMillis", System.currentTimeMillis())
+            runCatching { JsonDocuments.writeAtomic(store, LibraryLayout.packageReady(ref.packageDigest), ready) }
         }
         VerifyResult.Valid(ref, bytes, checked)
     }

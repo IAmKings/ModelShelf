@@ -6,6 +6,7 @@ import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
 import com.modelshelf.core.LibraryException
 import com.modelshelf.core.LibraryLayout
+import com.modelshelf.core.FilesFingerprint
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.PackageManifest
 import com.modelshelf.core.PackageState
@@ -149,11 +150,20 @@ internal class LegacyImporter(
             LibraryLayout.packageManifest(digest),
             ManifestCodec.toJson(manifest, manifest.contentId()),
         )
+        val now = System.currentTimeMillis()
         val ready = JSONObject()
             .put("schemaVersion", SdkContract.PACKAGE_SCHEMA_VERSION)
             .put("contentId", manifest.contentId())
             .put("totalBytes", manifest.totalBytes)
-            .put("publishedAtMillis", System.currentTimeMillis())
+            .put("publishedAtMillis", now)
+            .put("verifiedAtMillis", now)
+        val lastModified = LinkedHashMap<String, Long>(manifest.files.size)
+        manifest.files.forEach { file ->
+            store.stat(LibraryLayout.packageEntry(digest, file.path))?.let {
+                lastModified[file.path] = it.lastModifiedMillis
+            }
+        }
+        FilesFingerprint.ofFiles(manifest.files, lastModified)?.let { ready.put("filesFingerprint", it) }
         JsonDocuments.writeAtomic(store, LibraryLayout.packageReady(digest), ready)
         store.deleteTree(LibraryLayout.stagingDir(digest))
     }

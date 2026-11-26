@@ -7,6 +7,7 @@ import com.modelshelf.core.LibraryError
 import com.modelshelf.core.LibraryException
 import com.modelshelf.core.LibraryLayout
 import com.modelshelf.core.ModelFile
+import com.modelshelf.core.FilesFingerprint
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.SpacePlan
 import com.modelshelf.core.ModelSource
@@ -383,14 +384,28 @@ internal class TransferEngine(
         }
 
         JsonDocuments.writeAtomic(store, LibraryLayout.packageManifest(digest), ManifestCodec.toJson(manifest, manifest.contentId()))
+        val now = System.currentTimeMillis()
         val ready = JSONObject()
             .put("schemaVersion", SdkContract.PACKAGE_SCHEMA_VERSION)
             .put("contentId", manifest.contentId())
             .put("totalBytes", manifest.totalBytes)
-            .put("publishedAtMillis", System.currentTimeMillis())
+            .put("publishedAtMillis", now)
+            .put("verifiedAtMillis", now)
+        FilesFingerprint.ofFiles(manifest.files, lastModifiedOf(manifest, digest))?.let {
+            ready.put("filesFingerprint", it)
+        }
         JsonDocuments.writeAtomic(store, LibraryLayout.packageReady(digest), ready)
 
         store.deleteTree(LibraryLayout.stagingDir(digest))
+    }
+
+    /** 提交后各文件的修改时间，供「已核验指纹」使用（路径 → mtime）。 */
+    internal fun lastModifiedOf(manifest: PackageManifest, digest: String): Map<String, Long> {
+        val result = LinkedHashMap<String, Long>(manifest.files.size)
+        manifest.files.forEach { file ->
+            store.stat(LibraryLayout.packageEntry(digest, file.path))?.let { result[file.path] = it.lastModifiedMillis }
+        }
+        return result
     }
 
     private fun discardStaging(ref: ModelRef) {
