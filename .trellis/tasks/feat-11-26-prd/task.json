@@ -1,6 +1,6 @@
 {
   "title": "补齐 PRD 剩余可内部完成项",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
