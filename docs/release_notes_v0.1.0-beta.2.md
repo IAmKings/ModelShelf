@@ -1,3 +1,5 @@
+> **本版本已被 v0.1.0-beta.3 取代**（传输退避与暂停/续传），产物保留在 `dist/v0.1.0-beta.2/` 仅供对照。
+
 # ModelShelf v0.1.0-beta.2 内测发布说明
 
 发布日期：2026-11-26　版本号：`versionName=0.1.0-beta.2`，`versionCode=100`

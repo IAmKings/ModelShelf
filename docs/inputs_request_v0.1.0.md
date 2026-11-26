@@ -2,7 +2,7 @@
 
 > 用途：把 PRD §9.1 的五项待补输入收敛成可填写的表，供接入负责人、模型负责人、发布负责人、产品分别补齐。
 > 状态：待填写。填完请把本文件放回仓库（或直接把表格内容贴回对话），我们按「最小可开工子集」先动。
-> 关联：[PRD v1.0](Android_Shared_Model_Library_PRD_v1.0.md) · [完成情况](prd_completion_v0.1.0-beta.2.md) · [beta.2 发布说明](release_notes_v0.1.0-beta.2.md)
+> 关联：[PRD v1.0](Android_Shared_Model_Library_PRD_v1.0.md) · [完成情况](prd_completion_v0.1.0-beta.3.md) · [beta.3 发布说明](release_notes_v0.1.0-beta.3.md)
 
 ## 0. 阅读顺序
 

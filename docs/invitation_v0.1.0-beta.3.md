@@ -1,35 +1,35 @@
-# ModelShelf 共享模型库 · v0.1.0-beta.2 内测邀请
+# ModelShelf 共享模型库 · v0.1.0-beta.3 内测邀请
 
 你好，ModelShelf 的第一版内测包可以装了。它的目标只有一件：**让 440 MB 级的 embedding 和 150 MB 级的语音模型在设备上只存在一份，多个不同签名的 App 读同一份内容**——第二个 App 复用时不出网、不复制、耗时约 90 ms。
 
-这一版是内测：SDK 对外接口已经收口，中心管理 App 可用，验收矩阵 A01–A20 全部在真机上跑通。真实业务 App 的接入还没开始，需要贵方提供下面第八节的四项输入。
+这一版是内测：SDK 对外接口已经收口，中心管理 App 可用，验收矩阵 A01–A20 全部在真机上跑通。真实业务 App 的接入还没开始，需要贵方提供下面第八节的输入（前四项是开工必需）。
 
-> **beta.2 相对 beta.1 只改一处**：同一 App 同时打开两个模型句柄不再误报 `BUSY`（共享读锁改为进程内引用计数）。新增 A22 用例并在 release 包上复跑 A12，其余功能与验收结论不变。若你手上已有 beta.1，直接用 beta.2 覆盖安装即可，目录授权与已下载模型都保留。
+> **beta.3 相对 beta.2 改的是传输体验**：下载失败会按 1s→30s 指数退避重试；下载过程中可以「暂停」，暂停后不再占用网络，点「继续」从断点续传而不是从头下载。新增 A23 用例，并复跑 A07/A08/A09/A12/A14。若你手上已有 beta.2，直接用 beta.3 覆盖安装即可，目录授权与已下载模型都保留。
 
 ---
 
 ## 一、你会拿到什么
 
-`dist/v0.1.0-beta.2/`，四个文件加一份校验清单：
+`dist/v0.1.0-beta.3/`，四个文件加一份校验清单：
 
 | 文件 | 是什么 | 大小 | SHA-256（完整值见同目录 `SHA256SUMS`） |
 | --- | --- | --- | --- |
-| `modelshelf-manager-0.1.0-beta.2.apk` | 中心管理 App：绑目录、看列表、下载、校验、删除、导入、导出诊断 | 1.6 MB | `123313bb948694a1…` |
-| `modelshelf-sdk-0.1.0-beta.2.aar` | 接入用的 SDK | 113 KB | `446c16b68cc3e76d…` |
-| `modelshelf-fixture-alpha-0.1.0-beta.2.apk` | 夹具 A（模拟业务 App） | 1.3 MB | `a4bc325dd6bc983c…` |
-| `modelshelf-fixture-beta-0.1.0-beta.2.apk` | 夹具 B（模拟另一个业务 App，签名与 A 不同） | 1.3 MB | `54ae6b96317d1639…` |
+| `modelshelf-manager-0.1.0-beta.3.apk` | 中心管理 App：绑目录、看列表、下载、校验、删除、导入、导出诊断 | 1.6 MB | `4da6769321129fe3…` |
+| `modelshelf-sdk-0.1.0-beta.3.aar` | 接入用的 SDK | 121 KB | `7d49df163c4fd9f3…` |
+| `modelshelf-fixture-alpha-0.1.0-beta.3.apk` | 夹具 A（模拟业务 App） | 1.4 MB | `9af0bd085898ba59…` |
+| `modelshelf-fixture-beta-0.1.0-beta.3.apk` | 夹具 B（模拟另一个业务 App，签名与 A 不同） | 1.4 MB | `08c0994fba91c918…` |
 
 三份 APK 分别用 `CN=ModelShelf Manager`、`CN=ModelShelf Fixture Alpha`、`CN=ModelShelf Fixture Beta` 三张证书签名，可以自己复核：
 
 ```bash
-apksigner verify --print-certs modelshelf-manager-0.1.0-beta.2.apk
+apksigner verify --print-certs modelshelf-manager-0.1.0-beta.3.apk
 ```
 
-> 版本号：三份 APK 都是 `versionName=0.1.0-beta.2`、`versionCode=100`（`0*10000 + 1*100 + 0`，与本仓库的版本约定一致）。
+> 版本号：三份 APK 都是 `versionName=0.1.0-beta.3`、`versionCode=100`（`0*10000 + 1*100 + 0`，与本仓库的版本约定一致）。
 
 ## 二、这一版包含什么、不包含什么
 
-**包含**：共享目录授权与探测、跨进程文件锁、断点续传与故障恢复、内容完整性校验、只读加载（FD 直读）、旧目录导入、诊断报告、六页管理界面、两个独立签名的验收夹具。
+**包含**：共享目录授权与探测、跨进程文件锁、断点续传、失败指数退避、暂停/继续、故障恢复、内容完整性校验、只读加载（FD 直读）、旧目录导入、诊断报告、六页管理界面、两个独立签名的验收夹具。
 
 **不包含**：真实业务 App 的接入与联调、生产 HTTPS 端点、真实模型清单（现在是按体积合成的等价包，只用于验证存储与传输链路）、Android 14 以下版本的实测。
 
@@ -40,9 +40,9 @@ apksigner verify --print-certs modelshelf-manager-0.1.0-beta.2.apk
 **方式一（工程师，推荐，能完整走通下载）**
 
 ```bash
-adb install -r modelshelf-manager-0.1.0-beta.2.apk
-adb install -r modelshelf-fixture-alpha-0.1.0-beta.2.apk
-adb install -r modelshelf-fixture-beta-0.1.0-beta.2.apk
+adb install -r modelshelf-manager-0.1.0-beta.3.apk
+adb install -r modelshelf-fixture-alpha-0.1.0-beta.3.apk
+adb install -r modelshelf-fixture-beta-0.1.0-beta.3.apk
 
 # 本机起一个模型服务端（模型由 scripts/gen_models.py 生成，约 1.5 GB）
 python3 scripts/mock_server.py --models models --port 8080 --log /tmp/server.jsonl &
@@ -62,6 +62,7 @@ adb reverse tcp:8080 tcp:8080
 1. 首次启动会引导选目录。建议在 `Documents` 下新建 `ModelLibrary` 再选它；系统会问「是否允许访问」，点允许。
 2. 回到「存储位置」页，应显示 `AVAILABLE · SHARED_TREE · ModelLibrary`。这一步拿到的授权是持久授权，重启设备仍然有效。
 3. 进「传输」页，选 `embedding-large`，点开始下载。440 MB 在测试机上约 2 分 30 秒。
+   下载到一半可以点「暂停」：界面会显示已写入的字节，此时服务端不再收到请求；点「继续」会从断点续传，不会从头开始。
 4. 下载完成后「模型列表」页应出现 `✓ 就绪 439 MiB`。
 5. 打开夹具 A，它启动时会自动打开同一个库，日志与界面应显示 `status=AVAILABLE kind=SHARED_TREE`。
 6. 在夹具 A 上点「读 440MB」：应输出 `readBytes=1048576 digest1M=… fdSeekable=try`——这是**直接读文件描述符**，没有整包复制。
@@ -116,8 +117,10 @@ adb shell run-as com.modelshelf.manager cat files/diagnostics/<报告文件名> 
 2. **真实模型清单**：模型标识、版本、每个文件的路径/大小/SHA-256、entry 文件、引擎名称与版本、所需 ABI。
 3. **模型下载端点**：生产环境 HTTPS 地址；若需要鉴权，说明鉴权方式（当前 `ModelSource` 已预留 manifest 地址与 digest 两个字段）。
 4. **默认目录品牌名**：现在是 `Documents/ModelLibrary`，如需改成 `Documents/<贵方品牌>`，这是一处常量。
+5. **网络默认策略**：移动网络下是否允许下载、是否要求充电时下载（默认都允许，可配）。
 
-拿到这四项后会做一次真实的端到端接入联调，并把 A01–A20 在真实模型上重跑一遍。
+拿到前四项即可开工，会做一次真实的端到端接入联调，并把 A01–A20 在真实模型上重跑一遍；
+兼容缓存预算（§9.1 第五项）在真实模型接入后按 `docs/inputs_request_v0.1.0.md` 的测量表确定。
 
 ## 九、回执模板
 
@@ -134,4 +137,4 @@ adb shell run-as com.modelshelf.manager cat files/diagnostics/<报告文件名> 
 
 ---
 
-产物与代码在同一仓库，tag `v0.1.0-beta.2`；所有验收证据在 `docs/acceptance/evidence/`，可复跑：`python3 scripts/acceptance/run_case.py --all`。
+产物与代码在同一仓库，tag `v0.1.0-beta.3`；所有验收证据在 `docs/acceptance/evidence/`，可复跑：`python3 scripts/acceptance/run_case.py --all`。

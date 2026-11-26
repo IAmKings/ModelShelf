@@ -1,6 +1,6 @@
 # ModelShelf v0.1.0-beta.1 内测发布说明
 
-> **已被 [v0.1.0-beta.2](release_notes_v0.1.0-beta.2.md) 取代**：beta.2 修复了同一进程打开两个模型句柄误报 `BUSY` 的问题（共享读锁改为引用计数），产物哈希见新说明；本页保留作历史记录。
+> **已被 [v0.1.0-beta.3](release_notes_v0.1.0-beta.3.md) 取代**：beta.2 修复了同进程双句柄误报 `BUSY`，beta.3 增加了传输退避与暂停/续传；本页保留作历史记录。
 
 
 发布日期：2026-11-26　版本号：`versionName=0.1.0-beta.1`，`versionCode=100`（`0*10000 + 1*100 + 0`）
