@@ -1,0 +1,10 @@
+{
+  "title": "编写 §9.1 开工输入清单与兼容缓存测量方案",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  }
+}
