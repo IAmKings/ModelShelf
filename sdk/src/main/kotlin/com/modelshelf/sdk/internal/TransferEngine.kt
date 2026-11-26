@@ -8,6 +8,7 @@ import com.modelshelf.core.LibraryException
 import com.modelshelf.core.LibraryLayout
 import com.modelshelf.core.ModelFile
 import com.modelshelf.core.ModelRef
+import com.modelshelf.core.SpacePlan
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageManifest
 import com.modelshelf.core.RetryPolicy
@@ -117,15 +118,10 @@ internal class TransferEngine(
         var networkBytes = 0L
         val available = runCatching { store.availableBytes() }.getOrNull()
         if (available != null) {
-            val needed = manifest.totalBytes - (checkpoint?.let { completedBytes(manifest, it) } ?: 0L)
-            if (needed > available) {
-                throw LibraryException(
-                    LibraryError.of(
-                        ErrorCode.INSUFFICIENT_SPACE,
-                        "空间不足：需要 $needed 字节，可用 $available 字节",
-                    ),
-                )
-            }
+            // 峰值 = 已落盘 + 包体 + 最大单文件（提交复制阶段），不是「包体 - 已下载」（PRD §5.2）
+            val staged = checkpoint?.let { completedBytes(manifest, it) } ?: 0L
+            val peak = SpacePlan.peakBytes(manifest.totalBytes, manifest.files.maxOfOrNull { it.size } ?: 0L, staged)
+            SpacePlan.errorOrNull(peak, available)?.let { throw LibraryException(it) }
         }
 
         store.ensureDir(LibraryLayout.stagingPayload(ref.packageDigest))
