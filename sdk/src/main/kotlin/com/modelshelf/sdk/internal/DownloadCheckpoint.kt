@@ -25,6 +25,8 @@ internal data class DownloadCheckpoint(
     val etag: String?,
     val updatedAtMillis: Long,
     val generation: Long,
+    /** 已完成文件的字节合计；跨进程看进度时不必再读清单。 */
+    val completedBytes: Long = 0L,
 ) {
 
     /**
@@ -46,6 +48,7 @@ internal data class DownloadCheckpoint(
         .put("etag", etag ?: JSONObject.NULL)
         .put("updatedAtMillis", updatedAtMillis)
         .put("generation", generation)
+        .put("completedBytes", completedBytes)
 
     fun write(store: PathStore) {
         val primary = LibraryLayout.stagingDownload(ref.packageDigest)
@@ -94,6 +97,7 @@ internal data class DownloadCheckpoint(
                 etag = json.optString("etag").takeIf { it.isNotEmpty() && it != "null" },
                 updatedAtMillis = json.optLong("updatedAtMillis", 0),
                 generation = json.optLong("generation", 0),
+                completedBytes = json.optLong("completedBytes", 0),
             )
         }
     }

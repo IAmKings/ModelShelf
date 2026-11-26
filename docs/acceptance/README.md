@@ -41,6 +41,7 @@ python3 scripts/acceptance/run_case.py A02
 | A24 | 残留清理只动本库残留（补充） | 通过 | `cleanup staging=2 deletions=1 freed=786432 skipped=0`；staging 与待删包消失，`user-data/notes.txt` 仍为 `keep-me` |
 | A25 | 诊断探针与稳定 ID（补充） | 通过 | `probe id=f24151d76df0e91b api=34 abis=arm64-v8a,… writable=true seekable=true lock=true`；两次诊断 ID 一致；报告不含 `content://` |
 | A26 | 跨 App 探针可读（补充） | 通过 | 两个夹具各写一份 + 管理 App 自己一份，`probes count=3`，`probes/<probeId>-<writerTag>.json` 各不覆盖 |
+| A27 | 详情页与跨 App 进度（补充） | 通过 | 夹具 A 暂停在 `19922944/461373440`；管理 App `progresses count=1 embedding-large@1 … age=9s`；详情 `smoke-tiny@1 … state=READY entry=weights.bin files=2` |
 
 ## 已知限制（在本期范围内接受，接入试点前需补）
 

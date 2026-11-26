@@ -40,3 +40,17 @@
 - ✅ 暂存已清理 — staging/payload 已删除
 
 暂停只落在检查点边界：期间不再发请求，恢复从断点继续。
+
+## A23 暂停零请求与检查点续传 · 通过
+
+- ✅ 传输已经开始 — 首份检查点已落盘
+- ✅ 暂停在缓冲区边界生效 — 11-26 17:17:42.089 32744  4275 I FIXTURE : 夹具 A 17:17:42 ensure key=embedding-large result=Paused bytes=18407424/461373440
+- ✅ 已保留部分进度 — 18407424/461373440 字节
+- ✅ 暂停期间零网络 — 期间送出 0 字节 / 0 个请求
+- ✅ 暂停时设备上只有部分数据 — staging/payload 18432000 字节
+- ✅ 恢复后下载完成 — 11-26 17:20:42.644 32744  4275 I FIXTURE : 夹具 A 17:20:42 ensure key=embedding-large result=Ready bytes=461373440 network=442966016 resumedFrom=18407424 elapsedMs=173232
+- ✅ 恢复走的是续传而不是重下 — resumedFrom=18407424
+- ✅ READY 可见 — ready.json 存在
+- ✅ 暂存已清理 — staging/payload 已删除
+
+暂停只落在检查点边界：期间不再发请求，恢复从断点继续。

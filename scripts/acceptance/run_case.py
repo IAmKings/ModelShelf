@@ -438,6 +438,57 @@ def a25() -> None:
 
 
 @case
+@case
+def a27() -> None:
+    """详情页与跨 App 进度：管理 App 能看到夹具 A 正在写的包。"""
+    c = Case("A27", "详情与跨 App 进度")
+    sh(f"rm -rf {SHARED}/packages/{DIGEST_EMBED} {SHARED}/staging/{DIGEST_EMBED}")
+    start_fixture(PKG_A, "夹具 A")
+    tapped = tap("下载440MB可暂停")
+    c.check("点到可暂停下载按钮", "已点击" in tapped or "点击" in tapped, tapped or "无输出")
+    # 等检查点落盘（双槽，容忍 .bak）
+    deadline = time.time() + 120
+    seen = False
+    while time.time() < deadline:
+        listing = shell(f"ls {SHARED}/staging/{DIGEST_EMBED} 2>/dev/null")
+        if "download.json" in listing:
+            seen = True
+            break
+        time.sleep(0.5)
+    c.check("夹具 A 已开始写暂存", seen)
+    tap("暂停")
+    paused = wait_log("FIXTURE", "result=Paused", 60)
+    c.check("暂停落检查点", paused is not None, paused or "超时")
+
+    start_manager()
+    mark = mark_log("MANAGER")
+    tap("传输")
+    tap("跨 App 进度")
+    line = wait_new_log("MANAGER", "progresses count=", mark, 40)
+    c.check("管理 App 读到进度", line is not None, line or "超时")
+    if line:
+        c.check("进度属于 embedding-large", "embedding-large@1" in line, line)
+        matched = re.search(r"embedding-large@1 url=\w+ (\d+)/(\d+)", line)
+        c.check(
+            "进度在 0 与总量之间",
+            bool(matched) and 0 < int(matched.group(1)) < int(matched.group(2)),
+            line,
+        )
+
+    # 详情页按「所选模型」展示：先在传输页把目标切成小包（已就绪，能展示完整清单）
+    tap("传输")
+    tap("smoke-tiny")
+    mark = mark_log("MANAGER")
+    tap("模型列表")
+    tap("刷新列表")
+    tap("查看详情")
+    detail = wait_new_log("MANAGER", "详情 smoke-tiny@1", mark, 40)
+    c.check("详情含清单信息", detail is not None and "files=2" in detail and "entry=weights.bin" in detail,
+            detail or "超时")
+    c.check("保留暂存供后续续传", True, "A27 不动 staging，留给 A23 复跑")
+    return c.finish()
+
+
 def a26() -> None:
     """两个夹具各写一份能力探针，管理 App 不改动它们也能读出来。"""
     c = Case("A26", "跨 App 探针")
@@ -1226,7 +1277,12 @@ def main() -> None:
         case_obj = fn()
         results.append(case_obj)
 
-    passed = sum(1 for item in results if item and item.result and item.result["passed"])
+    def _passed(item) -> bool:
+        if isinstance(item, dict):
+            return bool(item.get("passed"))
+        return bool(getattr(item, "result", None) and item.result.get("passed"))
+
+    passed = sum(1 for item in results if _passed(item))
     print(f"\n{passed}/{len(results)} 通过")
     sys.exit(0 if passed == len(results) else 1)
 

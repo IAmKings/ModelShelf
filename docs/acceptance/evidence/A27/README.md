@@ -1,0 +1,33 @@
+
+## A27 详情与跨 App 进度 · 未通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2160)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-26 17:12:52.471 26549 30015 I FIXTURE : 夹具 A 17:12:52 ensure key=embedding-large result=Paused bytes=12582912/461373440
+- ✅ 管理 App 读到进度 — 11-26 17:13:00.616 28217 30451 I MANAGER : 17:13:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s
+- ✅ 进度属于 embedding-large — 11-26 17:13:00.616 28217 30451 I MANAGER : 17:13:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s
+- ✅ 进度在 0 与总量之间 — 11-26 17:13:00.616 28217 30451 I MANAGER : 17:13:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s
+- ❌ 详情含清单信息 — 超时
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2160)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-26 17:15:54.486 29614 32284 I FIXTURE : 夹具 A 17:15:54 ensure key=embedding-large result=Paused bytes=19922944/461373440
+- ✅ 管理 App 读到进度 — 11-26 17:16:03.635 30137 32631 I MANAGER : 17:16:03 progresses count=1 embedding-large@1 url=ff5db9280bd6 19922944/461373440 age=9s
+- ✅ 进度属于 embedding-large — 11-26 17:16:03.635 30137 32631 I MANAGER : 17:16:03 progresses count=1 embedding-large@1 url=ff5db9280bd6 19922944/461373440 age=9s
+- ✅ 进度在 0 与总量之间 — 11-26 17:16:03.635 30137 32631 I MANAGER : 17:16:03 progresses count=1 embedding-large@1 url=ff5db9280bd6 19922944/461373440 age=9s
+- ✅ 详情含清单信息 — 11-26 17:16:16.985 30137 32631 I MANAGER : 17:16:16 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795674955191 verifiedAt=null staging=0 fingerprint=null
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2160)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-26 17:16:53.632 30505  2268 I FIXTURE : 夹具 A 17:16:53 ensure key=embedding-large result=Paused bytes=30408704/461373440
+- ✅ 管理 App 读到进度 — 11-26 17:17:02.431 32385  2844 I MANAGER : 17:17:02 progresses count=1 embedding-large@1 url=ff5db9280bd6 30408704/461373440 age=9s
+- ✅ 进度属于 embedding-large — 11-26 17:17:02.431 32385  2844 I MANAGER : 17:17:02 progresses count=1 embedding-large@1 url=ff5db9280bd6 30408704/461373440 age=9s
+- ✅ 进度在 0 与总量之间 — 11-26 17:17:02.431 32385  2844 I MANAGER : 17:17:02 progresses count=1 embedding-large@1 url=ff5db9280bd6 30408704/461373440 age=9s
+- ✅ 详情含清单信息 — 11-26 17:17:17.264 32385  2844 I MANAGER : 17:17:17 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795674955191 verifiedAt=null staging=0 fingerprint=null
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑

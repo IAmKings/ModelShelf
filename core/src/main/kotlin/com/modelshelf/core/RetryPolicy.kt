@@ -47,6 +47,8 @@ data class TransferProgress(
     val ref: ModelRef,
     val bytesWritten: Long,
     val totalBytes: Long,
+    /** 检查点最后写入时间；跨进程观察时用它判断这条进度是否还新鲜。 */
+    val updatedAtMillis: Long = 0L,
 ) {
     val fraction: Float
         get() = if (totalBytes <= 0L) 0f else (bytesWritten.toDouble() / totalBytes).toFloat().coerceIn(0f, 1f)

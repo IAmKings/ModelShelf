@@ -122,11 +122,16 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
 @Composable
 private fun ModelsPage(controller: ManagerController) {
     Section("已安装的模型包") {
+        // 四个按钮一行会超出窄屏：两行两列，保证「查看详情」永远可点
         Buttons(
             "刷新列表" to { controller.refreshModels() },
             "校验所选" to { controller.verify(controller.selectedModel) },
-            "删除所选" to { controller.delete(controller.selectedModel) },
         )
+        Buttons(
+            "删除所选" to { controller.delete(controller.selectedModel) },
+            "查看详情" to { controller.showDetails(controller.selectedModel) },
+        )
+        KeyValue("详情", controller.detailsText)
         if (controller.models.isEmpty()) Text("（尚未读取，点刷新列表）", fontSize = 12.sp)
         controller.models.forEach { Text(it, fontSize = 12.sp, modifier = Modifier.padding(vertical = 2.dp)) }
         Text("所选模型：${controller.selectedModel}", fontSize = 12.sp)
@@ -159,8 +164,10 @@ private fun TransferPage(controller: ManagerController) {
         Buttons(
             "继续" to { controller.resumeDownload(controller.selectedModel) },
             "取消下载" to { controller.cancelDownload() },
+            "跨 App 进度" to { controller.readProgresses() },
         )
         KeyValue("进度", controller.progressText)
+        KeyValue("其它 App 的进度", controller.crossProgressText)
     }
 }
 

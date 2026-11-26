@@ -20,6 +20,7 @@ import com.modelshelf.core.ModelFile
 import com.modelshelf.core.ModelHandle
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
+import com.modelshelf.core.PackageDetails
 import com.modelshelf.core.PackageManifest
 import com.modelshelf.core.PackageState
 import com.modelshelf.core.SdkContract
@@ -27,6 +28,7 @@ import com.modelshelf.core.StorageKind
 import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageStatus
 import com.modelshelf.core.TransferPolicy
+import com.modelshelf.core.TransferProgress
 import com.modelshelf.core.VerifyResult
 import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.ModelLibrary
@@ -469,6 +471,47 @@ internal class SafeModelLibrary(
     }
 
     // ---- 读取辅助 ----
+
+    override fun details(ref: ModelRef): PackageDetails? = withIo {
+        val digest = ref.packageDigest
+        val manifest = readManifestOrNull(digest)
+        val ready = readReadyOrNull(digest)
+        val staging = LibraryLayout.stagingDir(digest)
+        val stagingBytes = if (store.exists(staging)) {
+            runCatching { CapabilityProbe.treeSize(store, staging) }.getOrDefault(0L)
+        } else {
+            0L
+        }
+        val state = query(ref)
+        PackageDetails(
+            ref = ref,
+            state = state,
+            taskState = state.toTaskState(),
+            manifest = manifest,
+            readyAtMillis = ready?.optLong("publishedAtMillis", 0L)?.takeIf { it > 0 },
+            verifiedAtMillis = ready?.optLong("verifiedAtMillis", 0L)?.takeIf { it > 0 },
+            filesFingerprint = ready?.optString("filesFingerprint")?.takeIf { it.isNotEmpty() && it != "null" },
+            stagingBytes = stagingBytes,
+            totalBytes = manifest?.totalBytes,
+        )
+    }
+
+    override fun progresses(): List<TransferProgress> = withIo {
+        store.list(LibraryLayout.STAGING_DIR)
+            .filter { it.isDirectory }
+            .mapNotNull { entry ->
+                val digest = entry.name
+                runCatching { DownloadCheckpoint.read(store, digest) }.getOrNull()?.let { checkpoint ->
+                    TransferProgress(
+                        ref = checkpoint.ref,
+                        bytesWritten = checkpoint.completedBytes + checkpoint.currentFileBytes,
+                        totalBytes = checkpoint.totalBytes,
+                        updatedAtMillis = checkpoint.updatedAtMillis,
+                    )
+                }
+            }
+            .sortedByDescending { it.updatedAtMillis }
+    }
 
     private fun readManifestOrNull(digest: String): PackageManifest? {
         val json = runCatching { JsonDocuments.read(store, LibraryLayout.packageManifest(digest)) }.getOrNull()

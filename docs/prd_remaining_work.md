@@ -107,5 +107,8 @@
 | 2026-11-26 | W1-05 已核验缓存元数据 | 完成 | `FilesFingerprint` + `ready.json` 的 `verifiedAtMillis/filesFingerprint`；`query` 比对、`verify` 刷新 |
 | 2026-11-26 | W1-07 诊断带任务态 | 完成 | `DiagnosticReport.taskStates`，管理 App 导出 JSON 含 `taskStates` |
 | 2026-11-26 | W2-06 残留一键清理 | 完成 | `ModelLibrary.cleanup()` + 管理 App「清理残留」；A24（staging=2/deletions=1/skipped=0，无关文件不动） |
+| 2026-11-26 | W2-07 诊断能力探针 | 完成 | `CapabilityProbe`（写/读/seek/lock + 稳定 probeId）+ 管理 App「读取各 App 探针」；A25/A26（ID 稳定、三写入者各一份） |
+| 2026-11-26 | W2-04 模型详情页 | 完成 | `ModelLibrary.details()` → `PackageDetails`（清单、时间戳、指纹、暂存）；管理 App「查看详情」；A27（`state=READY entry=weights.bin files=2`） |
+| 2026-11-26 | W2-05 跨 App 进度 | 完成 | `ModelLibrary.progresses()` 读 `staging/*/download.json`（检查点新增 `completedBytes`）；管理 App「跨 App 进度」；A27（`embedding-large@1 19922944/461373440 age=9s`） |
 | 2026-11-26 | W2-07 诊断探针 | 完成 | `ProbeInfo` + `probes/<probeId>-<writerTag>.json` + `probes()`；A25（写入/寻址/锁、ID 稳定）、A26（两个夹具各写一份，管理 App 读到 3 份） |
 | 2026-11-26 | W1-08 契约冻结 | 完成 | `docs/api_contract_v0.1.0.md` + `scripts/verify_public_api.py` + `docs/api/public_api.txt`（94 行） |

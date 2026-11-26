@@ -129,6 +129,8 @@ internal class TransferEngine(
         val files = manifest.files.sortedBy { it.path }
         var startIndex = checkpoint?.completedFiles ?: 0
         var generation = (checkpoint?.generation ?: 0L)
+        // 已完成文件的字节合计：写进检查点后，其它进程不必读清单也能显示进度
+        var finishedBytes = files.take(startIndex).sumOf { it.size }
 
         var current = DownloadCheckpoint(
             ref = ref,
@@ -139,6 +141,7 @@ internal class TransferEngine(
             etag = checkpoint?.etag,
             updatedAtMillis = System.currentTimeMillis(),
             generation = generation,
+            completedBytes = finishedBytes,
         )
 
         for (index in startIndex until files.size) {
@@ -276,8 +279,10 @@ internal class TransferEngine(
             }
 
             generation++
+            finishedBytes += file.size
             current = current.copy(
                 completedFiles = index + 1,
+                completedBytes = finishedBytes,
                 currentFile = files.getOrNull(index + 1)?.path,
                 currentFileBytes = 0,
                 updatedAtMillis = System.currentTimeMillis(),
@@ -322,7 +327,11 @@ internal class TransferEngine(
         currentFile: String?,
         currentFileBytes: Long,
     ): EnsureResult.Paused {
-        val done = files.take(checkpoint.completedFiles).sumOf { it.size }
+        val done = if (checkpoint.completedBytes > 0) {
+            checkpoint.completedBytes
+        } else {
+            files.take(checkpoint.completedFiles).sumOf { it.size }
+        }
         return EnsureResult.Paused(
             ref = ref,
             bytesWritten = done + currentFileBytes,

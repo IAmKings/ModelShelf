@@ -57,6 +57,10 @@ internal class ManagerController(private val appContext: Context) {
     var selectedModel by mutableStateOf("embedding-large")
     var progressText by mutableStateOf("—")
         private set
+    var detailsText by mutableStateOf("—")
+        private set
+    var crossProgressText by mutableStateOf("—")
+        private set
     var reportPath by mutableStateOf<String?>(null)
         private set
 
@@ -186,6 +190,68 @@ internal class ManagerController(private val appContext: Context) {
             if (states.isEmpty()) models.add("（暂无模型包）")
             states.forEach { models.add(describe(it)) }
             log("列表 ${states.size} 项：" + states.joinToString(" | ") { describe(it) })
+        }
+    }
+
+    override fun toString(): String = "ManagerController"
+
+    /** W2-04：一次给全详情，包含清单、时间戳、指纹与暂存残留。 */
+    fun showDetails(key: String) {
+        val lib = library ?: return log("详情：库未打开")
+        io {
+            val target = fetchTarget(key) ?: return@io
+            val details = runCatching { lib.details(target.ref) }.getOrNull()
+            if (details == null) {
+                detailsText = "${target.ref}：没有可展示的包"
+                log("详情 ${target.ref}：无")
+                return@io
+            }
+            val text = buildString {
+                append(details.taskState.code)
+                append(" · ")
+                append(details.files.size)
+                append(" 个文件 · ")
+                append(details.totalBytes?.let { mib(it) } ?: "体积未知")
+                details.entry?.let { append(" · entry=$it") }
+                details.readyAtMillis?.let { append(" · 发布于 ${stamp(it)}") }
+                details.verifiedAtMillis?.let { append(" · 已核验 ${stamp(it)}") }
+                if (details.stagingBytes > 0) append(" · 暂存 ${mib(details.stagingBytes)}")
+            }
+            detailsText = text
+            log(
+                "详情 ${details.ref} state=${details.taskState.code} bytes=${details.totalBytes} " +
+                    "entry=${details.entry} files=${details.files.size} readyAt=${details.readyAtMillis} " +
+                    "verifiedAt=${details.verifiedAtMillis} staging=${details.stagingBytes} " +
+                    "fingerprint=${details.filesFingerprint?.take(12)}",
+            )
+            details.files.take(8).forEach { file -> log("详情文件 ${file.path} size=${file.size} sha=${file.sha256.take(12)}") }
+        }
+    }
+
+    /** W2-05：跨进程读 staging 检查点，别的 App 正在下的包也能看到。 */
+    fun readProgresses() {
+        val lib = library ?: return log("进度：库未打开")
+        io {
+            val list = runCatching { lib.progresses() }.getOrElse {
+                log("进度读取失败：${it.javaClass.simpleName}:${it.message}")
+                return@io
+            }
+            val now = System.currentTimeMillis()
+            val text = if (list.isEmpty()) {
+                "没有进行中的传输"
+            } else {
+                list.joinToString("；") {
+                    val age = ((now - it.updatedAtMillis) / 1000).coerceAtLeast(0)
+                    "${it.ref.modelId}@${it.ref.compatVersion} ${it.bytesWritten}/${it.totalBytes}（${age}s 前更新）"
+                }
+            }
+            crossProgressText = text
+            log(
+                "progresses count=${list.size} " + list.joinToString(" | ") {
+                    "${it.ref.modelId}@${it.ref.compatVersion} url=${it.ref.packageDigest.take(12)} " +
+                        "${it.bytesWritten}/${it.totalBytes} age=${((now - it.updatedAtMillis) / 1000).coerceAtLeast(0)}s"
+                },
+            )
         }
     }
 
@@ -443,6 +509,8 @@ internal class ManagerController(private val appContext: Context) {
         bytes >= 1024L -> String.format(Locale.US, "%.1f KiB", bytes / 1024.0)
         else -> "$bytes B"
     }
+
+    private fun stamp(millis: Long): String = TIME.format(Date(millis))
 
     fun log(line: String) {
         val stamped = "${TIME.format(Date())} $line"
