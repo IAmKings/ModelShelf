@@ -68,9 +68,14 @@ internal class HttpSourceClient(private val context: Context) {
             if (start == null || start != offset) {
                 connection.disconnect()
                 // 坏 206：起点不符或头部缺失，继续追加会拼出错误的文件
-                throw transferError(
-                    ErrorCode.TRANSFER_FAILED,
-                    "Content-Range 起点不符：期望 $offset，实际 ${contentRange.ifEmpty { "<缺失>" }}",
+                // 服务器违反 Range 协议不是瞬时抖动：重试只会让「错误区间」被一次全新下载掩盖，
+                // 所以这里显式标成不可重试（A09）。
+                throw LibraryException(
+                    LibraryError(
+                        ErrorCode.TRANSFER_FAILED,
+                        "Content-Range 起点不符：期望 $offset，实际 ${contentRange.ifEmpty { "<缺失>" }}",
+                        retryable = false,
+                    ),
                 )
             }
         }

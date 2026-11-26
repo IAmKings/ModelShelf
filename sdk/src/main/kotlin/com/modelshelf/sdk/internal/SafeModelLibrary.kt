@@ -23,6 +23,7 @@ import com.modelshelf.core.TransferPolicy
 import com.modelshelf.core.VerifyResult
 import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.ModelLibrary
+import com.modelshelf.sdk.TransferControl
 import com.modelshelf.sdk.internal.store.PathStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -149,8 +150,9 @@ internal class SafeModelLibrary(
         ref: ModelRef,
         source: ModelSource,
         policy: TransferPolicy,
+        control: TransferControl?,
     ): EnsureResult = withContext(Dispatchers.IO) {
-        TransferEngine(store, context, lockGuard).ensure(ref, source, policy)
+        TransferEngine(store, context, lockGuard).ensure(ref, source, policy, control)
     }
 
     override suspend fun import(ref: ModelRef, source: LegacySource): ImportResult =

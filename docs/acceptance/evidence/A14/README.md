@@ -31,3 +31,36 @@
 - ✅ 随后可重新下载
 
 进程死亡即释放 FileLock；BUSY 判定在跨进程下同样成立。
+
+## A14 进程死亡后锁被内核释放 · 未通过
+
+- ✅ A 已持锁
+- ❌ B 已启动
+- ❌ 跨进程删除被 BUSY 拒绝 — 超时
+- ✅ A 被杀后 B 立刻拿到锁 — 11-26 14:31:28.040 18878 20298 I FIXTURE : 夹具 B 14:31:28 delete key=smoke-tiny result=Deleted
+- ✅ 等待时间远小于自然释放（20s） — 2.6s
+- ✅ 随后可重新下载
+
+进程死亡即释放 FileLock；BUSY 判定在跨进程下同样成立。
+
+## A14 进程死亡后锁被内核释放 · 未通过
+
+- ✅ A 已持锁
+- ❌ B 已启动 — 前台=mCurrentFocus=Window{b5e816e u0 com.modelshelf.fixture.beta/com.modelshelf.fixture.beta.MainActivity}
+- ✅ 跨进程删除被 BUSY 拒绝 — 11-26 14:35:15.329 25108 25643 I FIXTURE : 夹具 B 14:35:15 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除
+- ✅ A 被杀后 B 立刻拿到锁 — 11-26 14:35:19.355 25108 25643 I FIXTURE : 夹具 B 14:35:19 delete key=smoke-tiny result=Deleted
+- ✅ 等待时间远小于自然释放（20s） — 3.5s
+- ✅ 随后可重新下载
+
+进程死亡即释放 FileLock；BUSY 判定在跨进程下同样成立。
+
+## A14 进程死亡后锁被内核释放 · 通过
+
+- ✅ A 已持锁
+- ✅ B 已启动 — 前台=mCurrentFocus=Window{3ebb33a u0 com.modelshelf.fixture.beta/com.modelshelf.fixture.beta.MainActivity}
+- ✅ 跨进程删除被 BUSY 拒绝 — 11-26 14:35:46.033 25544 26080 I FIXTURE : 夹具 B 14:35:46 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除
+- ✅ A 被杀后 B 立刻拿到锁 — 11-26 14:35:50.430 25544 26080 I FIXTURE : 夹具 B 14:35:50 delete key=smoke-tiny result=Deleted
+- ✅ 等待时间远小于自然释放（20s） — 4.7s
+- ✅ 随后可重新下载
+
+进程死亡即释放 FileLock；BUSY 判定在跨进程下同样成立。

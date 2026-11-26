@@ -35,11 +35,17 @@ interface ModelLibrary {
     /** 订阅状态变化。轮询实现（默认 500ms），首个值立即发出。 */
     fun observe(ref: ModelRef): Flow<PackageState>
 
-    /** 保证包可用；已就绪时不得产生任何网络请求（A02 判据）。 */
+    /**
+     * 保证包可用；已就绪时不得产生任何网络请求（A02 判据）。
+     *
+     * [control] 非空时可在传输中暂停：返回 [EnsureResult.Paused] 并保留检查点，
+     * 再次调用本方法即续传。暂停不是错误。
+     */
     suspend fun ensure(
         ref: ModelRef,
         source: ModelSource,
         policy: TransferPolicy = TransferPolicy(),
+        control: TransferControl? = null,
     ): EnsureResult
 
     /** 从旧版本私有目录导入（三态见 [ImportResult]）。 */

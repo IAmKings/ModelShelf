@@ -1,0 +1,10 @@
+{
+  "title": "传输指数退避与暂停恢复",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  }
+}

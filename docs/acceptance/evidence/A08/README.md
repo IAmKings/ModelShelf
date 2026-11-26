@@ -6,3 +6,19 @@
 - ✅ 确实从断点续传 — resumedFrom=9437184
 
 检查点写在磁盘上，进程生死不影响续传位置。
+
+## A08 跨进程续传 · 通过
+
+- ✅ 留下可续传的暂存数据 — 9996 /storage/emulated/0/Documents/ModelLibrary/staging/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2/payload
+- ✅ B 完成剩余传输 — 11-26 14:27:43.971 18878 20298 I FIXTURE : 夹具 B 14:27:43 ensure key=asr-streaming result=Ready bytes=157290496 network=200282112 resumedFrom=9437184 elapsedMs=71259
+- ✅ 确实从断点续传 — resumedFrom=9437184
+
+检查点写在磁盘上，进程生死不影响续传位置。
+
+## A08 跨进程续传 · 通过
+
+- ✅ 留下可续传的暂存数据 — 9932 /storage/emulated/0/Documents/ModelLibrary/staging/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2/payload
+- ✅ B 完成剩余传输 — 11-26 14:43:27.931 26478 28175 I FIXTURE : 夹具 B 14:43:27 ensure key=asr-streaming result=Ready bytes=157290496 network=200282112 resumedFrom=9437184 elapsedMs=71214
+- ✅ 确实从断点续传 — resumedFrom=9437184
+
+检查点写在磁盘上，进程生死不影响续传位置。

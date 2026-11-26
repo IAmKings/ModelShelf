@@ -140,6 +140,10 @@ private fun TransferPage(controller: ManagerController) {
         }
         Buttons(
             "开始下载" to { controller.startDownload(controller.selectedModel) },
+            "暂停" to { controller.pauseDownload() },
+        )
+        Buttons(
+            "继续" to { controller.resumeDownload(controller.selectedModel) },
             "取消下载" to { controller.cancelDownload() },
         )
         KeyValue("进度", controller.progressText)

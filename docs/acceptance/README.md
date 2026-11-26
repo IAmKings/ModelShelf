@@ -37,6 +37,7 @@ python3 scripts/acceptance/run_case.py A02
 | A19 | 诊断报告可交付 | 通过 | 报告 569 字节，不含 `content://` 与 `/storage/` 原文 |
 | A20 | 格式前进时明确拒绝 + 多签名共存 | 通过 | `SCHEMA_UNSUPPORTED`；三份 APK 签名 SHA-256 互不相同 |
 | A22 | 同进程双句柄按引用计数共享（补充回归） | 通过 | 第二个句柄打开成功，关闭其一后另一个仍可用，全部关闭后可重开 |
+| A23 | 暂停零网络、恢复走检查点续传（补充） | 通过 | `Paused 18874368/461373440`；暂停 4 秒零请求；`resumedFrom=18874368`，补送 442 MB |
 
 ## 已知限制（在本期范围内接受，接入试点前需补）
 
@@ -46,6 +47,7 @@ python3 scripts/acceptance/run_case.py A02
 3. **A10 低磁盘**：本机可用 700 GB 以上，`INSUFFICIENT_SPACE` 分支未实测。
 4. **A20 四签名**：本期交付 SDK + 中心 App + 两个夹具，共 3 个不同签名；PRD 的第 4 个业务 App 签名随接入试点补齐。
 5. **Android 14 以下**：`minSdk 26` 是编译约束，实测只在 Android 14 上做过。
+6. **暂停只活在进程内**：`TransferControl` 是内存状态，进程被杀后不会自动恢复；重新调用 `ensure` 时靠检查点续传（A08 已覆盖该路径）。
 
 ## 未在本仓库覆盖的部分
 

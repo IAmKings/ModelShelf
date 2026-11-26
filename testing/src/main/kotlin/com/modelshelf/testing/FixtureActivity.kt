@@ -44,6 +44,7 @@ import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.LibraryOpen
 import com.modelshelf.sdk.ModelLibrary
 import com.modelshelf.sdk.ModelLibrarySdk
+import com.modelshelf.sdk.TransferControl
 import java.io.FileInputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -177,7 +178,23 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
-    private fun ensure(modelKey: String) {
+    /** 暂停开关：只对带控制器的下载生效，避免误暂停其他场景。 */
+    private val transferControl = TransferControl()
+
+    private fun pauseTransfer() {
+        transferControl.pause()
+        log("control action=pause paused=${transferControl.isPaused}")
+    }
+
+    private fun resumeTransfer() {
+        transferControl.resume()
+        log("control action=resume paused=${transferControl.isPaused}")
+        // 暂停时 ensure 已经返回 Paused，控制位本身不会恢复下载：必须重新发起一次 ensure，
+        // 由它读检查点从断点续传（A23）。
+        ensure("embedding-large", transferControl)
+    }
+
+    private fun ensure(modelKey: String, control: TransferControl? = null) {
         val lib = library ?: return log("ensure skipped: 库未打开")
         scope.io {
             val entry = fetchIndexEntry(modelKey)
@@ -187,10 +204,14 @@ open class FixtureActivity : ComponentActivity() {
             }
             val started = System.currentTimeMillis()
             val source = ModelSource(manifestUrl(entry.dir), entry.digest)
-            when (val result = lib.ensure(entry.ref, source, TransferPolicy())) {
+            if (control != null) control.resume()
+            when (val result = lib.ensure(entry.ref, source, TransferPolicy(), control)) {
                 is EnsureResult.Ready -> log(
                     "ensure key=$modelKey result=Ready bytes=${result.bytes} network=${result.networkBytes} " +
                         "resumedFrom=${result.resumedFromBytes} elapsedMs=${System.currentTimeMillis() - started}",
+                )
+                is EnsureResult.Paused -> log(
+                    "ensure key=$modelKey result=Paused bytes=${result.bytesWritten}/${result.totalBytes}",
                 )
                 is EnsureResult.Failed -> log(
                     "ensure key=$modelKey result=Failed code=${result.error.code} message=${result.error.message}",
@@ -475,6 +496,14 @@ open class FixtureActivity : ComponentActivity() {
                 Button(onClick = ::diagnose, modifier = Modifier.weight(1f)) { Text("诊断") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { ensure("embedding-large", transferControl) },
+                    modifier = Modifier.weight(1f),
+                ) { Text("下载440MB可暂停") }
+                Button(onClick = ::pauseTransfer, modifier = Modifier.weight(1f)) { Text("暂停") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::resumeTransfer, modifier = Modifier.weight(1f)) { Text("继续") }
                 Button(onClick = ::importLegacy, modifier = Modifier.weight(1f)) { Text("导入旧目录") }
             }
 

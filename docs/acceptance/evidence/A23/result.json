@@ -1,0 +1,56 @@
+{
+  "case": "A23",
+  "title": "暂停零请求与检查点续传",
+  "startedAt": "2026-11-26T14:17:09+0800",
+  "finishedAt": "2026-11-26T14:20:12+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "传输已经开始",
+      "ok": true,
+      "detail": "首份检查点已落盘"
+    },
+    {
+      "name": "暂停在缓冲区边界生效",
+      "ok": true,
+      "detail": "11-26 14:17:19.929 26898 17482 I FIXTURE : 夹具 A 14:17:19 ensure key=embedding-large result=Paused bytes=18874368/461373440"
+    },
+    {
+      "name": "已保留部分进度",
+      "ok": true,
+      "detail": "18874368/461373440 字节"
+    },
+    {
+      "name": "暂停期间零网络",
+      "ok": true,
+      "detail": "期间送出 0 字节 / 0 个请求"
+    },
+    {
+      "name": "暂停时设备上只有部分数据",
+      "ok": true,
+      "detail": "staging/payload 18898944 字节"
+    },
+    {
+      "name": "恢复后下载完成",
+      "ok": true,
+      "detail": "11-26 14:20:11.867 26898 17482 I FIXTURE : 夹具 A 14:20:11 ensure key=embedding-large result=Ready bytes=461373440 network=442499072 resumedFrom=18874368 elapsedMs=164744"
+    },
+    {
+      "name": "恢复走的是续传而不是重下",
+      "ok": true,
+      "detail": "resumedFrom=18874368"
+    },
+    {
+      "name": "READY 可见",
+      "ok": true,
+      "detail": "ready.json 存在"
+    },
+    {
+      "name": "暂存已清理",
+      "ok": true,
+      "detail": "staging/payload 已删除"
+    }
+  ],
+  "notes": "暂停只落在检查点边界：期间不再发请求，恢复从断点继续。",
+  "logs": {}
+}

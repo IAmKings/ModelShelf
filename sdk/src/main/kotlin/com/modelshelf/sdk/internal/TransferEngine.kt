@@ -10,9 +10,10 @@ import com.modelshelf.core.ModelFile
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageManifest
-import com.modelshelf.core.PackageState
+import com.modelshelf.core.RetryPolicy
 import com.modelshelf.core.SdkContract
 import com.modelshelf.core.TransferPolicy
+import com.modelshelf.sdk.TransferControl
 import com.modelshelf.sdk.internal.store.PathStore
 import org.json.JSONObject
 
@@ -24,6 +25,7 @@ import org.json.JSONObject
  * - 已就绪的包**不得产生任何网络请求**；
  * - 续传必须按服务端真实响应决定追加还是重写：发了 Range 不等于一定会得到 206；
  * - `ready.json` 最后写，任何中途失败都不得让它出现。
+ * - 失败按 [RetryPolicy] 退避重试；暂停在缓冲区边界生效，先落检查点再释放锁。
  */
 internal class TransferEngine(
     private val store: PathStore,
@@ -33,9 +35,17 @@ internal class TransferEngine(
 
     private val client = HttpSourceClient(context)
 
-    fun ensure(ref: ModelRef, source: ModelSource, policy: TransferPolicy): EnsureResult {
+    fun ensure(
+        ref: ModelRef,
+        source: ModelSource,
+        policy: TransferPolicy,
+        control: TransferControl? = null,
+    ): EnsureResult {
         if (policy.requireChargingOnly && !BatteryGate.isCharging(context)) {
             return EnsureResult.Failed(ref, LibraryError.of(ErrorCode.NETWORK_DISALLOWED, "策略要求充电时才允许传输"))
+        }
+        if (control?.isPaused == true) {
+            return pausedBeforeStart(ref)
         }
 
         // 第二个进程并发进入：短暂等待持锁者完成，避免它把「别人正在下载」读成 BUSY 而误导用户
@@ -62,7 +72,7 @@ internal class TransferEngine(
             if (queryReady(ref)) {
                 return EnsureResult.Ready(ref, bytesOf(ref), networkBytes = 0, resumedFromBytes = 0)
             }
-            return download(ref, source, policy)
+            return download(ref, source, policy, control)
         } catch (error: LibraryException) {
             return EnsureResult.Failed(ref, error.error)
         } catch (error: Exception) {
@@ -75,7 +85,12 @@ internal class TransferEngine(
         }
     }
 
-    private fun download(ref: ModelRef, source: ModelSource, policy: TransferPolicy): EnsureResult {
+    private fun download(
+        ref: ModelRef,
+        source: ModelSource,
+        policy: TransferPolicy,
+        control: TransferControl?,
+    ): EnsureResult {
         client.requireNetwork(policy.allowMeteredNetwork)
 
         val manifest = fetchManifest(source)
@@ -131,58 +146,92 @@ internal class TransferEngine(
 
         for (index in startIndex until files.size) {
             val file = files[index]
-            val offset = if (index == startIndex) current.currentFileBytes else 0L
+            var position = if (index == startIndex) current.currentFileBytes else 0L
+            var attempt = 0
             val target = LibraryLayout.stagingEntry(ref.packageDigest, file.path)
             // 续传时目标文件可能已有数据：只在缺失时创建，绝不无条件截断
             if (!store.exists(target)) store.createFile(target)
-            var position = offset
-            var attempt = 0
+
             while (true) {
+                if (control?.isPaused == true) {
+                    return paused(ref, manifest, current, files, file.path, position)
+                }
                 attempt++
-                val response = try {
-                    client.openStream(fileUrl(source, file), position, current.etag)
+                var pausedMidFile = false
+                try {
+                    val response = client.openStream(fileUrl(source, file), position, current.etag)
+                    var writePosition = position
+                    if (!response.resumed) {
+                        // 服务端没接受 Range：必须重写，不能把整包追加到已下载字节后面
+                        writePosition = 0
+                        position = 0
+                    }
+                    response.use { streamResponse ->
+                        store.openOutput(target, append = writePosition > 0).use { output ->
+                            val buffer = ByteArray(BUFFER_SIZE)
+                            while (true) {
+                                if (control?.isPaused == true) {
+                                    pausedMidFile = true
+                                    break
+                                }
+                                val read = streamResponse.stream.read(buffer)
+                                if (read < 0) break
+                                output.write(buffer, 0, read)
+                                writePosition += read
+                                networkBytes += read
+                                if (writePosition % CHECKPOINT_INTERVAL < read) {
+                                    generation++
+                                    current = current.copy(
+                                        currentFile = file.path,
+                                        currentFileBytes = writePosition,
+                                        etag = streamResponse.etag ?: current.etag,
+                                        updatedAtMillis = System.currentTimeMillis(),
+                                        generation = generation,
+                                    )
+                                    current.write(store)
+                                }
+                            }
+                            output.flush()
+                        }
+                    }
+                    position = writePosition
+                    if (pausedMidFile) {
+                        generation++
+                        current = current.copy(
+                            currentFile = file.path,
+                            currentFileBytes = position,
+                            updatedAtMillis = System.currentTimeMillis(),
+                            generation = generation,
+                        )
+                        current.write(store)
+                        return paused(ref, manifest, current, files, file.path, position)
+                    }
                 } catch (error: LibraryException) {
-                    // 只有 416 才代表「检查点不可信，从 0 重来」。
-                    // 坏 206、连接失败等错误必须原样抛出去——把它们当成 416 重试，
-                    // 会用一个全新请求把「服务器给了错误区间」这件事悄悄掩盖掉（A09）。
-                    if (error !== HttpSourceClient.RANGE_UNSATISFIABLE) throw error
-                    position = 0
-                    current = current.copy(currentFileBytes = 0, etag = null)
-                    if (attempt > MAX_ATTEMPTS) throw error
+                    if (error === HttpSourceClient.RANGE_UNSATISFIABLE) {
+                        // 只有 416 才代表「检查点不可信，从 0 重来」。
+                        // 坏 206、连接失败等错误必须按退避重试——把它们当成 416，
+                        // 会用一次全新请求把「服务器给了错误区间」悄悄掩盖掉（A09）。
+                        position = 0
+                        current = current.copy(currentFileBytes = 0, etag = null)
+                        if (!policy.retry.allowsAttempt(attempt)) throw error
+                        if (!sleepBeforeRetry(attempt, policy.retry, control)) {
+                            return paused(ref, manifest, current, files, file.path, position)
+                        }
+                        continue
+                    }
+                    if (!error.error.retryable || !policy.retry.allowsAttempt(attempt)) throw error
+                    // 中途断流会让磁盘比检查点更靠前；此时追加会拼出重复字节，必须重写该文件
+                    val onDisk = store.stat(target)?.sizeBytes ?: 0L
+                    if (onDisk > position) {
+                        store.createFile(target)
+                        position = 0
+                        current = current.copy(currentFileBytes = 0)
+                    }
+                    if (!sleepBeforeRetry(attempt, policy.retry, control)) {
+                        return paused(ref, manifest, current, files, file.path, position)
+                    }
                     continue
                 }
-
-                var writePosition = position
-                if (!response.resumed) {
-                    // 服务端没接受 Range：必须重写，不能把整包追加到已下载字节后面
-                    writePosition = 0
-                    position = 0
-                }
-                response.use { streamResponse ->
-                    store.openOutput(target, append = writePosition > 0).use { output ->
-                        val buffer = ByteArray(BUFFER_SIZE)
-                        while (true) {
-                            val read = streamResponse.stream.read(buffer)
-                            if (read < 0) break
-                            output.write(buffer, 0, read)
-                            writePosition += read
-                            networkBytes += read
-                            if (writePosition % CHECKPOINT_INTERVAL < read) {
-                                generation++
-                                current = current.copy(
-                                    currentFile = file.path,
-                                    currentFileBytes = writePosition,
-                                    etag = streamResponse.etag ?: current.etag,
-                                    updatedAtMillis = System.currentTimeMillis(),
-                                    generation = generation,
-                                )
-                                current.write(store)
-                            }
-                        }
-                        output.flush()
-                    }
-                }
-                position = writePosition
 
                 val actualSize = store.stat(target)?.sizeBytes ?: -1
                 if (actualSize == file.size) break
@@ -191,7 +240,7 @@ internal class TransferEngine(
                     store.createFile(target)
                     position = 0
                     current = current.copy(currentFileBytes = 0)
-                    if (attempt > MAX_ATTEMPTS) {
+                    if (!policy.retry.allowsAttempt(attempt)) {
                         throw LibraryException(
                             LibraryError.of(
                                 ErrorCode.TRANSFER_FAILED,
@@ -199,15 +248,21 @@ internal class TransferEngine(
                             ),
                         )
                     }
+                    if (!sleepBeforeRetry(attempt, policy.retry, control)) {
+                        return paused(ref, manifest, current, files, file.path, position)
+                    }
                     continue
                 }
-                if (attempt > MAX_ATTEMPTS) {
+                if (!policy.retry.allowsAttempt(attempt)) {
                     throw LibraryException(
                         LibraryError.of(
                             ErrorCode.TRANSFER_FAILED,
                             "文件 ${file.path} 未下载完整：$actualSize / ${file.size}",
                         ),
                     )
+                }
+                if (!sleepBeforeRetry(attempt, policy.retry, control)) {
+                    return paused(ref, manifest, current, files, file.path, position)
                 }
             }
 
@@ -241,6 +296,52 @@ internal class TransferEngine(
             networkBytes = networkBytes,
             resumedFromBytes = resumedFrom,
         )
+    }
+
+    /**
+     * 退避等待。返回 false 表示等待期间用户按下暂停，调用方应立即落检查点返回。
+     * 分片休眠是为了让暂停最多延迟 [PAUSE_POLL_MILLIS]，而不是一觉睡到下一次重试。
+     */
+    private fun sleepBeforeRetry(
+        attempt: Int,
+        retry: RetryPolicy,
+        control: TransferControl?,
+    ): Boolean {
+        var remaining = retry.delayAfterFailure(attempt)
+        while (remaining > 0) {
+            if (control?.isPaused == true) return false
+            val slice = minOf(remaining, PAUSE_POLL_MILLIS)
+            Thread.sleep(slice)
+            remaining -= slice
+        }
+        return control?.isPaused != true
+    }
+
+    private fun paused(
+        ref: ModelRef,
+        manifest: PackageManifest,
+        checkpoint: DownloadCheckpoint,
+        files: List<ModelFile>,
+        currentFile: String?,
+        currentFileBytes: Long,
+    ): EnsureResult.Paused {
+        val done = files.take(checkpoint.completedFiles).sumOf { it.size }
+        return EnsureResult.Paused(
+            ref = ref,
+            bytesWritten = done + currentFileBytes,
+            totalBytes = manifest.totalBytes,
+        )
+    }
+
+    /** 尚未拿到清单就被暂停：只能按磁盘上的检查点估算进度。 */
+    private fun pausedBeforeStart(ref: ModelRef): EnsureResult.Paused {
+        val checkpoint = runCatching { DownloadCheckpoint.read(store, ref.packageDigest) }.getOrNull()
+        val manifest = runCatching {
+            ManifestCodec.parse(JsonDocuments.read(store, LibraryLayout.packageManifest(ref.packageDigest)) ?: return@runCatching null)
+        }.getOrNull()
+        val total = manifest?.totalBytes ?: checkpoint?.totalBytes ?: 0L
+        val written = if (manifest != null && checkpoint != null) completedBytes(manifest, checkpoint) else 0L
+        return EnsureResult.Paused(ref, bytesWritten = written, totalBytes = total)
     }
 
     private fun fetchManifest(source: ModelSource): PackageManifest {
@@ -306,8 +407,9 @@ internal class TransferEngine(
     private fun queryReady(ref: ModelRef): Boolean {
         val digest = ref.packageDigest
         if (!store.exists(LibraryLayout.packageReady(digest))) return false
-        val manifest = runCatching { ManifestCodec.parse(JsonDocuments.read(store, LibraryLayout.packageManifest(digest))!!) }
-            .getOrNull() ?: return false
+        val manifest = runCatching {
+            ManifestCodec.parse(JsonDocuments.read(store, LibraryLayout.packageManifest(digest))!!)
+        }.getOrNull() ?: return false
         return manifest.contentId() == digest
     }
 
@@ -328,9 +430,9 @@ internal class TransferEngine(
     private companion object {
         const val BUFFER_SIZE = 128 * 1024
         const val CHECKPOINT_INTERVAL = 1024L * 1024L
-        const val MAX_ATTEMPTS = 3
         const val LOCK_WAIT_MILLIS = 10_000L
         const val LOCK_POLL_MILLIS = 300L
+        const val PAUSE_POLL_MILLIS = 100L
     }
 }
 

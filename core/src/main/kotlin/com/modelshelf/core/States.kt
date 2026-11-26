@@ -53,6 +53,16 @@ sealed interface EnsureResult {
         override val ref: ModelRef,
         val error: LibraryError,
     ) : EnsureResult
+
+    /**
+     * 用户暂停。已写入的字节与检查点保留，再次 `ensure` 会从断点续传；
+     * 这不是失败，调用方不应把它渲染成错误。
+     */
+    data class Paused(
+        override val ref: ModelRef,
+        val bytesWritten: Long,
+        val totalBytes: Long,
+    ) : EnsureResult
 }
 
 /** 旧文件导入的三态（A17）。 */

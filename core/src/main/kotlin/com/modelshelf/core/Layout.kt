@@ -100,6 +100,8 @@ data class TransferPolicy(
     val requireChargingOnly: Boolean = false,
     /** 单次传输允许消耗的最大字节数（含续传已写入部分之外的网络字节）。 */
     val maxNetworkBytes: Long? = null,
+    /** 失败重试的退避曲线；默认 1s → 2s → 4s → 8s → 16s，封顶 30s。 */
+    val retry: RetryPolicy = RetryPolicy(),
 )
 
 /** 模型来源：HTTP 清单地址 + 可选包直链。 */

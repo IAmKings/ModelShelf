@@ -19,6 +19,7 @@ import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.LibraryOpen
 import com.modelshelf.sdk.ModelLibrary
 import com.modelshelf.sdk.ModelLibrarySdk
+import com.modelshelf.sdk.TransferControl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -67,6 +68,7 @@ internal class ManagerController(private val appContext: Context) {
     val findings = mutableStateListOf<String>()
 
     private var library: ModelLibrary? = null
+    private val transferControl = TransferControl()
     private val job = SupervisorJob()
     private val scope = CoroutineScope(job + Dispatchers.IO)
     private var downloadJob: Job? = null
@@ -203,9 +205,20 @@ internal class ManagerController(private val appContext: Context) {
             val manifestUrl = "${serverBase.trimEnd('/')}/models/${target.dir}/manifest.json"
             log("开始下载 ${target.ref} ← $manifestUrl")
             observeProgress(lib, target)
-            when (val result = lib.ensure(target.ref, ModelSource(manifestUrl, target.ref.packageDigest), TransferPolicy())) {
+            transferControl.resume()
+            when (
+                val result = lib.ensure(
+                    target.ref,
+                    ModelSource(manifestUrl, target.ref.packageDigest),
+                    TransferPolicy(),
+                    transferControl,
+                )
+            ) {
                 is EnsureResult.Ready -> log(
                     "下载完成 ${target.ref} bytes=${result.bytes} network=${result.networkBytes} resumedFrom=${result.resumedFromBytes}",
+                )
+                is EnsureResult.Paused -> log(
+                    "已暂停 ${target.ref}：${result.bytesWritten}/${result.totalBytes}（再次下载会续传）",
                 )
                 is EnsureResult.Failed -> log("下载失败 ${target.ref}：${result.error.code} ${result.error.message}")
             }
@@ -221,6 +234,17 @@ internal class ManagerController(private val appContext: Context) {
                 }
             }
         }
+    }
+
+    fun pauseDownload() {
+        transferControl.pause()
+        log("已请求暂停：当前缓冲区写完后停下，检查点会保留")
+    }
+
+    fun resumeDownload(key: String) {
+        transferControl.resume()
+        log("继续下载 $key")
+        startDownload(key)
     }
 
     fun cancelDownload() {

@@ -740,9 +740,10 @@ def a14() -> None:
     tap("持句柄20秒")
     c.check("A 已持锁", wait_log("FIXTURE", "hold entry=", 30) is not None)
 
-    logcat_clear()
-    launch(PKG_B)
-    c.check("B 已启动", wait_log("FIXTURE", "open selection=", 30) is not None)
+    # 用 start_fixture 而不是 launch：B 可能已经被前面的用例留在后台，
+    # launch 只会把旧任务提到前台，不会再打 open 日志（A14 曾因此假失败）。
+    start_fixture(PKG_B, "夹具 B")
+    c.check("B 已启动", PKG_B in current_focus(), f"前台={current_focus()}")
     tap("删小包")
     busy = wait_log("FIXTURE", "delete key=smoke-tiny result=Busy", 30)
     c.check("跨进程删除被 BUSY 拒绝", busy is not None, busy or "超时")
@@ -1025,6 +1026,62 @@ def a15() -> None:
 
 
 # --------------------------------------------------------------------- main
+
+# --------------------------------------------------------------------- A23
+
+@case
+def a23() -> None:
+    """暂停后不再占用网络，恢复从检查点续传（PRD §5.2）。"""
+    c = Case("A23", "暂停零请求与检查点续传")
+    server_fault("none")
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_EMBED} {SHARED}/staging/{DIGEST_EMBED}")
+    start_fixture(PKG_A, "夹具 A")
+    mark = mark_log("FIXTURE")
+    server_before = server_mark()
+
+    tap("下载440MB可暂停")
+    def checkpoint_ready() -> bool:
+        base = f"{SHARED}/staging/{DIGEST_EMBED}/download.json"
+        return path_exists(base) or path_exists(base + ".bak")
+
+    deadline = time.time() + 90
+    while time.time() < deadline and not checkpoint_ready():
+        time.sleep(0.5)
+    c.check("传输已经开始", checkpoint_ready(), "首份检查点已落盘")
+    time.sleep(1.5)
+
+    tap("暂停")
+    paused_line = wait_new_log("FIXTURE", "result=Paused", mark, timeout=120)
+    c.check("暂停在缓冲区边界生效", paused_line is not None, paused_line or "等不到 Paused")
+    written = total = 0
+    if paused_line:
+        match = re.search(r"bytes=(\d+)/(\d+)", paused_line)
+        if match:
+            written, total = int(match.group(1)), int(match.group(2))
+    c.check("已保留部分进度", 0 < written < total, f"{written}/{total} 字节")
+
+    pause_mark = server_mark()
+    time.sleep(4)
+    during = file_requests(server_since(pause_mark), "embedding-large")
+    c.check("暂停期间零网络", bytes_served(during) == 0, f"期间送出 {bytes_served(during)} 字节 / {len(during)} 个请求")
+    partial_bytes = du(f"{SHARED}/staging/{DIGEST_EMBED}/payload")
+    c.check("暂停时设备上只有部分数据", 0 < partial_bytes < 461373440 * 0.9, f"staging/payload {partial_bytes} 字节")
+
+    tap("继续")
+    ready_line = wait_new_log("FIXTURE", "result=Ready", mark, timeout=420)
+    c.check("恢复后下载完成", ready_line is not None, ready_line or "等不到 Ready")
+    resumed = 0
+    if ready_line:
+        match = re.search(r"resumedFrom=(\d+)", ready_line)
+        if match:
+            resumed = int(match.group(1))
+    c.check("恢复走的是续传而不是重下", resumed > 0, f"resumedFrom={resumed}")
+
+    c.check("READY 可见", path_exists(f"{SHARED}/packages/{DIGEST_EMBED}/ready.json"), "ready.json 存在")
+    c.check("暂存已清理", not path_exists(f"{SHARED}/staging/{DIGEST_EMBED}/payload"), "staging/payload 已删除")
+    c.finish("暂停只落在检查点边界：期间不再发请求，恢复从断点继续。")
+    return c
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
