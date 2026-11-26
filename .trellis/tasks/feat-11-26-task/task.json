@@ -1,6 +1,6 @@
 {
   "title": "传输指数退避与暂停恢复",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
