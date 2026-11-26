@@ -63,7 +63,17 @@ internal class SafeModelLibrary(
 
     private val lockGuard = LockFiles(store)
 
-    override fun query(ref: ModelRef): PackageState = withIo {
+    override fun query(ref: ModelRef): PackageState = try {
+        queryRaw(ref)
+    } catch (error: LibraryException) {
+        if (error.error.code == ErrorCode.DIRECTORY_AUTH_REQUIRED) {
+            PackageState.Broken(ref, error.error)
+        } else {
+            throw error
+        }
+    }
+
+    private fun queryRaw(ref: ModelRef): PackageState = withIo {
         val digest = ref.packageDigest
         if (store.exists(LibraryLayout.packageDeletePending(digest))) {
             return@withIo PackageState.Deleting(ref)
@@ -137,7 +147,13 @@ internal class SafeModelLibrary(
         }
     }.flowOn(Dispatchers.IO)
 
-    override fun list(): List<PackageState> = withIo {
+    override fun list(): List<PackageState> = try {
+        listRaw()
+    } catch (error: LibraryException) {
+        if (error.error.code == ErrorCode.DIRECTORY_AUTH_REQUIRED) emptyList() else throw error
+    }
+
+    private fun listRaw(): List<PackageState> = withIo {
         val states = LinkedHashMap<String, PackageState>()
         store.list(LibraryLayout.PACKAGES_DIR)
             .filter { it.isDirectory && it.name.length == 64 }
@@ -383,7 +399,31 @@ internal class SafeModelLibrary(
         }
     }
 
-    override fun diagnose(): DiagnosticReport = withIo {
+    override fun diagnose(): DiagnosticReport = try {
+        diagnoseRaw()
+    } catch (error: LibraryException) {
+        if (error.error.code == ErrorCode.DIRECTORY_AUTH_REQUIRED) {
+            DiagnosticReport(
+                sdkVersion = SdkContract.SDK_VERSION,
+                librarySchemaVersion = SdkContract.LIBRARY_SCHEMA_VERSION,
+                status = StorageStatus.AUTH_REQUIRED,
+                location = location,
+                availableBytes = null,
+                packages = emptyList(),
+                findings = listOf(
+                    DiagnosticReport.Finding(
+                        DiagnosticReport.Finding.Severity.ERROR,
+                        "ACCESS_LOST",
+                        "共享目录授权已被撤销：重新授权后模型仍在，无需重新下载",
+                    ),
+                ),
+            )
+        } else {
+            throw error
+        }
+    }
+
+    private fun diagnoseRaw(): DiagnosticReport = withIo {
         val findings = ArrayList<DiagnosticReport.Finding>()
         val packages = runCatching { list() }.getOrElse { error ->
             findings += DiagnosticReport.Finding(
@@ -536,6 +576,10 @@ internal class SafeModelLibrary(
         block()
     } catch (error: LibraryException) {
         throw error
+    } catch (error: SecurityException) {
+        throw LibraryException(
+            LibraryError.of(ErrorCode.DIRECTORY_AUTH_REQUIRED, "共享目录授权已被撤销或失效", error),
+        )
     } catch (error: Exception) {
         throw LibraryException(LibraryError.of(ErrorCode.IO_ERROR, "库操作失败：${error.message}", error))
     }

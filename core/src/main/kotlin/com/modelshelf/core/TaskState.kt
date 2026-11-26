@@ -175,7 +175,9 @@ fun PackageState.toTaskState(): TaskState = when (this) {
     is PackageState.Partial -> TaskState.Paused(ref, bytesWritten, totalBytes)
     is PackageState.Missing -> TaskState.Missing(ref)
     is PackageState.Deleting -> TaskState.Deleting(ref)
-    is PackageState.Broken -> TaskState.Broken(ref, error)
+    is PackageState.Broken ->
+        if (error.code == ErrorCode.DIRECTORY_AUTH_REQUIRED) TaskState.AccessLost(ref)
+        else TaskState.Broken(ref, error)
 }
 
 /** 传输回复 → 任务态。`EnsureResult` 是操作结果，映射后可直接进队列/日志。 */

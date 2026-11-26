@@ -1,0 +1,43 @@
+{
+  "case": "A30",
+  "title": "运行中撤销授权降级为 ACCESS_LOST",
+  "startedAt": "2026-11-26T17:55:09+0800",
+  "finishedAt": "2026-11-26T17:55:23+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "初始可用",
+      "ok": true,
+      "detail": "11-26 17:55:10.237 15714 17496 I FIXTURE : 夹具 A 17:55:10 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    },
+    {
+      "name": "诊断降级为 AUTH_REQUIRED",
+      "ok": true,
+      "detail": "11-26 17:55:14.000 15714 17496 I FIXTURE : 夹具 A 17:55:13 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST"
+    },
+    {
+      "name": "诊断给出 ACCESS_LOST 指引",
+      "ok": true,
+      "detail": "11-26 17:55:14.000 15714 17496 I FIXTURE : 夹具 A 17:55:13 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST"
+    },
+    {
+      "name": "查询返回 ACCESS_LOST",
+      "ok": true,
+      "detail": "11-26 17:55:14.003 15714 17496 I FIXTURE : 夹具 A 17:55:14 accessLost query smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c code=ACCESS_LOST"
+    },
+    {
+      "name": "进程未崩溃",
+      "ok": true,
+      "detail": "15714"
+    },
+    {
+      "name": "logcat 无 FATAL EXCEPTION",
+      "ok": true,
+      "detail": "无崩溃"
+    }
+  ],
+  "notes": "",
+  "logs": {
+    "fixture-logcat": "--------- beginning of main\n11-26 17:55:10.093 15714 15714 I FIXTURE : 夹具 A 17:55:10 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.3\n11-26 17:55:10.237 15714 17496 I FIXTURE : 夹具 A 17:55:10 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 17:55:10.489 15714 15714 I FIXTURE : 夹具 A 17:55:10 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.3\n11-26 17:55:10.575 15714 17496 I FIXTURE : 夹具 A 17:55:10 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 17:55:13.988 15714 15714 I FIXTURE : 夹具 A 17:55:13 revoke result=OK count=1 saved=true\n11-26 17:55:13.991 15714 17496 I FIXTURE : 夹具 A 17:55:13 accessLost list count=0 codes=\n11-26 17:55:14.000 15714 17496 I FIXTURE : 夹具 A 17:55:13 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST\n11-26 17:55:14.003 15714 17496 I FIXTURE : 夹具 A 17:55:14 accessLost query smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c code=ACCESS_LOST\n11-26 17:55:22.070 15714 15714 I FIXTURE : 夹具 A 17:55:22 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n11-26 17:55:22.196 15714 17496 I FIXTURE : 夹具 A 17:55:22 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+  }
+}

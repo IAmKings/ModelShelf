@@ -31,9 +31,11 @@ REQUIRED = "6D8H6TXSDYXC85PZ"
 PKG_MANAGER = "com.modelshelf.manager"
 PKG_A = "com.modelshelf.fixture.alpha"
 PKG_B = "com.modelshelf.fixture.beta"
+PKG_G = "com.modelshelf.fixture.gamma"
 
 APK_MANAGER = ROOT / "app-manager/build/outputs/apk/debug/app-manager-debug.apk"
 APK_A = ROOT / "fixtures/alpha/build/outputs/apk/debug/alpha-debug.apk"
+APK_G = ROOT / "fixtures/gamma/build/outputs/apk/debug/gamma-debug.apk"
 APK_B = ROOT / "fixtures/beta/build/outputs/apk/debug/beta-debug.apk"
 
 SHARED = "/storage/emulated/0/Documents/ModelLibrary"

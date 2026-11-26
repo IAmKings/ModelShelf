@@ -30,4 +30,5 @@ include(":sdk")
 include(":testing")
 include(":app-manager")
 include(":fixtures:alpha")
-include(":fixtures:beta")
+include(":fixtures:beta",
+    ":fixtures:gamma")

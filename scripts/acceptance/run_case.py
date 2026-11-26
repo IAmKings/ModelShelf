@@ -18,6 +18,7 @@ import sys
 import time
 from pathlib import Path
 
+from harness import PKG_G, APK_G  # noqa: F401
 from harness import (  # noqa: F401
     APK_A, APK_B, APK_MANAGER, DIGEST_ASR, DIGEST_EMBED, DIGEST_SMOKE, DIGEST_V2,
     EVIDENCE, PKG_A, PKG_B, PKG_MANAGER, REQUIRED, ROOT, SERVER_LOG, SHARED,
@@ -468,6 +469,57 @@ def a29() -> None:
     c.check("队列自动开始下一项", promoted is not None and "remaining=0" in promoted, promoted or "超时")
     second_done = wait_log("MANAGER", "下载完成 smoke-tiny@1", 120)
     c.check("第二项完成", second_done is not None and "network=66048" in second_done, second_done or "超时")
+    return c.finish()
+
+
+@case
+def a30() -> None:
+    """运行中撤走授权：查询/列表/诊断降级为 ACCESS_LOST，进程不倒。"""
+    c = Case("A30", "运行中撤销授权降级为 ACCESS_LOST")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("初始可用", "status=AVAILABLE" in opened, opened)
+    tap("撤销后自检")
+    diag = wait_log("FIXTURE", "accessLost diagnose status=", 40)
+    c.check("诊断降级为 AUTH_REQUIRED", diag is not None and "status=AUTH_REQUIRED" in diag, diag or "超时")
+    c.check("诊断给出 ACCESS_LOST 指引", diag is not None and "ACCESS_LOST" in diag, diag or "")
+    query = wait_log("FIXTURE", "accessLost query ", 30)
+    c.check("查询返回 ACCESS_LOST", query is not None and "code=ACCESS_LOST" in query, query or "超时")
+    pid = shell("pidof com.modelshelf.fixture.alpha").strip()
+    c.check("进程未崩溃", bool(pid), pid or "进程已退出")
+    crash = logcat("AndroidRuntime", 300)
+    c.check("logcat 无 FATAL EXCEPTION", "FATAL EXCEPTION" not in crash, "有崩溃记录" if "FATAL EXCEPTION" in crash else "无崩溃")
+    grant_shared()
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    return c.finish()
+
+
+@case
+def a31() -> None:
+    """第四个独立签名 App 读同一份已发布包，且四条签名互不相同。"""
+    c = Case("A31", "第四个独立签名夹具共用同一份模型")
+    if not APK_G.is_file():
+        c.check("gamma APK 已构建", False, str(APK_G))
+        return c.finish()
+    install(APK_G)
+    start_fixture(PKG_G, "夹具 C")
+    opened = grant_shared()
+    c.check("夹具 C 能打开共享库", opened is not None and "status=AVAILABLE kind=SHARED_TREE" in opened, opened or "超时")
+    tap("下载小包")
+    ready = wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90)
+    c.check("共享库已就绪时零下载", ready is not None and "network=0" in ready, ready or "超时")
+    tap("读小包")
+    read = wait_log("FIXTURE", "read key=smoke-tiny result=OK", 60)
+    c.check("第四个签名能直读 FD", read is not None and "readBytes=65536" in read and "result=OK" in read, read or "超时")
+
+    apksigner = str(Path.home() / "Library/Android/sdk/build-tools/36.0.0/apksigner")
+    certs = {}
+    for apk in (APK_MANAGER, APK_A, APK_B, APK_G):
+        out = subprocess.run([apksigner, "verify", "--print-certs", str(apk)], capture_output=True, text=True).stdout
+        match = re.search(r"SHA-256 digest: ([0-9a-f]+)", out)
+        if match:
+            certs[apk.name] = match.group(1)[:16]
+    c.check("四条签名互不相同", len(set(certs.values())) == 4, str(certs))
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
     return c.finish()
 
 

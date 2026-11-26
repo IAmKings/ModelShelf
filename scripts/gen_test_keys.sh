@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 生成验收用的三把测试钥匙（alpha / beta / manager），并写出 keystore.properties。
+# 生成验收用的四把测试钥匙（alpha / beta / gamma / manager），并写出 keystore.properties。
 #
 # 为什么需要三把：验收项要求「不同签名的 App 读同一份共享库」以及「管理 App 与业务 App
 # 签名不同」，同一把钥匙会让应用身份抵消掉这部分证据。
@@ -41,6 +41,7 @@ gen() {
 gen manager "CN=ModelShelf Manager, OU=QA, O=ModelShelf, L=Shanghai, C=CN"
 gen fixtureAlpha "CN=ModelShelf Fixture Alpha, OU=QA, O=ModelShelf, L=Shanghai, C=CN"
 gen fixtureBeta "CN=ModelShelf Fixture Beta, OU=QA, O=ModelShelf, L=Shanghai, C=CN"
+gen fixtureGamma "CN=ModelShelf Fixture Gamma, OU=QA, O=ModelShelf, L=Shanghai, C=CN"
 
 cat > "$PROPS" <<EOF
 # 本地内测签名配置，禁止提交（见 .gitignore）。
@@ -58,6 +59,11 @@ fixtureBeta.storeFile=scripts/keys/fixtureBeta.jks
 fixtureBeta.storePassword=$PASS
 fixtureBeta.keyAlias=fixtureBeta
 fixtureBeta.keyPassword=$PASS
+
+fixtureGamma.storeFile=scripts/keys/fixtureGamma.jks
+fixtureGamma.storePassword=$PASS
+fixtureGamma.keyAlias=fixtureGamma
+fixtureGamma.keyPassword=$PASS
 EOF
 
 echo "已写出：$PROPS"

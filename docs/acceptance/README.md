@@ -43,6 +43,8 @@ python3 scripts/acceptance/run_case.py A02
 | A26 | 跨 App 探针可读（补充） | 通过 | 两个夹具各写一份 + 管理 App 自己一份，`probes count=3`，`probes/<probeId>-<writerTag>.json` 各不覆盖 |
 | A27 | 详情页与跨 App 进度（补充） | 通过 | 夹具 A 暂停在 `19922944/461373440`；管理 App `progresses count=1 embedding-large@1 … age=9s`；详情 `smoke-tiny@1 … state=READY entry=weights.bin files=2` |
 | A28 | 下载确认门禁（补充） | 通过 | `等待确认 … bytes=66048 wifiOnly=true` 期间 0 请求；取消后仍 0 请求；`确认并下载` 后 `network=66048` 完成 |
+| A30 | 运行中撤权（补充） | 通过 | `撤销后自检` 后 `diagnose status=AUTH_REQUIRED findings=ACCESS_LOST`、`query … code=ACCESS_LOST`；进程存活、logcat 无 FATAL |
+| A31 | 第四个签名夹具（补充） | 通过 | 夹具 C `status=AVAILABLE kind=SHARED_TREE`、`ensure … network=0`、`readBytes=65536`；四条签名 `6d80e5e4/0dcab51c/7c56155a/4cd947a5` 互不相同 |
 | A29 | 下载队列（补充） | 通过 | 下载 150MB 期间加入 smoke-tiny → `队列 加入 … position=1`，排队 3 秒 0 请求；第一项完成后 `队列 开始 smoke-tiny@1 remaining=0`，`network=66048` 完成 |
 
 ## 已知限制（在本期范围内接受，接入试点前需补）
@@ -51,7 +53,7 @@ python3 scripts/acceptance/run_case.py A02
    `CLEANUP_PENDING` 只由代码路径与单元测试保证，未在真机触发。
 2. **A15 不支持提供方 / 拔卡 / 同名目录**：真机只有系统外部存储一个提供方，这三类状态未实测。
 3. **A10 低磁盘**：本机可用 700 GB 以上，`INSUFFICIENT_SPACE` 分支未实测。
-4. **A20 四签名**：本期交付 SDK + 中心 App + 两个夹具，共 3 个不同签名；PRD 的第 4 个业务 App 签名随接入试点补齐。
+4. **A20/A31 多签名**：本期交付 SDK + 中心 App + **三个夹具（alpha/beta/gamma）**，共 **4 个不同签名**，A31 已证明四签名共存；PRD 要求的四个「真实业务 App」签名仍随接入试点补齐。
 5. **Android 14 以下**：`minSdk 26` 是编译约束，实测只在 Android 14 上做过。
 6. **暂停只活在进程内**：`TransferControl` 是内存状态，进程被杀后不会自动恢复；重新调用 `ensure` 时靠检查点续传（A08 已覆盖该路径）。
 

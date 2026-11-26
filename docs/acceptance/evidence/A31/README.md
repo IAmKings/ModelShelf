@@ -1,0 +1,21 @@
+
+## A31 第四个独立签名夹具共用同一份模型 · 未通过
+
+- ❌ 夹具 C 能打开共享库 — 超时
+- ❌ 共享库已就绪时零下载 — 超时
+- ❌ 第四个签名能直读 FD — 超时
+- ✅ 四条签名互不相同 — {'app-manager-debug.apk': '6d80e5e441d23928', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}
+
+## A31 第四个独立签名夹具共用同一份模型 · 未通过
+
+- ✅ 夹具 C 能打开共享库 — 11-26 18:02:13.606 17938 20624 I FIXTURE : 夹具 C 18:02:13 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 共享库已就绪时零下载 — 11-26 18:02:17.979 17938 20624 I FIXTURE : 夹具 C 18:02:17 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=92
+- ❌ 第四个签名能直读 FD — 11-26 18:02:22.205 17938 20624 I FIXTURE : 夹具 C 18:02:22 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try
+- ✅ 四条签名互不相同 — {'app-manager-debug.apk': '6d80e5e441d23928', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}
+
+## A31 第四个独立签名夹具共用同一份模型 · 通过
+
+- ✅ 夹具 C 能打开共享库 — 11-26 18:02:44.294 17939 21055 I FIXTURE : 夹具 C 18:02:44 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 共享库已就绪时零下载 — 11-26 18:02:47.853 17939 21055 I FIXTURE : 夹具 C 18:02:47 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=77
+- ✅ 第四个签名能直读 FD — 11-26 18:02:51.713 17939 21055 I FIXTURE : 夹具 C 18:02:51 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try
+- ✅ 四条签名互不相同 — {'app-manager-debug.apk': '6d80e5e441d23928', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}

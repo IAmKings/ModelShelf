@@ -1,0 +1,27 @@
+
+## A30 运行中撤销授权降级为 ACCESS_LOST · 未通过
+
+- ✅ 初始可用 — 11-26 17:51:11.135 11859 15657 I FIXTURE : 夹具 A 17:51:11 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ❌ 诊断降级为 AUTH_REQUIRED — 超时
+- ❌ 诊断给出 ACCESS_LOST 指引
+- ❌ 查询返回 ACCESS_LOST — 超时
+- ✅ 进程未崩溃 — 11859
+- ✅ logcat 无 FATAL EXCEPTION — 无崩溃
+
+## A30 运行中撤销授权降级为 ACCESS_LOST · 未通过
+
+- ✅ 初始可用 — 11-26 17:53:56.397 13922 16914 I FIXTURE : 夹具 A 17:53:56 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 诊断降级为 AUTH_REQUIRED — 11-26 17:53:59.821 13922 16914 I FIXTURE : 夹具 A 17:53:59 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST
+- ✅ 诊断给出 ACCESS_LOST 指引 — 11-26 17:53:59.821 13922 16914 I FIXTURE : 夹具 A 17:53:59 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST
+- ❌ 查询返回 ACCESS_LOST — 超时
+- ✅ 进程未崩溃 — 13922
+- ✅ logcat 无 FATAL EXCEPTION — 无崩溃
+
+## A30 运行中撤销授权降级为 ACCESS_LOST · 通过
+
+- ✅ 初始可用 — 11-26 17:55:10.237 15714 17496 I FIXTURE : 夹具 A 17:55:10 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 诊断降级为 AUTH_REQUIRED — 11-26 17:55:14.000 15714 17496 I FIXTURE : 夹具 A 17:55:13 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST
+- ✅ 诊断给出 ACCESS_LOST 指引 — 11-26 17:55:14.000 15714 17496 I FIXTURE : 夹具 A 17:55:13 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST
+- ✅ 查询返回 ACCESS_LOST — 11-26 17:55:14.003 15714 17496 I FIXTURE : 夹具 A 17:55:14 accessLost query smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c code=ACCESS_LOST
+- ✅ 进程未崩溃 — 15714
+- ✅ logcat 无 FATAL EXCEPTION — 无崩溃

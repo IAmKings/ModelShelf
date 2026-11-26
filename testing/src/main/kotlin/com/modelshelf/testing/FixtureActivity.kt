@@ -39,6 +39,7 @@ import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageState
 import com.modelshelf.core.StorageSelection
 import com.modelshelf.core.TransferPolicy
+import com.modelshelf.core.toTaskState
 import com.modelshelf.core.VerifyResult
 import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.LibraryOpen
@@ -147,6 +148,29 @@ open class FixtureActivity : ComponentActivity() {
         // 刻意保留 KEY_TREE：撤销授权后仍要能「显式打开」这个目录并看到 AUTH_REQUIRED，
         // 而不是假装什么都没发生过（A04/A15）。
         log("revoke result=OK count=${permissions.size} saved=${prefs.getString(KEY_TREE, null) != null}")
+    }
+
+    /** 运行中撤销授权后立刻自检：库会话还在，任何访问都应降级为 ACCESS_LOST 而不是崩溃。 */
+    private fun revokeAndInspect() {
+        revokeOwnGrants()
+        val lib = library
+        if (lib == null) {
+            log("accessLost library=closed")
+            return
+        }
+        scope.io {
+            val states = runCatching { lib.list() }.getOrElse { emptyList() }
+            log("accessLost list count=${states.size} codes=${states.joinToString(",") { it.toTaskState().code }}")
+            val report = runCatching { lib.diagnose() }.getOrNull()
+            log(
+                "accessLost diagnose status=${report?.status} " +
+                    "findings=${report?.findings?.joinToString(",") { it.code }}",
+            )
+            // 撤权后不能再联网取 index，用固定测试包的摘要构造 ref。
+            val reference = ModelRef("smoke-tiny", 1, SMOKE_DIGEST)
+            val state = runCatching { lib.query(reference) }.getOrNull()
+            log("accessLost query $reference code=${state?.toTaskState()?.code ?: "THREW"}")
+        }
     }
 
     /** 用上次保存的目录**显式**打开共享库；授权被撤销时应当得到 AUTH_REQUIRED 而不是悄悄退回私有目录。 */
@@ -472,6 +496,7 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::openSavedExplicitly, modifier = Modifier.weight(1f)) { Text("显式共享库") }
                 Button(onClick = ::revokeOwnGrants, modifier = Modifier.weight(1f)) { Text("撤销授权") }
+                Button(onClick = ::revokeAndInspect, modifier = Modifier.weight(1f)) { Text("撤销后自检") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { ensure("embedding-large") }, modifier = Modifier.weight(1f)) { Text("下载 440MB") }
@@ -550,6 +575,7 @@ open class FixtureActivity : ComponentActivity() {
         const val LOG_TAG = "FIXTURE"
         const val KEY_TREE = "treeUri"
         const val SERVER_BASE = "http://127.0.0.1:8080"
+        const val SMOKE_DIGEST = "21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
         private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
     }
 }
