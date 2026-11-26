@@ -40,6 +40,7 @@ import com.modelshelf.core.PackageState
 import com.modelshelf.core.StorageSelection
 import com.modelshelf.core.CachePolicy
 import com.modelshelf.core.CacheResult
+import com.modelshelf.core.TelemetryPolicy
 import com.modelshelf.core.TransferPolicy
 import com.modelshelf.core.toTaskState
 import com.modelshelf.core.VerifyResult
@@ -150,6 +151,29 @@ open class FixtureActivity : ComponentActivity() {
         // 刻意保留 KEY_TREE：撤销授权后仍要能「显式打开」这个目录并看到 AUTH_REQUIRED，
         // 而不是假装什么都没发生过（A04/A15）。
         log("revoke result=OK count=${permissions.size} saved=${prefs.getString(KEY_TREE, null) != null}")
+    }
+
+    /** 遥测自检：开启→跑一次 ensure→读事件→校验不含 URI/包名→关闭并清空。 */
+    private fun telemetrySelfCheck() {
+        val lib = library ?: return log("telemetry skipped reason=library_closed")
+        scope.io {
+            lib.clearTelemetry()
+            val enabled = lib.configureTelemetry(TelemetryPolicy(enabled = true, maxEvents = 20))
+            val reference = ModelRef("smoke-tiny", 1, SMOKE_DIGEST)
+            val result = lib.ensure(reference, ModelSource("$SERVER_BASE/models/smoke-tiny/1/manifest.json", SMOKE_DIGEST), TransferPolicy())
+            val events = lib.telemetry()
+            val dump = events.joinToString("\n") { "${it.op}:${it.digestPrefix}:${it.code}:${it.bytes}" }
+            val clean = dump.isNotEmpty() && !dump.contains("content://") &&
+                !dump.contains("com.modelshelf") && !dump.contains("smoke-tiny") &&
+                !dump.contains("/storage/")
+            log(
+                "telemetry enabled=$enabled count=${events.size} result=$result clean=$clean " +
+                    "fields=${events.firstOrNull()?.let { "${it.op},${it.digestPrefix.length},${it.sdkVersion},${it.apiLevel}" }}",
+            )
+            log("telemetry sample=" + dump.replace("\n", " | "))
+            lib.clearTelemetry()
+            lib.configureTelemetry(TelemetryPolicy(enabled = false))
+        }
     }
 
     /** 兼容缓存骨架：显式开启后把 smoke-tiny 复制到本 App 私有目录。 */
@@ -549,6 +573,7 @@ open class FixtureActivity : ComponentActivity() {
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::cacheSmoke, modifier = Modifier.weight(1f)) { Text("缓存小包") }
+                Button(onClick = ::telemetrySelfCheck, modifier = Modifier.weight(1f)) { Text("遥测自检") }
             }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

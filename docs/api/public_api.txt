@@ -33,11 +33,14 @@ public com.modelshelf.sdk.LibraryOpen$Ready(com.modelshelf.sdk.ModelLibrary, com
 public com.modelshelf.sdk.LibraryOpen$Rejected(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
 public com.modelshelf.sdk.LibraryOpen$RequiresConfirmation(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
 public com.modelshelf.sdk.TransferControl();
+public default boolean clearTelemetry();
+public default boolean configureTelemetry(com.modelshelf.core.TelemetryPolicy);
 public default com.modelshelf.core.CacheResult cache(com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy);
 public default com.modelshelf.core.CleanupResult cleanup();
 public default com.modelshelf.core.ModelHandle openModel(com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
 public default com.modelshelf.core.PackageDetails details(com.modelshelf.core.ModelRef);
 public default java.util.List<com.modelshelf.core.ProbeInfo> probes();
+public default java.util.List<com.modelshelf.core.TelemetryEvent> telemetry();
 public default java.util.List<com.modelshelf.core.TransferProgress> progresses();
 public final boolean isPaused();
 public final class com.modelshelf.sdk.LegacySource$AppPrivate implements com.modelshelf.sdk.LegacySource {
@@ -91,6 +94,10 @@ public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
+public static boolean access$clearTelemetry$jd(com.modelshelf.sdk.ModelLibrary);
+public static boolean access$configureTelemetry$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.TelemetryPolicy);
+public static boolean clearTelemetry(com.modelshelf.sdk.ModelLibrary);
+public static boolean configureTelemetry(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.TelemetryPolicy);
 public static com.modelshelf.core.CacheResult access$cache$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy);
 public static com.modelshelf.core.CacheResult cache$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy, int, java.lang.Object);
 public static com.modelshelf.core.CacheResult cache$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy, int, java.lang.Object);
@@ -115,7 +122,9 @@ public static java.lang.Object import$default(com.modelshelf.sdk.ModelLibrary, c
 public static java.lang.Object import$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, boolean, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.util.List access$probes$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$progresses$jd(com.modelshelf.sdk.ModelLibrary);
+public static java.util.List access$telemetry$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.ProbeInfo> probes(com.modelshelf.sdk.ModelLibrary);
+public static java.util.List<com.modelshelf.core.TelemetryEvent> telemetry(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.TransferProgress> progresses(com.modelshelf.sdk.ModelLibrary);
 }
 }

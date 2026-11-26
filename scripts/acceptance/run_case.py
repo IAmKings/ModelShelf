@@ -562,6 +562,26 @@ def a34() -> None:
 
 
 @case
+def a35() -> None:
+    """匿名遥测：默认不外发；显式开启后只记摘要前缀/字节/耗时/错误码，不含 URI 与包名。"""
+    c = Case("A35", "匿名遥测")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具 A 可用", "status=AVAILABLE" in opened, opened)
+    before = shell("run-as com.modelshelf.fixture.alpha ls files/modelshelf-telemetry 2>&1").strip()
+    c.check("默认不落盘", "No such file" in before or before == "", before or "无文件")
+    tap("遥测自检")
+    line = wait_log("FIXTURE", "telemetry enabled=", 60)
+    c.check("遥测可开启并产生事件", line is not None and "count=1" in line, line or "超时")
+    c.check("事件不含 URI/包名/路径", line is not None and "clean=true" in line, line or "")
+    sample = wait_log("FIXTURE", "telemetry sample=", 10) or ""
+    c.check("样本字段可控", "ensure:" in sample and "smoke-tiny" not in sample, sample[:200])
+    after = shell("run-as com.modelshelf.fixture.alpha ls files/modelshelf-telemetry 2>&1").strip()
+    c.check("自检后已清空", "No such file" in after or after == "", after or "无文件")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    return c.finish()
+
+
+@case
 def a30() -> None:
     """运行中撤走授权：查询/列表/诊断降级为 ACCESS_LOST，进程不倒。"""
     c = Case("A30", "运行中撤销授权降级为 ACCESS_LOST")

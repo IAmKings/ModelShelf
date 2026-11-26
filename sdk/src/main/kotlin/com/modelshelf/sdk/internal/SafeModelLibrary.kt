@@ -20,6 +20,8 @@ import com.modelshelf.core.ModelFile
 import com.modelshelf.core.ModelHandle
 import com.modelshelf.core.CachePolicy
 import com.modelshelf.core.CacheResult
+import com.modelshelf.core.TelemetryEvent
+import com.modelshelf.core.TelemetryPolicy
 import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageDetails
@@ -64,6 +66,8 @@ internal class SafeModelLibrary(
     val libraryId: String = identity.optString("libraryId")
 
     private val lockGuard = LockFiles(store)
+
+    private val recorder = TelemetryRecorder(java.io.File(context.filesDir, "modelshelf-telemetry"))
 
     override fun query(ref: ModelRef): PackageState = try {
         queryRaw(ref)
@@ -194,8 +198,19 @@ internal class SafeModelLibrary(
         source: ModelSource,
         policy: TransferPolicy,
         control: TransferControl?,
-    ): EnsureResult = withContext(Dispatchers.IO) {
-        TransferEngine(store, context, lockGuard).ensure(ref, source, policy, control)
+    ): EnsureResult {
+        val taskId = recorder.newTaskId()
+        val startedAt = System.currentTimeMillis()
+        val result = withContext(Dispatchers.IO) {
+            TransferEngine(store, context, lockGuard).ensure(ref, source, policy, control)
+        }
+        val (code, bytes) = when (result) {
+            is EnsureResult.Ready -> "OK" to result.bytes
+            is EnsureResult.Paused -> "PAUSED" to result.bytesWritten
+            is EnsureResult.Failed -> result.error.code.name to 0L
+        }
+        recorder.record(taskId, "ensure", ref.packageDigest, bytes, System.currentTimeMillis() - startedAt, "final", code)
+        return result
     }
 
     override fun cache(ref: ModelRef, policy: CachePolicy): CacheResult = withIo {
@@ -213,10 +228,20 @@ internal class SafeModelLibrary(
         ref: ModelRef,
         source: LegacySource,
         deleteSourceAfterImport: Boolean,
-    ): ImportResult =
-        withContext(Dispatchers.IO) {
+    ): ImportResult {
+        val taskId = recorder.newTaskId()
+        val startedAt = System.currentTimeMillis()
+        val result = withContext(Dispatchers.IO) {
             LegacyImporter(store, context, lockGuard).import(ref, source, deleteSourceAfterImport)
         }
+        val (code, bytes) = when (result) {
+            is ImportResult.Imported -> "OK" to result.bytes
+            is ImportResult.AlreadyCurrent -> "ALREADY_CURRENT" to 0L
+            is ImportResult.Rejected -> result.error.code.name to 0L
+        }
+        recorder.record(taskId, "import", ref.packageDigest, bytes, System.currentTimeMillis() - startedAt, "final", code)
+        return result
+    }
 
     override fun openModel(ref: ModelRef): ModelHandle = openModel(ref, null)
 
@@ -317,7 +342,10 @@ internal class SafeModelLibrary(
         VerifyResult.Valid(ref, bytes, checked)
     }
 
-    override fun delete(ref: ModelRef): DeleteResult = withIo {
+    override fun delete(ref: ModelRef): DeleteResult {
+        val taskId = recorder.newTaskId()
+        val startedAt = System.currentTimeMillis()
+        val result = withIo {
         val digest = ref.packageDigest
         if (!store.exists(LibraryLayout.packageDir(digest)) &&
             !store.exists(LibraryLayout.stagingDir(digest))
@@ -346,6 +374,14 @@ internal class SafeModelLibrary(
         } finally {
             exclusive.close()
         }
+        }
+        val code = when (result) {
+            is DeleteResult.Deleted -> "OK"
+            is DeleteResult.Busy -> "BUSY"
+            is DeleteResult.Failed -> result.error.code.name
+        }
+        recorder.record(taskId, "delete", ref.packageDigest, 0L, System.currentTimeMillis() - startedAt, "final", code)
+        return result
     }
 
     override fun probes(): List<ProbeInfo> = withIo { CapabilityProbe.readAll(store) }
@@ -625,6 +661,14 @@ internal class SafeModelLibrary(
     private companion object {
         const val OBSERVE_INTERVAL_MILLIS = 500L
     }
+    override fun telemetry(): List<TelemetryEvent> = recorder.read()
+
+    override fun configureTelemetry(policy: TelemetryPolicy): Boolean {
+        recorder.update(policy)
+        return recorder.policy().enabled == policy.enabled
+    }
+
+    override fun clearTelemetry(): Boolean = recorder.clear()
 }
 
 /** 包级锁：把「文件不存在时先创建」的竞态收敛到一处。 */

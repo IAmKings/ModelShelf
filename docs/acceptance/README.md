@@ -44,6 +44,7 @@ python3 scripts/acceptance/run_case.py A02
 | A27 | 详情页与跨 App 进度（补充） | 通过 | 夹具 A 暂停在 `19922944/461373440`；管理 App `progresses count=1 embedding-large@1 … age=9s`；详情 `smoke-tiny@1 … state=READY entry=weights.bin files=2` |
 | A28 | 下载确认门禁（补充） | 通过 | `等待确认 … bytes=66048 wifiOnly=true` 期间 0 请求；取消后仍 0 请求；`确认并下载` 后 `network=66048` 完成 |
 | A30 | 运行中撤权（补充） | 通过 | `撤销后自检` 后 `diagnose status=AUTH_REQUIRED findings=ACCESS_LOST`、`query … code=ACCESS_LOST`；进程存活、logcat 无 FATAL |
+| A35 | 匿名遥测（补充） | 通过 | 默认 `files/modelshelf-telemetry` 不存在；自检开启后 `count=1 fields=ensure,12,0.1.0-beta.3,34 clean=true`，样本 `ensure:21fcd133aaa4:OK:66048`（无 URI、包名、模型名、路径）；自检结束清空并关闭 |
 | A34 | 后台传输（补充） | 通过 | 管理 App 退到桌面（`input keyevent 3`）6 秒后 `dumpsys activity services` 仍有 `TransferService`，staging 由 15.7 MB 继续增长到 56.7 MB，最终 `下载完成 embedding-large … bytes=461373440`、`ready.json` 存在、staging 清空 |
 | A33 | 兼容缓存骨架（补充） | 通过 | 默认 `files/model-cache` 不存在；显式开启后 `reused=false → reused=true`、`bytes=66048`、目录 87 KiB；用例结束清理 |
 | A32 | 私有旧副本迁移（补充） | 通过 | 私有 `files/legacy-model` 三步导入 → `新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true`；`run-as ls` 确认目录消失、共享库 `ready.json` 出现 |
@@ -69,3 +70,4 @@ python3 scripts/acceptance/run_case.py A02
 | 9 | 队列是中心 App 本地状态（SharedPreferences），不跨 App 共享；同库内仍由 SDK 保证「同一时刻一次传输」 | A29 |
 | 10 | 兼容缓存只做「复制 + 命中 + 上限淘汰」骨架：默认关闭、无 TTL 清理任务、未接诊断报表；是否值得开由真实模型的测量表决定 | A33 |
 | 11 | 后台传输由管理 App 的前台服务承担，SDK 仍是纯挂起函数：没有 WorkManager 式断点重启、开机自恢复与厂商省电白名单适配；通知权限被拒时服务照常运行但通知不可见 | A34 |
+| 12 | 遥测只有本地环形缓冲：没有上传器、没有加密与轮转（只按条数裁剪），也未并入诊断报告的 JSON；导出能力留给接入方按需实现 | A35 |

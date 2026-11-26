@@ -18,6 +18,8 @@ import com.modelshelf.core.ProbeInfo
 import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageStatus
 import com.modelshelf.core.TransferProgress
+import com.modelshelf.core.TelemetryEvent
+import com.modelshelf.core.TelemetryPolicy
 import com.modelshelf.core.TransferPolicy
 import com.modelshelf.core.VerifyResult
 import kotlinx.coroutines.flow.Flow
@@ -101,6 +103,18 @@ interface ModelLibrary {
 
     /** 读出共享目录里各 App 写下的能力探针（W2-07），按写入时间倒序。 */
     fun probes(): List<ProbeInfo> = emptyList()
+
+    /**
+     * 本地匿名遥测（默认关闭，见 [configureTelemetry]）。只记录操作、摘要前缀、
+     * 字节数、耗时与稳定错误码；不含包名、URI、模型名与路径，也不联网。
+     */
+    fun telemetry(): List<TelemetryEvent> = emptyList()
+
+    /** 打开/关闭匿名遥测并设置环形缓冲上限；返回是否生效。 */
+    fun configureTelemetry(policy: TelemetryPolicy): Boolean = false
+
+    /** 清空本地遥测。 */
+    fun clearTelemetry(): Boolean = false
 
     /**
      * 包的完整详情（W2-04）：状态、清单、发布时间、已核验指纹、暂存残留。
