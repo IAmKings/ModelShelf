@@ -110,6 +110,7 @@
 | 2026-11-26 | W2-07 诊断能力探针 | 完成 | `CapabilityProbe`（写/读/seek/lock + 稳定 probeId）+ 管理 App「读取各 App 探针」；A25/A26（ID 稳定、三写入者各一份） |
 | 2026-11-26 | W2-04 模型详情页 | 完成 | `ModelLibrary.details()` → `PackageDetails`（清单、时间戳、指纹、暂存）；管理 App「查看详情」；A27（`state=READY entry=weights.bin files=2`） |
 | 2026-11-26 | W2-05 跨 App 进度 | 完成 | `ModelLibrary.progresses()` 读 `staging/*/download.json`（检查点新增 `completedBytes`）；管理 App「跨 App 进度」；A27（`embedding-large@1 19922944/461373440 age=9s`） |
+| 2026-11-26 | W2-01 后台传输 | 完成（前台服务边界） | `TransferService`（`dataSync` 前台服务 + 通知进度 + 暂停/取消动作），控制器只轮询服务终态并接续队列；A34 证明退后台仍持续下载；A28/A29 回归通过；SDK 接口未变 |
 | 2026-11-26 | W2-12 兼容缓存骨架 | 完成（默认关闭，测量待真实模型） | `CachePolicy`（enabled/maxBytes/ttl）+ `CachePlan` 纯逻辑淘汰 + `ModelCache` 复制/命中/上限；`ModelLibrary.cache()` 默认 `Disabled`；单测 5 例；A33（默认不写、`reused=false→true`、87 KiB） |
 | 2026-11-26 | W2-13 A17 私有源导入 | 完成 | `LegacySource` 改为 sealed：`SharedTree(treeUri)` / `AppPrivate(relativePath)`；A17（共享源）回归通过、A32（私有源）三步导入通过 |
 | 2026-11-26 | W2-09 迁移后删旧副本 | 完成 | `import(..., deleteSourceAfterImport=true)` 在发布成功后删除 `filesDir` 下的私有旧目录（带 canonical 前缀校验）；A32 断言 `sourceDeleted=true` 且目录消失、共享库 READY |

@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
@@ -328,6 +329,7 @@ internal class ManagerController(private val appContext: Context) {
     }
 
     private var policyOverride: TransferPolicy? = null
+    private var currentDigest: String? = null
 
     fun startDownload(key: String) {
         val lib = library ?: return log("下载：库未打开")
@@ -346,21 +348,31 @@ internal class ManagerController(private val appContext: Context) {
 
     /** 真正执行一次传输；结束时自动取队列下一项。 */
     private fun runDownload(lib: ModelLibrary, ref: ModelRef, url: String, policy: TransferPolicy) {
+        log("开始下载 $ref ← $url（前台服务）")
+        currentDigest = ref.packageDigest
+        TransferService.start(
+            appContext,
+            ref.modelId,
+            ref.compatVersion,
+            ref.packageDigest,
+            url,
+            policy.allowMeteredNetwork,
+        )
+        observeProgress(lib, ref)
         downloadJob = scope.launch {
-            log("开始下载 $ref ← $url")
-            observeProgress(lib, ref)
-            transferControl.resume()
-            when (val result = lib.ensure(ref, ModelSource(url, ref.packageDigest), policy, transferControl)) {
-                is EnsureResult.Ready -> log(
-                    "下载完成 $ref bytes=${result.bytes} network=${result.networkBytes} resumedFrom=${result.resumedFromBytes}",
-                )
-                is EnsureResult.Paused -> log(
-                    "已暂停 $ref：${result.bytesWritten}/${result.totalBytes}（再次下载会续传）",
-                )
-                is EnsureResult.Failed -> log("下载失败 $ref：${result.error.code} ${result.error.message}")
+            val deadline = System.currentTimeMillis() + 30 * 60 * 1000
+            var outcome = "timeout"
+            while (System.currentTimeMillis() < deadline) {
+                delay(1000)
+                val result = TransferService.resultOf(appContext, ref.packageDigest)
+                if (result != null) {
+                    outcome = result
+                    break
+                }
             }
+            log("下载结束 $ref result=$outcome")
             refreshModels()
-            startNextQueued()
+            if (outcome == "ready") startNextQueued()
         }
     }
 
@@ -411,18 +423,17 @@ internal class ManagerController(private val appContext: Context) {
     }
 
     fun pauseDownload() {
-        transferControl.pause()
+        TransferService.control(appContext, TransferService.ACTION_PAUSE)
         log("已请求暂停：当前缓冲区写完后停下，检查点会保留")
     }
 
     fun resumeDownload(key: String) {
-        transferControl.resume()
+        TransferService.control(appContext, TransferService.ACTION_RESUME)
         log("继续下载 $key")
-        startDownload(key)
     }
 
     fun cancelDownload() {
-        downloadJob?.cancel()
+        currentDigest?.let { TransferService.control(appContext, TransferService.ACTION_CANCEL, it) }
         log("已请求取消下载（已写入的字节保留，下次可续传）")
     }
 

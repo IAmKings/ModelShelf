@@ -527,6 +527,41 @@ def a33() -> None:
 
 
 @case
+def a34() -> None:
+    """后台传输：App 退到后台后前台服务继续下载，回来能看到完成。"""
+    c = Case("A34", "后台传输（前台服务）")
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_EMBED} {SHARED}/staging/{DIGEST_EMBED}")
+    opened = start_manager()
+    c.check("管理 App 可用", "status=AVAILABLE" in opened, opened)
+
+    tap("传输")
+    tap("embedding-large")
+    tap("开始下载")
+    tap("确认并下载")
+    started = wait_log("MANAGER", "后台服务 启动 embedding-large", 30)
+    c.check("服务已接手下载", started is not None, started or "超时")
+
+    staging = f"{SHARED}/staging/{DIGEST_EMBED}"
+    time.sleep(4)
+    first = du(staging)
+    shell("input keyevent 3")
+    time.sleep(6)
+    services = shell(f"dumpsys activity services {PKG_MANAGER} | grep -c TransferService")
+    c.check("退到后台后服务仍在", services.strip().isdigit() and int(services.strip()) >= 1, services)
+    time.sleep(4)
+    second = du(staging)
+    c.check("后台继续传输", first >= 0 and second > first, f"first={first} second={second}")
+    complete = wait_log("MANAGER", "下载完成 embedding-large", 240)
+
+    ensure_foreground(PKG_MANAGER)
+    c.check("后台完成下载", complete is not None, complete or "超时")
+    c.check("包已发布", path_exists(f"{SHARED}/packages/{DIGEST_EMBED}/ready.json"), "ready.json")
+    c.check("staging 已清", du(staging) <= 0, f"{du(staging)}")
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    return c.finish()
+
+
+@case
 def a30() -> None:
     """运行中撤走授权：查询/列表/诊断降级为 ACCESS_LOST，进程不倒。"""
     c = Case("A30", "运行中撤销授权降级为 ACCESS_LOST")
