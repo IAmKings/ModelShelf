@@ -439,10 +439,43 @@ def a25() -> None:
 
 @case
 @case
+def a29() -> None:
+    """下载队列：正在下载时加入的任务排在后面，前一项完成后自动开始。"""
+    c = Case("A29", "下载队列")
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR} {SHARED}/packages/{DIGEST_SMOKE}")
+    start_manager()
+    tap("传输")
+    tap("asr-streaming")
+    tap("开始下载")
+    tap("确认并下载")
+    started = wait_log("MANAGER", "开始下载 asr-streaming@1", 40)
+    c.check("第一项开始", started is not None, started or "超时")
+
+    tap("smoke-tiny")
+    mark = server_mark()
+    tap("开始下载")
+    tap("确认并下载")
+    queued = wait_log("MANAGER", "队列 加入 smoke-tiny@1", 40)
+    c.check("第二项进入队列", queued is not None and "position=1" in queued, queued or "超时")
+
+    time.sleep(3)
+    early = file_requests(server_since(mark), "smoke-tiny/1/")
+    c.check("排队期间不下载第二项", len(early) == 0, f"{len(early)} 个请求")
+
+    first_done = wait_log("MANAGER", "下载完成 asr-streaming@1", 240)
+    c.check("第一项完成", first_done is not None, first_done or "超时")
+    promoted = wait_log("MANAGER", "队列 开始 smoke-tiny@1", 90)
+    c.check("队列自动开始下一项", promoted is not None and "remaining=0" in promoted, promoted or "超时")
+    second_done = wait_log("MANAGER", "下载完成 smoke-tiny@1", 120)
+    c.check("第二项完成", second_done is not None and "network=66048" in second_done, second_done or "超时")
+    return c.finish()
+
+
+@case
 def a28() -> None:
     """下载前确认：没点「确认下载」之前，一个字节都不该发出去。"""
     c = Case("A28", "下载确认与网络策略")
-    sh(f"rm -rf {SHARED}/packages/{DIGEST_SMOKE} {SHARED}/staging/{DIGEST_SMOKE}")
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_SMOKE} {SHARED}/staging/{DIGEST_SMOKE}")
     start_manager()
     tap("传输")
     tap("smoke-tiny")
@@ -476,7 +509,7 @@ def a28() -> None:
 def a27() -> None:
     """详情页与跨 App 进度：管理 App 能看到夹具 A 正在写的包。"""
     c = Case("A27", "详情与跨 App 进度")
-    sh(f"rm -rf {SHARED}/packages/{DIGEST_EMBED} {SHARED}/staging/{DIGEST_EMBED}")
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_EMBED} {SHARED}/staging/{DIGEST_EMBED}")
     start_fixture(PKG_A, "夹具 A")
     tapped = tap("下载440MB可暂停")
     c.check("点到可暂停下载按钮", "已点击" in tapped or "点击" in tapped, tapped or "无输出")

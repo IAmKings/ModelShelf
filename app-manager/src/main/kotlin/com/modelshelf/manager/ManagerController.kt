@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.modelshelf.core.DeleteResult
+import com.modelshelf.core.DownloadQueue
+import com.modelshelf.core.QueuedDownload
 import com.modelshelf.core.EnsureResult
 import com.modelshelf.core.ImportResult
 import com.modelshelf.core.ModelRef
@@ -19,6 +21,7 @@ import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.LibraryOpen
 import com.modelshelf.sdk.ModelLibrary
 import com.modelshelf.sdk.ModelLibrarySdk
+import com.modelshelf.sdk.QueueCodec
 import com.modelshelf.sdk.TransferControl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +76,7 @@ internal class ManagerController(private val appContext: Context) {
     /** 旧目录导入的来源授权；只存内存，不落盘。 */
     var legacySource by mutableStateOf<String?>(null)
 
+    val queue = mutableStateListOf<QueuedDownload>()
     val logs = mutableStateListOf<String>()
     val models = mutableStateListOf<String>()
     val findings = mutableStateListOf<String>()
@@ -84,8 +88,9 @@ internal class ManagerController(private val appContext: Context) {
     private var downloadJob: Job? = null
 
     fun attach(context: Context) {
-        wifiOnly = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_WIFI_ONLY, true)
+        val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        wifiOnly = prefs.getBoolean(KEY_WIFI_ONLY, true)
+        queue.addAll(QueueCodec.decode(prefs.getString(KEY_QUEUE, null)))
         log("start sdk=${ModelLibrarySdk.version} pkg=${context.packageName}")
     }
 
@@ -326,40 +331,79 @@ internal class ManagerController(private val appContext: Context) {
 
     fun startDownload(key: String) {
         val lib = library ?: return log("下载：库未打开")
-        if (downloadJob?.isActive == true) {
-            log("已有下载在进行，忽略本次请求")
-            return
-        }
-        downloadJob = scope.launch {
-            val target = fetchTarget(key) ?: return@launch
-            val manifestUrl = "${serverBase.trimEnd('/')}/models/${target.dir}/manifest.json"
-            log("开始下载 ${target.ref} ← $manifestUrl")
-            observeProgress(lib, target)
-            transferControl.resume()
-            when (
-                val result = lib.ensure(
-                    target.ref,
-                    ModelSource(manifestUrl, target.ref.packageDigest),
-                    TransferPolicy(),
-                    transferControl,
-                )
-            ) {
-                is EnsureResult.Ready -> log(
-                    "下载完成 ${target.ref} bytes=${result.bytes} network=${result.networkBytes} resumedFrom=${result.resumedFromBytes}",
-                )
-                is EnsureResult.Paused -> log(
-                    "已暂停 ${target.ref}：${result.bytesWritten}/${result.totalBytes}（再次下载会续传）",
-                )
-                is EnsureResult.Failed -> log("下载失败 ${target.ref}：${result.error.code} ${result.error.message}")
+        io {
+            val target = fetchTarget(key) ?: return@io
+            val url = manifestUrlFor(target)
+            if (downloadJob?.isActive == true) {
+                enqueue(target, url)
+                return@io
             }
-            refreshModels()
+            val policy = policyOverride ?: TransferPolicy()
+            policyOverride = null
+            runDownload(lib, target.ref, url, policy)
         }
     }
 
-    private fun observeProgress(lib: ModelLibrary, target: ModelTarget) {
+    /** 真正执行一次传输；结束时自动取队列下一项。 */
+    private fun runDownload(lib: ModelLibrary, ref: ModelRef, url: String, policy: TransferPolicy) {
+        downloadJob = scope.launch {
+            log("开始下载 $ref ← $url")
+            observeProgress(lib, ref)
+            transferControl.resume()
+            when (val result = lib.ensure(ref, ModelSource(url, ref.packageDigest), policy, transferControl)) {
+                is EnsureResult.Ready -> log(
+                    "下载完成 $ref bytes=${result.bytes} network=${result.networkBytes} resumedFrom=${result.resumedFromBytes}",
+                )
+                is EnsureResult.Paused -> log(
+                    "已暂停 $ref：${result.bytesWritten}/${result.totalBytes}（再次下载会续传）",
+                )
+                is EnsureResult.Failed -> log("下载失败 $ref：${result.error.code} ${result.error.message}")
+            }
+            refreshModels()
+            startNextQueued()
+        }
+    }
+
+    private fun startNextQueued() {
+        val lib = library ?: return
+        val next = DownloadQueue.next(queue.toList()) ?: return
+        queue.removeAll { it.ref.packageDigest == next.ref.packageDigest }
+        saveQueue()
+        log("队列 开始 ${next.ref} remaining=${queue.size}")
+        val policy = if (wifiOnly) TransferPolicy(allowMeteredNetwork = false) else TransferPolicy()
+        runDownload(lib, next.ref, next.manifestUrl, policy)
+    }
+
+    private fun enqueue(target: ModelTarget, url: String) {
+        val updated = DownloadQueue.add(
+            queue.toList(),
+            QueuedDownload(target.ref, url, System.currentTimeMillis(), target.totalBytes),
+        )
+        queue.clear()
+        queue.addAll(updated)
+        saveQueue()
+        log("队列 加入 ${target.ref} position=${queue.size} bytes=${target.totalBytes}")
+    }
+
+    fun clearQueue() {
+        if (queue.isEmpty()) return log("队列已经是空的")
+        queue.clear()
+        saveQueue()
+        log("队列 清空")
+    }
+
+    private fun saveQueue() {
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_QUEUE, QueueCodec.encode(queue.toList())).apply()
+    }
+
+    private fun manifestUrlFor(target: ModelTarget): String =
+        "${serverBase.trimEnd('/')}/models/${target.dir}/manifest.json"
+
+    private fun observeProgress(lib: ModelLibrary, ref: ModelRef) {
         scope.launch {
             runCatching {
-                lib.observe(target.ref).collect { state ->
+                lib.observe(ref).collect { state ->
                     progressText = describe(state)
                 }
             }
@@ -572,6 +616,7 @@ internal class ManagerController(private val appContext: Context) {
         const val PREFS = "modelshelf-manager"
         const val KEY_TREE = "treeUri"
         const val KEY_WIFI_ONLY = "wifiOnly"
+        const val KEY_QUEUE = "queue"
         val TIME: SimpleDateFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
     }
 }

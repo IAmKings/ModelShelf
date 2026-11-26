@@ -6,6 +6,7 @@
 == com.modelshelf.sdk.ModelLibrary
 == com.modelshelf.sdk.ModelLibrary$DefaultImpls
 == com.modelshelf.sdk.ModelLibrarySdk
+== com.modelshelf.sdk.QueueCodec
 == com.modelshelf.sdk.TransferControl
 public abstract com.modelshelf.core.DeleteResult delete(com.modelshelf.core.ModelRef);
 public abstract com.modelshelf.core.DiagnosticReport diagnose();
@@ -42,6 +43,7 @@ public final class com.modelshelf.sdk.LibraryOpen$Rejected implements com.models
 public final class com.modelshelf.sdk.LibraryOpen$RequiresConfirmation implements com.modelshelf.sdk.LibraryOpen {
 public final class com.modelshelf.sdk.ModelLibrary$DefaultImpls {
 public final class com.modelshelf.sdk.ModelLibrarySdk {
+public final class com.modelshelf.sdk.QueueCodec {
 public final class com.modelshelf.sdk.TransferControl {
 public final com.modelshelf.core.LibraryError component2();
 public final com.modelshelf.core.LibraryError getError();
@@ -61,8 +63,10 @@ public final com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy(com.models
 public final com.modelshelf.sdk.ModelLibrary component1();
 public final com.modelshelf.sdk.ModelLibrary getLibrary();
 public final java.lang.String component1();
+public final java.lang.String encode(java.util.List<com.modelshelf.core.QueuedDownload>);
 public final java.lang.String getTreeUri();
 public final java.lang.String getVersion();
+public final java.util.List<com.modelshelf.core.QueuedDownload> decode(java.lang.String);
 public final java.util.List<java.lang.String> component2();
 public final java.util.List<java.lang.String> getForeignEntries();
 public final void pause();
@@ -89,12 +93,14 @@ public static com.modelshelf.sdk.LibraryOpen$Ready copy$default(com.modelshelf.s
 public static com.modelshelf.sdk.LibraryOpen$Rejected copy$default(com.modelshelf.sdk.LibraryOpen$Rejected, com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy$default(com.modelshelf.sdk.LibraryOpen$RequiresConfirmation, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);
 public static final com.modelshelf.sdk.ModelLibrarySdk INSTANCE;
+public static final com.modelshelf.sdk.QueueCodec INSTANCE;
 public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.util.List access$probes$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$progresses$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.ProbeInfo> probes(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.TransferProgress> progresses(com.modelshelf.sdk.ModelLibrary);
+}
 }
 }
 }

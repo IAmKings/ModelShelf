@@ -190,6 +190,19 @@ private fun TransferPage(controller: ManagerController) {
         )
         KeyValue("进度", controller.progressText)
         KeyValue("其它 App 的进度", controller.crossProgressText)
+        Section("下载队列（${controller.queue.size}）") {
+            if (controller.queue.isEmpty()) {
+                Text("队列为空。下载正在进行时再点「开始下载」，新任务会排在后面。", fontSize = 12.sp)
+            } else {
+                controller.queue.forEach { item ->
+                    Text(
+                        "${item.ref.modelId}@${item.ref.compatVersion} · ${controller.describeBytes(item.bytes)}",
+                        fontSize = 12.sp,
+                    )
+                }
+            }
+            Buttons("清空队列" to { controller.clearQueue() })
+        }
     }
 }
 

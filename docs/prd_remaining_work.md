@@ -110,6 +110,7 @@
 | 2026-11-26 | W2-07 诊断能力探针 | 完成 | `CapabilityProbe`（写/读/seek/lock + 稳定 probeId）+ 管理 App「读取各 App 探针」；A25/A26（ID 稳定、三写入者各一份） |
 | 2026-11-26 | W2-04 模型详情页 | 完成 | `ModelLibrary.details()` → `PackageDetails`（清单、时间戳、指纹、暂存）；管理 App「查看详情」；A27（`state=READY entry=weights.bin files=2`） |
 | 2026-11-26 | W2-05 跨 App 进度 | 完成 | `ModelLibrary.progresses()` 读 `staging/*/download.json`（检查点新增 `completedBytes`）；管理 App「跨 App 进度」；A27（`embedding-large@1 19922944/461373440 age=9s`） |
+| 2026-11-26 | W2-03 下载队列（App 内） | 完成（不跨 App） | `core/DownloadQueue` 纯逻辑（去重/上限/顺序）+ `sdk/QueueCodec` 持久化 + 管理 App 队列区；单测 5 例；A29（排队 3 秒 0 请求、`remaining=0` 自动开始、`network=66048`） |
 | 2026-11-26 | W2-02 下载确认与仅 Wi-Fi（部分） | 完成（确认 + 策略，队列待做） | 管理 App 先出「确认下载」区（体积 + 网络策略），未确认零请求；`wifiOnly` 持久化并映射 `TransferPolicy(allowMeteredNetwork=false)`；A28（确认前 0 请求、取消 0 请求、确认后 `network=66048`） |
 | 2026-11-26 | W2-07 诊断探针 | 完成 | `ProbeInfo` + `probes/<probeId>-<writerTag>.json` + `probes()`；A25（写入/寻址/锁、ID 稳定）、A26（两个夹具各写一份，管理 App 读到 3 份） |
 | 2026-11-26 | W1-08 契约冻结 | 完成 | `docs/api_contract_v0.1.0.md` + `scripts/verify_public_api.py` + `docs/api/public_api.txt`（94 行） |
