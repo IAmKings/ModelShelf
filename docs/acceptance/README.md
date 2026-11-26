@@ -36,6 +36,7 @@ python3 scripts/acceptance/run_case.py A02
 | A18 | 外部改写被重校验发现 | 通过 | `verify … Invalid code=HASH_MISMATCH`；修复后自愈；无关文件 `keep-me` 不受影响 |
 | A19 | 诊断报告可交付 | 通过 | 报告 569 字节，不含 `content://` 与 `/storage/` 原文 |
 | A20 | 格式前进时明确拒绝 + 多签名共存 | 通过 | `SCHEMA_UNSUPPORTED`；三份 APK 签名 SHA-256 互不相同 |
+| A22 | 同进程双句柄按引用计数共享（补充回归） | 通过 | 第二个句柄打开成功，关闭其一后另一个仍可用，全部关闭后可重开 |
 
 ## 已知限制（在本期范围内接受，接入试点前需补）
 

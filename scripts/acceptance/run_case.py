@@ -710,6 +710,26 @@ def a12() -> None:
     return c
 
 
+# --------------------------------------------------------------------- A22
+
+@case
+def a22() -> None:
+    """同一进程同时打开两个句柄：共享读锁按引用计数复用，不再误报 BUSY（PRD §5.1.3）。"""
+    c = Case("A22", "同进程双句柄按引用计数共享")
+    start_fixture(PKG_A, "夹具 A")
+    mark = mark_log("FIXTURE")
+    tap("双句柄")
+    opened = wait_new_log("FIXTURE", "handles step=open_second result=OK", mark, 40)
+    c.check("第二个句柄打开成功", opened is not None, opened or "超时")
+    closed = wait_new_log("FIXTURE", "handles step=close_first result=OK", mark, 30)
+    c.check("关闭第一个后第二个仍可用", closed is not None, closed or "超时")
+    passed = wait_new_log("FIXTURE", "handles result=PASS", mark, 40)
+    c.check("全部关闭后可以重新打开", passed is not None, passed or "超时")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("共享读锁在进程内按引用计数复用，最后一个句柄关闭才真正释放。")
+    return c
+
+
 # --------------------------------------------------------------------- A14
 
 @case

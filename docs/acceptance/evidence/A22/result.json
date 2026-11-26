@@ -1,0 +1,28 @@
+{
+  "case": "A22",
+  "title": "同进程双句柄按引用计数共享",
+  "startedAt": "2026-11-26T12:09:58+0800",
+  "finishedAt": "2026-11-26T12:10:04+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "第二个句柄打开成功",
+      "ok": true,
+      "detail": "11-26 12:10:03.003 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles step=open_second result=OK entry=weights.bin sizeBytes=65536"
+    },
+    {
+      "name": "关闭第一个后第二个仍可用",
+      "ok": true,
+      "detail": "11-26 12:10:03.004 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles step=close_first result=OK"
+    },
+    {
+      "name": "全部关闭后可以重新打开",
+      "ok": true,
+      "detail": "11-26 12:10:03.303 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles result=PASS"
+    }
+  ],
+  "notes": "共享读锁在进程内按引用计数复用，最后一个句柄关闭才真正释放。",
+  "logs": {
+    "fixture-logcat": "--------- beginning of main\n11-26 12:09:58.738 19957 19957 I FIXTURE : 夹具 A 12:09:58 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 12:09:58.859 19957 22599 I FIXTURE : 夹具 A 12:09:58 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 12:09:59.130 19957 19957 I FIXTURE : 夹具 A 12:09:59 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.1\n11-26 12:09:59.208 19957 22599 I FIXTURE : 夹具 A 12:09:59 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 12:10:02.856 19957 22599 I FIXTURE : 夹具 A 12:10:02 handles step=open_first result=OK entry=weights.bin sizeBytes=65536\n11-26 12:10:03.003 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles step=open_second result=OK entry=weights.bin sizeBytes=65536\n11-26 12:10:03.004 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles step=close_first result=OK\n11-26 12:10:03.136 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles step=reopen_after_close result=OK entry=weights.bin sizeBytes=65536\n11-26 12:10:03.141 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles step=close_all result=OK\n11-26 12:10:03.301 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles step=after_all_closed result=OK entry=weights.bin sizeBytes=65536\n11-26 12:10:03.303 19957 22599 I FIXTURE : 夹具 A 12:10:03 handles result=PASS"
+  }
+}

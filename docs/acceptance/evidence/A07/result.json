@@ -1,8 +1,8 @@
 {
   "case": "A07",
   "title": "跨进程并发下载",
-  "startedAt": "2026-11-26T01:44:52+0800",
-  "finishedAt": "2026-11-26T01:50:09+0800",
+  "startedAt": "2026-11-26T12:11:15+0800",
+  "finishedAt": "2026-11-26T12:16:26+0800",
   "passed": true,
   "checks": [
     {
@@ -23,7 +23,7 @@
   ],
   "notes": "文件锁 + 单 staging：并发 ensure 收敛为一次传输，后到者直接复用。",
   "logs": {
-    "ensure 记录": "11-26 01:46:10.221 31782  8318 I FIXTURE : 夹具 A 01:46:10 ensure key=asr-streaming result=Ready bytes=157290496 network=157290496 resumedFrom=0 elapsedMs=71309",
+    "ensure 记录": "11-26 12:12:19.078 22880 23653 I FIXTURE : 夹具 A 12:12:19 ensure key=asr-streaming result=Ready bytes=157290496 network=157290496 resumedFrom=0 elapsedMs=59346",
     "server-log": ""
   }
 }

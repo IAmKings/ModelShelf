@@ -31,3 +31,14 @@
 - ✅ 删除后可以重新下载 — 11-26 02:29:27.358  4147  6592 I FIXTURE : 夹具 A 02:29:27 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1987
 
 共享包锁在句柄生命周期内有效；BUSY 不会动文件。
+
+## A12 加载句柄阻止删除，关闭后可删除 · 通过
+
+- ✅ 句柄已持有 — 11-26 12:10:15.176 20108 22814 I FIXTURE : 夹具 A 12:10:15 hold entry=weights.bin sizeBytes=65536 state=held
+- ✅ 删除被拒绝为 BUSY — 11-26 12:10:18.480 20108 22814 I FIXTURE : 夹具 A 12:10:18 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除
+- ✅ BUSY 时包仍完整
+- ✅ 句柄已关闭 — 11-26 12:10:35.185 20108 22814 I FIXTURE : 夹具 A 12:10:35 hold state=released
+- ✅ 关闭后删除成功 — 11-26 12:10:39.027 20108 22814 I FIXTURE : 夹具 A 12:10:39 delete key=smoke-tiny result=Deleted
+- ✅ 删除后可以重新下载 — 11-26 12:10:44.201 20108 22814 I FIXTURE : 夹具 A 12:10:44 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2023
+
+共享包锁在句柄生命周期内有效；BUSY 不会动文件。

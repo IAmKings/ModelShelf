@@ -1,8 +1,8 @@
 {
   "case": "A14",
   "title": "进程死亡后锁被内核释放",
-  "startedAt": "2026-11-26T02:29:28+0800",
-  "finishedAt": "2026-11-26T02:29:47+0800",
+  "startedAt": "2026-11-26T12:10:45+0800",
+  "finishedAt": "2026-11-26T12:11:03+0800",
   "passed": true,
   "checks": [
     {
@@ -18,17 +18,17 @@
     {
       "name": "跨进程删除被 BUSY 拒绝",
       "ok": true,
-      "detail": "11-26 02:29:37.051  2418  5688 I FIXTURE : 夹具 B 02:29:37 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除"
+      "detail": "11-26 12:10:54.027 22661 23363 I FIXTURE : 夹具 B 12:10:54 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除"
     },
     {
       "name": "A 被杀后 B 立刻拿到锁",
       "ok": true,
-      "detail": "11-26 02:29:41.263  2418  5688 I FIXTURE : 夹具 B 02:29:41 delete key=smoke-tiny result=Deleted"
+      "detail": "11-26 12:10:58.068 22661 23363 I FIXTURE : 夹具 B 12:10:58 delete key=smoke-tiny result=Deleted"
     },
     {
       "name": "等待时间远小于自然释放（20s）",
       "ok": true,
-      "detail": "3.8s"
+      "detail": "3.5s"
     },
     {
       "name": "随后可重新下载",
@@ -38,6 +38,6 @@
   ],
   "notes": "进程死亡即释放 FileLock；BUSY 判定在跨进程下同样成立。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-26 02:29:33.502  2418  2418 I FIXTURE : 夹具 B 02:29:33 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.1\n11-26 02:29:33.581  2418  5688 I FIXTURE : 夹具 B 02:29:33 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 02:29:37.051  2418  5688 I FIXTURE : 夹具 B 02:29:37 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除\n11-26 02:29:41.263  2418  5688 I FIXTURE : 夹具 B 02:29:41 delete key=smoke-tiny result=Deleted\n11-26 02:29:46.464  2418  5688 I FIXTURE : 夹具 B 02:29:46 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1782"
+    "fixture-logcat": "--------- beginning of main\n11-26 12:10:50.804 22661 22661 I FIXTURE : 夹具 B 12:10:50 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.1\n11-26 12:10:50.912 22661 23363 I FIXTURE : 夹具 B 12:10:50 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-26 12:10:54.027 22661 23363 I FIXTURE : 夹具 B 12:10:54 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除\n11-26 12:10:58.068 22661 23363 I FIXTURE : 夹具 B 12:10:58 delete key=smoke-tiny result=Deleted\n11-26 12:11:02.955 22661 23363 I FIXTURE : 夹具 B 12:11:02 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1880"
   }
 }

@@ -31,6 +31,9 @@ internal class LockFile(
     /**
      * 尝试取独占锁。返回 null 表示锁被其他进程持有（调用方据此返回 BUSY，
      * 不做阻塞排队——排队在多 App 并发下不可解释，A07/A12 需要明确可解释的失败）。
+     *
+     * 同进程已持有任何锁时同样返回 null：`delete` 必须能拿到 `DeleteResult.Busy`，
+     * 而不是让 `OverlappingFileLockException` 冒泡成异常。
      */
     fun tryExclusive(): LockHandle? = open(mode = "rw", shared = false)
 
@@ -41,6 +44,9 @@ internal class LockFile(
         tryExclusive() ?: throw LibraryException(
             LibraryError.of(ErrorCode.BUSY, "锁被其他进程持有：$path"),
         )
+
+    /** 共享锁的进程内登记键：同一个库根 + 同一个锁文件才算同一把锁。 */
+    fun sharedKey(): String = "${store.opaqueRootId}|$path"
 
     private fun open(mode: String, shared: Boolean): LockHandle? {
         val pfd = store.openFileDescriptor(path, mode)
@@ -79,7 +85,7 @@ internal class LockFile(
             closeQuietly(channel, dup, pfd)
             return null
         }
-        return LockHandle(channel, lock, dup, pfd, path)
+        return FileLockHandle(channel, lock, dup, pfd, path)
     }
 
     private fun closeQuietly(channel: FileChannel, dup: ParcelFileDescriptor, pfd: ParcelFileDescriptor) {
@@ -90,17 +96,25 @@ internal class LockFile(
 }
 
 /** 已持有的锁。`close()` 释放锁并关闭描述符；重复 close 安全。 */
-internal class LockHandle(
+internal interface LockHandle : AutoCloseable {
+    val path: String
+    val isShared: Boolean
+    val isHeld: Boolean
+    override fun close()
+}
+
+/** 底层 `FileLock` 的真实持有者，一次 `tryLock` 对应一个实例。 */
+internal class FileLockHandle(
     private val channel: FileChannel,
     private var lock: FileLock?,
     private val dup: ParcelFileDescriptor,
     private val pfd: ParcelFileDescriptor,
-    val path: String,
-) : AutoCloseable {
+    override val path: String,
+) : LockHandle {
 
-    val isShared: Boolean get() = lock?.isShared == true
+    override val isShared: Boolean get() = lock?.isShared == true
 
-    val isHeld: Boolean get() = lock?.isValid == true
+    override val isHeld: Boolean get() = lock?.isValid == true
 
     override fun close() {
         val current = lock ?: return
@@ -109,5 +123,84 @@ internal class LockHandle(
         runCatching { channel.close() }
         runCatching { dup.close() }
         runCatching { pfd.close() }
+    }
+}
+
+/**
+ * 进程内共享锁的引用计数。
+ *
+ * 为什么要它：`FileLock` 是**按进程 + 文件**判重的，同一进程对同一个包开第二个句柄时，
+ * 第二次 `tryLock(shared=true)` 会抛 `OverlappingFileLockException`，被上层当成 BUSY——
+ * 于是「同一个 App 同时用两个模型句柄」这种完全合法的事会失败（PRD §5.1.3 明确要求
+ * 应用内引用计数与同进程重入）。
+ *
+ * 做法：同一把锁在进程内只保留**一个**底层 `FileLock`，后到的读者共享它并给引用计数 +1；
+ * 最后一个持有者关闭时才真正释放。排他锁不进这里——它必须保持「单持有者」语义，
+ * 否则同进程两个下载就会同时写同一个包。
+ */
+internal object SharedLockRegistry {
+
+    private val guard = Any()
+    private val entries = HashMap<String, Entry>()
+
+    private class Entry(val handle: LockHandle, var refs: Int)
+
+    /**
+     * 取共享锁。[open] 只在进程内还没有这把锁时执行。
+     * 返回 null 表示取不到（被其他进程独占，或提供方不支持锁）。
+     */
+    fun acquire(key: String, open: () -> LockHandle?): LockHandle? = synchronized(guard) {
+        val existing = entries[key]
+        if (existing != null && existing.handle.isHeld) {
+            existing.refs += 1
+            return SharedLease(key)
+        }
+        if (existing != null) {
+            // 底层锁已意外失效：清掉登记，重新争取一次
+            entries.remove(key)
+            runCatching { existing.handle.close() }
+        }
+        val handle = open() ?: return null
+        entries[key] = Entry(handle, 1)
+        SharedLease(key)
+    }
+
+    private fun release(key: String) {
+        synchronized(guard) {
+            val entry = entries[key] ?: return
+            entry.refs -= 1
+            if (entry.refs > 0) return
+            entries.remove(key)
+            runCatching { entry.handle.close() }
+        }
+    }
+
+    /** 仅供测试：清空登记并释放底层锁，避免用例之间互相影响。 */
+    internal fun resetForTest() {
+        synchronized(guard) {
+            entries.values.forEach { runCatching { it.handle.close() } }
+            entries.clear()
+        }
+    }
+
+    internal fun refCountForTest(key: String): Int = synchronized(guard) {
+        entries[key]?.refs ?: 0
+    }
+
+    internal fun backingCountForTest(): Int = synchronized(guard) { entries.size }
+
+    /** 一次引用。关闭即减一，重复关闭安全。 */
+    private class SharedLease(override val path: String) : LockHandle {
+        private var closed = false
+
+        override val isShared: Boolean = true
+
+        override val isHeld: Boolean get() = !closed
+
+        override fun close() {
+            if (closed) return
+            closed = true
+            release(path)
+        }
     }
 }

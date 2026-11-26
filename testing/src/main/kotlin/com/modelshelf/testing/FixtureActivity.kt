@@ -279,6 +279,49 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * 同进程双句柄（PRD §5.1.3 的应用内引用计数要求）。
+     *
+     * 修复前的行为：第二次 `openModel` 会抛 `OverlappingFileLockException`，被收敛成 BUSY——
+     * 同一个 App 同时用两个模型句柄这种合法用法直接失败。现在的期望：
+     * 打开两个都成功 → 关掉第一个后第二个仍可用 → 全部关闭后还能再打开。
+     */
+    private fun twoHandles() {
+        val lib = library ?: return log("handles skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry("smoke-tiny") ?: return@io log("handles reason=index_unavailable")
+
+            fun openHandle(step: String) = try {
+                val handle = lib.openModel(entry.ref)
+                log("handles step=$step result=OK entry=${handle.entry} sizeBytes=${handle.sizeBytes}")
+                handle
+            } catch (error: Exception) {
+                log("handles step=$step result=FAILED error=${error.javaClass.simpleName}:${error.message}")
+                null
+            }
+
+            val first = openHandle("open_first") ?: return@io log("handles result=FAILED")
+            val second = openHandle("open_second")
+                ?: run {
+                    first.close()
+                    return@io log("handles result=FAILED")
+                }
+            first.close()
+            log("handles step=close_first result=OK")
+            val third = openHandle("reopen_after_close")
+                ?: run {
+                    second.close()
+                    return@io log("handles result=FAILED")
+                }
+            second.close()
+            third.close()
+            log("handles step=close_all result=OK")
+            val fourth = openHandle("after_all_closed") ?: return@io log("handles result=FAILED")
+            fourth.close()
+            log("handles result=PASS")
+        }
+    }
+
     private fun diagnose() {
         val lib = library ?: return log("diagnose skipped: 库未打开")
         scope.io {
@@ -428,7 +471,10 @@ open class FixtureActivity : ComponentActivity() {
                 Button(onClick = ::holdHandle, modifier = Modifier.weight(1f)) { Text("持句柄20秒") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::twoHandles, modifier = Modifier.weight(1f)) { Text("双句柄") }
                 Button(onClick = ::diagnose, modifier = Modifier.weight(1f)) { Text("诊断") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::importLegacy, modifier = Modifier.weight(1f)) { Text("导入旧目录") }
             }
 

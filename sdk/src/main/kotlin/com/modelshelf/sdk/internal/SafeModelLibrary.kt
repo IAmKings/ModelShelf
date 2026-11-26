@@ -393,9 +393,16 @@ internal class LockFiles(private val store: PathStore) {
 
     fun exclusiveOrBusy(digest: String): LockHandle = lockFileFor(digest).exclusiveOrBusy()
 
-    fun tryShared(digest: String): LockHandle? = lockFileFor(digest).tryShared()
+    /**
+     * 共享读锁。同一进程内按引用计数复用同一把底层锁：两个 `openModel` 句柄不会互相打架，
+     * 最后一个关闭时才真正释放（见 [SharedLockRegistry]）。
+     */
+    fun tryShared(digest: String): LockHandle? {
+        val lockFile = lockFileFor(digest)
+        return SharedLockRegistry.acquire(lockFile.sharedKey()) { lockFile.tryShared() }
+    }
 
-    fun sharedOrBusy(digest: String): LockHandle = lockFileFor(digest).tryShared()
+    fun sharedOrBusy(digest: String): LockHandle = tryShared(digest)
         ?: throw LibraryException(LibraryError.of(ErrorCode.BUSY, "包正在被写入或删除"))
 
     private fun lockFileFor(digest: String): LockFile {
