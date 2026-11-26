@@ -1,6 +1,6 @@
 {
   "title": "SDK 锁引用计数与同进程重入",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
