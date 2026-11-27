@@ -1,0 +1,11 @@
+{
+  "title": "真实引擎冷热倍率测量",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "quick",
+    "stage": "prd",
+    "execution_lane": "quick"
+  },
+  "description": "按 PRD §9.1 第五项，用真实引擎（ONNX Runtime）与真实模型（silero-vad、sensevoice）测冷/热加载，产出测量表与缓存默认值建议。"
+}
