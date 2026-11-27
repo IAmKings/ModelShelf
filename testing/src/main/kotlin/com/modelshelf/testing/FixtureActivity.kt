@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtSession
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -301,6 +303,106 @@ open class FixtureActivity : ComponentActivity() {
      * 第一次会复制出完整副本，第二次命中复用；两次都把 reused 与耗时打出来，
      * 供 A36 与真实模型的测量表对照。
      */
+    /**
+     * §9.1 第五项：真实引擎（ONNX Runtime）的冷/热加载测量。
+     * 冷 = 本进程第一次建 session；热 = 紧接着再建一次（页缓存已热）。
+     * 两种取数方式各测一遍：FD 直读（读进内存再建 session）与兼容缓存（复制一次后按路径建 session）。
+     */
+    private fun measureRealEngine(modelKey: String) = scope.io {
+        val lib = library ?: run {
+            log("realEngine model=$modelKey result=SKIPPED reason=no_library")
+            return@io
+        }
+        val entry = fetchIndexEntry(modelKey)
+        if (entry == null) {
+            log("realEngine model=$modelKey result=SKIPPED reason=no_index")
+            return@io
+        }
+        val ensured = lib.ensure(
+            entry.ref,
+            com.modelshelf.core.ModelSource("$SERVER_BASE/models/${entry.dir}/manifest.json", entry.digest),
+            TransferPolicy(),
+        )
+        log("realEngine prepare model=$modelKey ensure=${ensured::class.simpleName}")
+        if (ensured !is com.modelshelf.core.EnsureResult.Ready) {
+            log("realEngine model=$modelKey result=SKIPPED reason=ensure_failed")
+            return@io
+        }
+        val env = OrtEnvironment.getEnvironment()
+        val options = OrtSession.SessionOptions()
+
+        // A) FD 直读：SAF 只给 fd，读进内存后建 session。
+        runCatching {
+            lib.openModel(entry.ref).use { handle ->
+                val readStart = System.currentTimeMillis()
+                val bytes = FileInputStream(handle.fileDescriptor).use { it.readBytes() }
+                val readMs = System.currentTimeMillis() - readStart
+                val coldStart = System.currentTimeMillis()
+                env.createSession(bytes, options).use { }
+                val coldMs = System.currentTimeMillis() - coldStart
+                val hotStart = System.currentTimeMillis()
+                env.createSession(bytes, options).use { }
+                val hotMs = System.currentTimeMillis() - hotStart
+                log(
+                    "realEngine model=$modelKey mode=fd bytes=${bytes.size} readMs=$readMs " +
+                        "coldMs=${readMs + coldMs} hotMs=${readMs + hotMs} " +
+                        "sessionColdMs=$coldMs sessionHotMs=$hotMs",
+                )
+            }
+        }.onFailure {
+            log("realEngine model=$modelKey mode=fd result=FAILED error=${it.javaClass.simpleName}:${it.message}")
+            if (it is OutOfMemoryError) {
+                // 大模型读进内存会直接撞 256MB 堆上限；改用流式落盘再建 session，模拟「只能拿 fd」的引擎。
+                runCatching {
+                    val dir = java.io.File(filesDir, "fd-stream").apply { mkdirs() }
+                    val target = java.io.File(dir, "$modelKey-${entry.digest.take(8)}.onnx")
+                    val copyStart = System.currentTimeMillis()
+                    if (!target.exists() || target.length() != ensured.bytes) {
+                        lib.openModel(entry.ref).use { handle ->
+                            FileInputStream(handle.fileDescriptor).use { input ->
+                                java.io.FileOutputStream(target).use { output -> input.copyTo(output, 256 * 1024) }
+                            }
+                        }
+                    }
+                    val copyMs = System.currentTimeMillis() - copyStart
+                    val coldStart = System.currentTimeMillis()
+                    env.createSession(target.absolutePath, options).use { }
+                    val coldMs = System.currentTimeMillis() - coldStart
+                    val hotStart = System.currentTimeMillis()
+                    env.createSession(target.absolutePath, options).use { }
+                    val hotMs = System.currentTimeMillis() - hotStart
+                    log(
+                        "realEngine model=$modelKey mode=fd_stream bytes=${target.length()} copyMs=$copyMs " +
+                            "coldMs=${copyMs + coldMs} hotMs=${copyMs + hotMs} sessionColdMs=$coldMs sessionHotMs=$hotMs",
+                    )
+                }.onFailure { inner ->
+                    log("realEngine model=$modelKey mode=fd_stream result=FAILED error=${inner.javaClass.simpleName}:${inner.message}")
+                }
+            }
+        }
+
+        // B) 兼容缓存：复制一次到私有目录，之后按路径建 session（只认路径的引擎走这条）。
+        runCatching {
+            val cached = lib.cache(entry.ref, CachePolicy(enabled = true, maxBytes = 1L shl 30))
+            if (cached !is CacheResult.Ready) {
+                log("realEngine model=$modelKey mode=cache result=SKIPPED reason=cache_disabled")
+                return@runCatching
+            }
+            val entryName = lib.details(entry.ref)?.entry ?: "payload.bin"
+            val file = java.io.File(java.io.File(cached.path, "payload"), entryName)
+            val copyStart = System.currentTimeMillis()
+            env.createSession(file.absolutePath, options).use { }
+            val coldMs = System.currentTimeMillis() - copyStart
+            val hotStart = System.currentTimeMillis()
+            env.createSession(file.absolutePath, options).use { }
+            val hotMs = System.currentTimeMillis() - hotStart
+            log(
+                "realEngine model=$modelKey mode=cache bytes=${file.length()} reused=${cached.reused} " +
+                    "coldMs=$coldMs hotMs=$hotMs",
+            )
+        }.onFailure { log("realEngine model=$modelKey mode=cache result=FAILED error=${it.javaClass.simpleName}:${it.message}") }
+    }
+
     private fun readByPath(modelKey: String) {
         val lib = library ?: return log("pathRead skipped: 库未打开")
         scope.io {
@@ -621,6 +723,11 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::cacheSmoke, modifier = Modifier.weight(1f)) { Text("缓存小包") }
                 Button(onClick = ::telemetrySelfCheck, modifier = Modifier.weight(1f)) { Text("遥测自检") }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { measureRealEngine("vad-silero") }, modifier = Modifier.weight(1f)) { Text("引擎测小模型") }
+                Button(onClick = { measureRealEngine("sensevoice") }, modifier = Modifier.weight(1f)) { Text("引擎测239MB") }
+            }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(

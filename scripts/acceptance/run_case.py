@@ -563,6 +563,36 @@ def a34() -> None:
 
 
 @case
+def a37() -> None:
+    """§9.1 第五项：真实引擎（ONNX Runtime 1.29.0）的冷/热加载测量。"""
+    c = Case("A37", "真实引擎冷/热加载测量")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具 A 可用", "status=AVAILABLE" in opened, opened[:160])
+
+    mark = mark_log("FIXTURE")
+    tap("引擎测小模型")
+    small_fd = wait_new_log("FIXTURE", "realEngine model=vad-silero mode=fd ", mark, 180)
+    small_cache = wait_new_log("FIXTURE", "realEngine model=vad-silero mode=cache", mark, 180)
+    c.check("小模型 FD 直读成功", small_fd is not None and "sessionColdMs=" in small_fd, (small_fd or "超时")[:160])
+    c.check("小模型缓存路径成功", small_cache is not None and "coldMs=" in small_cache, (small_cache or "超时")[:160])
+
+    mark2 = mark_log("FIXTURE")
+    tap("引擎测239MB")
+    big_fd = wait_new_log("FIXTURE", "realEngine model=sensevoice mode=fd ", mark2, 600)
+    big_stream = wait_new_log("FIXTURE", "realEngine model=sensevoice mode=fd_stream", mark2, 600)
+    big_cache = wait_new_log("FIXTURE", "realEngine model=sensevoice mode=cache", mark2, 600)
+    c.check(
+        "239MB 内存直读触发 OOM（预期发现）",
+        big_fd is not None and "OutOfMemoryError" in big_fd,
+        (big_fd or "超时")[:200],
+    )
+    c.check("239MB 流式落盘 + 建 session 成功", big_stream is not None and "commit" not in (big_stream or ""), (big_stream or "超时")[:200])
+    c.check("239MB 缓存复用建 session 成功", big_cache is not None and "reused=true" in big_cache, (big_cache or "超时")[:200])
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    return c.finish()
+
+
+@case
 def a36() -> None:
     """A16 的另一半：只能吃路径的引擎，靠本 App 兼容缓存拿到私有路径，第二次命中复用。"""
     c = Case("A36", "路径引擎兼容缓存（A16 另一半）")

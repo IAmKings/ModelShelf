@@ -47,6 +47,7 @@ python3 scripts/acceptance/run_case.py A02
 | A27 | 详情页与跨 App 进度（补充） | 通过 | 夹具 A 暂停在 `19922944/461373440`；管理 App `progresses count=1 embedding-large@1 … age=9s`；详情 `smoke-tiny@1 … state=READY entry=weights.bin files=2` |
 | A28 | 下载确认门禁（补充） | 通过 | `等待确认 … bytes=66048 wifiOnly=true` 期间 0 请求；取消后仍 0 请求；`确认并下载` 后 `network=66048` 完成 |
 | A30 | 运行中撤权（补充） | 通过 | `撤销后自检` 后 `diagnose status=AUTH_REQUIRED findings=ACCESS_LOST`、`query … code=ACCESS_LOST`；进程存活、logcat 无 FATAL |
+| A37 | 真实引擎冷/热加载测量（补充） | 通过 | `vad-silero` fd 36/28ms、cache 26/21ms；`sensevoice` 239MB fd 触发 OOM，fd_stream 1057/961ms，cache 973/955ms；详见 `docs/engine_measurement_v0.1.0.md` |
 | A36 | 路径引擎兼容缓存（补充） | 通过（debug：首次复制/二次复用；release：文件名断言降级） | 首次 `pathCache … reused=false bytes=157290496 copyMs=332`，缓存 153779 KiB；第二次 `reused=true copyMs=111`；两次按路径读 1 MiB 成功（`readBytes=1048576 digest1M=646509dc…`、`readMs=0~1`）；共享目录前后均为 `619437056` 字节、未被复制改动 |
 | A35 | 匿名遥测（补充） | 通过 | 默认 `files/modelshelf-telemetry` 不存在；自检开启后 `count=1 fields=ensure,12,0.1.0-beta.4,34 clean=true`，样本 `ensure:21fcd133aaa4:OK:66048`（无 URI、包名、模型名、路径）；自检结束清空并关闭 |
 | A34 | 后台传输（补充） | 通过 | 管理 App 退到桌面（`input keyevent 3`）6 秒后 `dumpsys activity services` 仍有 `TransferService`，staging 由 15.7 MB 继续增长到 56.7 MB，最终 `下载完成 embedding-large … bytes=461373440`、`ready.json` 存在、staging 清空 |
@@ -78,3 +79,4 @@ python3 scripts/acceptance/run_case.py A02
 | 13 | A35 的文件系统两项断言依赖 `run-as`，release 包不可用；release 上只保留 logcat 层证据（默认不落盘/字段干净），文件层证据取自 debug 全量回归 | A35 |
 | 14 | A36 用合成模型测「复制一次 + 复用」的字节与耗时；真实引擎（sherpa-onnx 等）的冷/热倍率仍需按 `docs/inputs_request_v0.1.0.md` 的测量表在真机上补齐，缓存默认值届时再定 | A36 |
 | 15 | A07 用例在 beta.5 补了「清 staging」前置：不清会从上次断点续传，服务端字节数偏低；属测试前置，不是产品行为 | A07 |
+| 16 | A37 只测 1 台设备、2 个真实模型；「冷」是进程内首次而非磁盘冷（drop_caches 需 root）；只测建 session，不含真实推理算子耗时 | A37 |

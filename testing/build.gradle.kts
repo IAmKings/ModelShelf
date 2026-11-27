@@ -31,6 +31,8 @@ kotlin {
 }
 
 dependencies {
+    // 仅验收夹具使用的真实推理引擎，用于 §9.1 第五项的冷/热测量；不进入 SDK 与中心 App。
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.29.0")
     api(project(":core"))
     api(project(":sdk"))
     implementation(libs.kotlinx.coroutines.android)
