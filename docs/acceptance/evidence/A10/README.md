@@ -25,3 +25,12 @@
 - ✅ 补齐后 READY 可见
 
 提交顺序固定为 manifest → ready：任何时候被杀，都不会出现「可见但内容不全」的包。
+
+## A10 杀进程不留半成品 · 通过
+
+- ✅ 没有 READY
+- ✅ 暂存区有断点数据 — 9449472 字节
+- ✅ 重启后从断点补齐 — 11-27 15:45:08.957 13326 14005 I FIXTURE : 夹具 B 15:45:08 ensure key=asr-streaming result=Ready bytes=157290496 network=201330688 resumedFrom=8388608 elapsedMs=73932
+- ✅ 补齐后 READY 可见
+
+提交顺序固定为 manifest → ready：任何时候被杀，都不会出现「可见但内容不全」的包。

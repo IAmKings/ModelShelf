@@ -1,14 +1,14 @@
 {
   "case": "A09",
   "title": "服务端故障处理",
-  "startedAt": "2026-11-27T01:19:03+0800",
-  "finishedAt": "2026-11-27T01:20:32+0800",
+  "startedAt": "2026-11-27T15:41:42+0800",
+  "finishedAt": "2026-11-27T15:43:13+0800",
   "passed": true,
   "checks": [
     {
       "name": "服务器忽略 Range 回 200 → Ready",
       "ok": true,
-      "detail": "11-27 01:19:12.043 10175 12137 I FIXTURE : 夹具 A 01:19:12 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1758"
+      "detail": "11-27 15:41:48.175 10545 12376 I FIXTURE : 夹具 A 15:41:48 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1714"
     },
     {
       "name": "产物完整",
@@ -18,7 +18,7 @@
     {
       "name": "服务器回 416 → Ready",
       "ok": true,
-      "detail": "11-27 01:19:18.749 11265 12327 I FIXTURE : 夹具 A 01:19:18 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1522"
+      "detail": "11-27 15:41:56.398 11545 12565 I FIXTURE : 夹具 A 15:41:56 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1703"
     },
     {
       "name": "产物完整",
@@ -33,7 +33,7 @@
     {
       "name": "206 起点不符 → Failed",
       "ok": true,
-      "detail": "11-27 01:20:04.830 12194 12856 I FIXTURE : 夹具 A 01:20:04 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=Content-Range 起点不符：期望 19922944，实际 bytes 19918848-52428799/52428800"
+      "detail": "11-27 15:42:43.850 12450 13107 I FIXTURE : 夹具 A 15:42:43 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=Content-Range 起点不符：期望 19922944，实际 bytes 19918848-52428799/52428800"
     },
     {
       "name": "没有留下 READY",
@@ -43,7 +43,7 @@
     {
       "name": "内容与清单不符 → Failed",
       "ok": true,
-      "detail": "11-27 01:20:26.219 12380 13020 I FIXTURE : 夹具 A 01:20:26 ensure key=asr-streaming result=Failed code=HASH_MISMATCH message=文件 decoder.onnx 摘要不符：期望 eabf698bc1bd17c210595f1bbfee5f2874b30d0b71d74f0a285853285a5e38c8 实际 8acbbd23c65690a89c5fe79471a1142bbcc4ed28ec4e2ec42171fad308b0e28f"
+      "detail": "11-27 15:43:05.134 12623 13268 I FIXTURE : 夹具 A 15:43:05 ensure key=asr-streaming result=Failed code=HASH_MISMATCH message=文件 decoder.onnx 摘要不符：期望 eabf698bc1bd17c210595f1bbfee5f2874b30d0b71d74f0a285853285a5e38c8 实际 8acbbd23c65690a89c5fe79471a1142bbcc4ed28ec4e2ec42171fad308b0e28f"
     },
     {
       "name": "没有留下 READY",
@@ -58,7 +58,7 @@
   ],
   "notes": "把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。",
   "logs": {
-    "断点制造结果": "11-27 01:19:59.340 11584 12496 I FIXTURE : 夹具 A 01:19:59 ensure key=asr-streaming result=Failed code=IO_ERROR message=下载失败：timeout",
+    "断点制造结果": "11-27 15:42:38.198 11857 12747 I FIXTURE : 夹具 A 15:42:38 ensure key=asr-streaming result=Failed code=IO_ERROR message=下载失败：timeout",
     "server-log": ""
   }
 }

@@ -1,14 +1,14 @@
 {
   "case": "A16",
   "title": "复用零网络、FD 直读、单份实体",
-  "startedAt": "2026-11-27T02:04:38+0800",
-  "finishedAt": "2026-11-27T02:04:51+0800",
+  "startedAt": "2026-11-27T15:49:35+0800",
+  "finishedAt": "2026-11-27T15:49:49+0800",
   "passed": true,
   "checks": [
     {
       "name": "asr 下载完成",
       "ok": true,
-      "detail": "11-27 02:04:45.388  7154  8340 I FIXTURE : 夹具 A 02:04:45 ensure key=asr-streaming result=Ready bytes=157290496 network=0 resumedFrom=0 elapsedMs=79"
+      "detail": "11-27 15:49:40.498 16603 17311 I FIXTURE : 夹具 A 15:49:40 ensure key=asr-streaming result=Ready bytes=157290496 network=0 resumedFrom=0 elapsedMs=110"
     },
     {
       "name": "复用 network=0",
@@ -23,7 +23,7 @@
     {
       "name": "FD 直读 1MiB",
       "ok": true,
-      "detail": "11-27 02:04:52.802  7154  8340 I FIXTURE : 夹具 A 02:04:52 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1"
+      "detail": "11-27 15:49:48.632 16603 17311 I FIXTURE : 夹具 A 15:49:48 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1"
     },
     {
       "name": "共享目录约等于两个实体之和",
@@ -38,7 +38,7 @@
   ],
   "notes": "同一设备只保留一份实体；读取走 FD，不做整包复制。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-27 02:04:41.314  7154  7154 I FIXTURE : 夹具 A 02:04:41 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 02:04:41.451  7154  8340 I FIXTURE : 夹具 A 02:04:41 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 02:04:41.717  7154  7154 I FIXTURE : 夹具 A 02:04:41 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 02:04:41.803  7154  8340 I FIXTURE : 夹具 A 02:04:41 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 02:04:45.388  7154  8340 I FIXTURE : 夹具 A 02:04:45 ensure key=asr-streaming result=Ready bytes=157290496 network=0 resumedFrom=0 elapsedMs=79\n11-27 02:04:49.176  7154  8340 I FIXTURE : 夹具 A 02:04:49 ensure key=asr-streaming result=Ready bytes=157290496 network=0 resumedFrom=0 elapsedMs=74\n11-27 02:04:52.802  7154  8340 I FIXTURE : 夹具 A 02:04:52 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1",
+    "fixture-logcat": "--------- beginning of main\n11-27 15:49:36.234 16603 16603 I FIXTURE : 夹具 A 15:49:36 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 15:49:36.378 16603 17311 I FIXTURE : 夹具 A 15:49:36 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 15:49:36.609 16603 16603 I FIXTURE : 夹具 A 15:49:36 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 15:49:36.712 16603 17311 I FIXTURE : 夹具 A 15:49:36 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 15:49:40.498 16603 17311 I FIXTURE : 夹具 A 15:49:40 ensure key=asr-streaming result=Ready bytes=157290496 network=0 resumedFrom=0 elapsedMs=110\n11-27 15:49:44.532 16603 17311 I FIXTURE : 夹具 A 15:49:44 ensure key=asr-streaming result=Ready bytes=157290496 network=0 resumedFrom=0 elapsedMs=95\n11-27 15:49:48.632 16603 17311 I FIXTURE : 夹具 A 15:49:48 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1",
     "server.jsonl": ""
   }
 }

@@ -1,3 +1,5 @@
+> 本版已被 `v0.1.0-beta.5` 取代，见 `docs/release_notes_v0.1.0-beta.5.md`。
+
 # ModelShelf v0.1.0-beta.4 发布说明
 
 发布日期：2026-11-27。取代 `v0.1.0-beta.3`。本版不带新依赖，工具链不变。

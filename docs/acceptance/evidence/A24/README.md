@@ -34,3 +34,15 @@
 - ✅ 无关文件没被动 — keep-me
 
 清理只作用于本库的 staging 与 delete.pending 包，无关文件保持不变。
+
+## A24 残留清理 · 通过
+
+- ✅ 清理已执行 — 11-27 15:54:57.770 19136 20714 I MANAGER : 15:54:57 cleanup staging=2 deletions=1 freed=786432 skipped=0
+- ✅ 两个 staging 被清 — 11-27 15:54:57.770 19136 20714 I MANAGER : 15:54:57 cleanup staging=2 deletions=1 freed=786432 skipped=0
+- ✅ 待删包收尾 — 11-27 15:54:57.770 19136 20714 I MANAGER : 15:54:57 cleanup staging=2 deletions=1 freed=786432 skipped=0
+- ✅ 没有被锁挡住的条目 — 11-27 15:54:57.770 19136 20714 I MANAGER : 15:54:57 cleanup staging=2 deletions=1 freed=786432 skipped=0
+- ✅ staging 残留目录已消失
+- ✅ 待删包目录已消失
+- ✅ 无关文件没被动 — keep-me
+
+清理只作用于本库的 staging 与 delete.pending 包，无关文件保持不变。

@@ -1,8 +1,8 @@
 {
   "case": "A06",
   "title": "第三方 App 独立可用",
-  "startedAt": "2026-11-27T01:11:14+0800",
-  "finishedAt": "2026-11-27T01:11:54+0800",
+  "startedAt": "2026-11-27T15:33:53+0800",
+  "finishedAt": "2026-11-27T15:34:34+0800",
   "passed": true,
   "checks": [
     {
@@ -23,12 +23,12 @@
     {
       "name": "起飞模式读 读 440MB 成功",
       "ok": true,
-      "detail": "11-27 01:11:24.390  5951  8751 I FIXTURE : 夹具 B 01:11:24 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try"
+      "detail": "11-27 15:34:01.358  6395  9040 I FIXTURE : 夹具 B 15:34:01 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1"
     },
     {
       "name": "起飞模式读 读 150MB 成功",
       "ok": true,
-      "detail": "11-27 01:11:28.075  5951  8751 I FIXTURE : 夹具 B 01:11:28 read key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b fdSeekable=try"
+      "detail": "11-27 15:34:05.129  6395  9040 I FIXTURE : 夹具 B 15:34:05 read key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b fdSeekable=try readMs=0"
     },
     {
       "name": "两个 App 已重装",
@@ -48,6 +48,6 @@
   ],
   "notes": "共享库的可用性不依赖下载它的那个 App 是否还装着。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-27 01:11:20.199  5951  5951 I FIXTURE : 夹具 B 01:11:20 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.4\n11-27 01:11:20.332  5951  8751 I FIXTURE : 夹具 B 01:11:20 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:11:20.608  5951  5951 I FIXTURE : 夹具 B 01:11:20 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.4\n11-27 01:11:20.710  5951  8751 I FIXTURE : 夹具 B 01:11:20 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:11:24.390  5951  8751 I FIXTURE : 夹具 B 01:11:24 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try\n11-27 01:11:28.075  5951  8751 I FIXTURE : 夹具 B 01:11:28 read key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b fdSeekable=try\n11-27 01:11:32.866  6349  6349 I FIXTURE : 夹具 A 01:11:32 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:11:32.916  6349  9344 I FIXTURE : 夹具 A 01:11:32 open selection=Auto status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate\n11-27 01:11:33.313  6349  6349 I FIXTURE : 夹具 A 01:11:33 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:11:33.321  6349  9344 I FIXTURE : 夹具 A 01:11:33 open selection=Auto status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate\n11-27 01:11:44.381  6349  6349 I FIXTURE : 夹具 A 01:11:44 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n11-27 01:11:44.535  6349  9344 I FIXTURE : 夹具 A 01:11:44 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    "fixture-logcat": "--------- beginning of main\n11-27 15:33:57.164  6395  6395 I FIXTURE : 夹具 B 15:33:57 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.5\n11-27 15:33:57.295  6395  9040 I FIXTURE : 夹具 B 15:33:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 15:33:57.503  6395  6395 I FIXTURE : 夹具 B 15:33:57 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.5\n11-27 15:33:57.588  6395  9040 I FIXTURE : 夹具 B 15:33:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 15:34:01.358  6395  9040 I FIXTURE : 夹具 B 15:34:01 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1\n11-27 15:34:05.129  6395  9040 I FIXTURE : 夹具 B 15:34:05 read key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b fdSeekable=try readMs=0\n11-27 15:34:09.799  6724  6724 I FIXTURE : 夹具 A 15:34:09 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 15:34:09.874  6724  9516 I FIXTURE : 夹具 A 15:34:09 open selection=Auto status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate\n11-27 15:34:10.273  6724  6724 I FIXTURE : 夹具 A 15:34:10 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 15:34:10.283  6724  9516 I FIXTURE : 夹具 A 15:34:10 open selection=Auto status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate\n11-27 15:34:21.429  6724  6724 I FIXTURE : 夹具 A 15:34:21 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n11-27 15:34:21.555  6724  9516 I FIXTURE : 夹具 A 15:34:21 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
   }
 }

@@ -1,34 +1,34 @@
 {
   "case": "A25",
   "title": "诊断探针",
-  "startedAt": "2026-11-27T02:06:01+0800",
-  "finishedAt": "2026-11-27T02:06:13+0800",
+  "startedAt": "2026-11-27T15:54:58+0800",
+  "finishedAt": "2026-11-27T15:55:11+0800",
   "passed": true,
   "checks": [
     {
       "name": "探针已运行",
       "ok": true,
-      "detail": "11-27 02:06:11.224  8132  9165 I MANAGER : 02:06:11 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true"
+      "detail": "11-27 15:55:06.933 19391 20913 I MANAGER : 15:55:06 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true"
     },
     {
       "name": "报告已写出",
       "ok": true,
-      "detail": "/data/user/0/com.modelshelf.manager/files/diagnostics/report-1795716371224.json"
+      "detail": "/data/user/0/com.modelshelf.manager/files/diagnostics/report-1795766106933.json"
     },
     {
       "name": "探针判定 writable",
       "ok": true,
-      "detail": "11-27 02:06:11.224  8132  9165 I MANAGER : 02:06:11 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true"
+      "detail": "11-27 15:55:06.933 19391 20913 I MANAGER : 15:55:06 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true"
     },
     {
       "name": "探针判定 seekable",
       "ok": true,
-      "detail": "11-27 02:06:11.224  8132  9165 I MANAGER : 02:06:11 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true"
+      "detail": "11-27 15:55:06.933 19391 20913 I MANAGER : 15:55:06 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true"
     },
     {
       "name": "探针判定 lock",
       "ok": true,
-      "detail": "11-27 02:06:11.224  8132  9165 I MANAGER : 02:06:11 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true"
+      "detail": "11-27 15:55:06.933 19391 20913 I MANAGER : 15:55:06 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true"
     },
     {
       "name": "报告含 probe 段",
@@ -63,6 +63,6 @@
   ],
   "notes": "探针覆盖写入/随机访问/加锁/API/ABI，ID 可跨次比对，报告不含真实路径。",
   "logs": {
-    "manager-logcat": "--------- beginning of main\n11-27 02:06:04.036  8132  8132 I MANAGER : 02:06:04 start sdk=0.1.0-beta.4 pkg=com.modelshelf.manager\n11-27 02:06:04.402  8132  8132 I MANAGER : 02:06:04 start sdk=0.1.0-beta.4 pkg=com.modelshelf.manager\n11-27 02:06:05.417  8132  9165 I MANAGER : 02:06:05 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 02:06:05.632  8132  9164 I MANAGER : 02:06:05 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 02:06:05.696  8132  9167 I MANAGER : 02:06:05 列表 3 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 02:06:05.995  8132  9165 I MANAGER : 02:06:05 列表 3 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 02:06:11.216  8132  9165 I MANAGER : 02:06:11 诊断：3 个包 / 0 条发现 / 共享 618729984 字节 / 缓存 0 字节\n11-27 02:06:11.217  8132  9165 I MANAGER : 02:06:11 遥测 本地 0 条（默认不外发）\n11-27 02:06:11.219  8132  9165 I MANAGER : 02:06:11 诊断包 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-27 02:06:11.220  8132  9165 I MANAGER : 02:06:11 诊断包 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-27 02:06:11.222  8132  9165 I MANAGER : 02:06:11 诊断包 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 02:06:11.224  8132  9165 I MANAGER : 02:06:11 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true\n11-27 02:06:11.230  8132  9165 I MANAGER : 02:06:11 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795716371224.json\n11-27 02:06:15.100  8132  9165 I MANAGER : 02:06:15 诊断：3 个包 / 0 条发现 / 共享 618729984 字节 / 缓存 0 字节\n11-27 02:06:15.100  8132  9165 I MANAGER : 02:06:15 遥测 本地 0 条（默认不外发）\n11-27 02:06:15.101  8132  9165 I MANAGER : 02:06:15 诊断包 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-27 02:06:15.101  8132  9165 I MANAGER : 02:06:15 诊断包 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-27 02:06:15.102  8132  9165 I MANAGER : 02:06:15 诊断包 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 02:06:15.103  8132  9165 I MANAGER : 02:06:15 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true\n11-27 02:06:15.108  8132  9165 I MANAGER : 02:06:15 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795716375104.json"
+    "manager-logcat": "--------- beginning of main\n11-27 15:54:58.893 19391 19391 I MANAGER : 15:54:58 start sdk=0.1.0-beta.5 pkg=com.modelshelf.manager\n11-27 15:54:59.169 19391 19391 I MANAGER : 15:54:59 start sdk=0.1.0-beta.5 pkg=com.modelshelf.manager\n11-27 15:55:00.197 19391 20914 I MANAGER : 15:55:00 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 15:55:00.415 19391 20913 I MANAGER : 15:55:00 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 15:55:00.496 19391 20915 I MANAGER : 15:55:00 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 15:55:00.837 19391 20913 I MANAGER : 15:55:00 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 15:55:06.920 19391 20913 I MANAGER : 15:55:06 诊断：3 个包 / 0 条发现 / 共享 618729984 字节 / 缓存 0 字节\n11-27 15:55:06.929 19391 20913 I MANAGER : 15:55:06 遥测 本地 0 条（默认不外发）\n11-27 15:55:06.930 19391 20913 I MANAGER : 15:55:06 诊断包 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-27 15:55:06.930 19391 20913 I MANAGER : 15:55:06 诊断包 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-27 15:55:06.931 19391 20913 I MANAGER : 15:55:06 诊断包 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 15:55:06.933 19391 20913 I MANAGER : 15:55:06 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true\n11-27 15:55:06.938 19391 20913 I MANAGER : 15:55:06 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795766106933.json\n11-27 15:55:10.583 19391 20913 I MANAGER : 15:55:10 诊断：3 个包 / 0 条发现 / 共享 618729984 字节 / 缓存 0 字节\n11-27 15:55:10.594 19391 20913 I MANAGER : 15:55:10 遥测 本地 0 条（默认不外发）\n11-27 15:55:10.595 19391 20913 I MANAGER : 15:55:10 诊断包 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-27 15:55:10.595 19391 20913 I MANAGER : 15:55:10 诊断包 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-27 15:55:10.596 19391 20913 I MANAGER : 15:55:10 诊断包 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 15:55:10.597 19391 20913 I MANAGER : 15:55:10 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true\n11-27 15:55:10.603 19391 20913 I MANAGER : 15:55:10 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795766110597.json"
   }
 }

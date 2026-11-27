@@ -28,3 +28,13 @@
 - ✅ 来源目录已删除 — 11-27 01:35:17.233 22620 23919 I MANAGER : 01:35:17 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true
 - ✅ 设备上私有旧目录消失 — ls: files/legacy-model: No such file or directory
 - ✅ 共享库出现 READY — /storage/emulated/0/Documents/ModelLibrary/packages/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/ready.json
+
+## A32 私有旧副本迁移并删除来源 · 通过
+
+- ✅ 私有旧布局就绪 — ['manifest.json', 'config.json', 'weights.bin']
+- ✅ 切到私有来源 — 11-27 15:57:56.849 22207 22207 I MANAGER : 15:57:56 导入来源 切换 private=true
+- ✅ 开启导入后删旧副本 — 11-27 15:57:59.596 22207 22207 I MANAGER : 15:57:59 导入后删旧副本 true
+- ✅ 导入成功 — 11-27 15:58:07.032 22207 23483 I MANAGER : 15:58:07 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true
+- ✅ 来源目录已删除 — 11-27 15:58:07.032 22207 23483 I MANAGER : 15:58:07 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true
+- ✅ 设备上私有旧目录消失 — ls: files/legacy-model: No such file or directory
+- ✅ 共享库出现 READY — /storage/emulated/0/Documents/ModelLibrary/packages/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/ready.json

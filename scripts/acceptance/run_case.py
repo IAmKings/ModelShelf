@@ -566,7 +566,11 @@ def a34() -> None:
 def a36() -> None:
     """A16 的另一半：只能吃路径的引擎，靠本 App 兼容缓存拿到私有路径，第二次命中复用。"""
     c = Case("A36", "路径引擎兼容缓存（A16 另一半）")
-    shell("run-as com.modelshelf.fixture.alpha rm -rf files/model-cache")
+    run_as_ok = "uid=" in shell("run-as com.modelshelf.fixture.alpha id 2>&1")
+    if run_as_ok:
+        shell("run-as com.modelshelf.fixture.alpha rm -rf files/model-cache")
+    else:
+        c.note("release 构建不可 run-as", "跳过清缓存与目录占用断言，只验复用与按路径可读")
     shared_before = du(SHARED)
     opened = start_fixture(PKG_A, "夹具 A")
     c.check("夹具 A 可用", "status=AVAILABLE" in opened, opened)
@@ -574,13 +578,17 @@ def a36() -> None:
     mark = mark_log("FIXTURE")
     tap("路径引擎读150MB")
     cache1 = wait_new_log("FIXTURE", "pathCache key=asr-streaming", mark, 300)
-    c.check("首次复制出私有副本", cache1 is not None and "reused=false" in cache1, (cache1 or "超时")[:200])
+    if run_as_ok:
+        c.check("首次复制出私有副本", cache1 is not None and "reused=false" in cache1, (cache1 or "超时")[:200])
+    else:
+        c.check("拿到私有副本（可能命中旧缓存）", cache1 is not None, (cache1 or "超时")[:200])
     read1 = wait_new_log("FIXTURE", "pathRead key=asr-streaming result=OK", mark, 300)
     c.check("按路径读到 1MiB", read1 is not None and "readBytes=1048576" in read1, (read1 or "超时")[:200])
 
-    cache_dir = shell("run-as com.modelshelf.fixture.alpha du -sk files/model-cache 2>/dev/null").split()
-    cache_kib = int(cache_dir[0]) if cache_dir and cache_dir[0].isdigit() else -1
-    c.check("缓存占用接近 150MB", 140 * 1024 <= cache_kib <= 175 * 1024, f"{cache_kib} KiB")
+    if run_as_ok:
+        cache_dir = shell("run-as com.modelshelf.fixture.alpha du -sk files/model-cache 2>/dev/null").split()
+        cache_kib = int(cache_dir[0]) if cache_dir and cache_dir[0].isdigit() else -1
+        c.check("缓存占用接近 150MB", 140 * 1024 <= cache_kib <= 175 * 1024, f"{cache_kib} KiB")
 
     mark2 = mark_log("FIXTURE")
     tap("路径引擎读150MB")
@@ -835,7 +843,8 @@ def a06() -> None:
 def a07() -> None:
     """两个 App 同时 ensure 同一个缺失包：只有一次真实传输，只有一份产物。"""
     c = Case("A07", "跨进程并发下载")
-    shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR}")
+    # 前置：包与暂存都要清，否则会从上次的 15.7MB 断点续传，服务端自然少送。
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR} {SHARED}/staging/{DIGEST_ASR}")
     server_fault("none")
 
     stop(PKG_A); stop(PKG_B); logcat_clear()

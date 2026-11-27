@@ -1,34 +1,43 @@
 {
   "case": "A35",
   "title": "匿名遥测",
-  "startedAt": "2026-11-27T01:44:22+0800",
-  "finishedAt": "2026-11-27T01:44:29+0800",
+  "startedAt": "2026-11-27T16:00:46+0800",
+  "finishedAt": "2026-11-27T16:00:52+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 可用",
       "ok": true,
-      "detail": "11-27 01:44:24.873 28559 31006 I FIXTURE : 夹具 A 01:44:24 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-27 16:00:47.217 23543 25039 I FIXTURE : 夹具 A 16:00:47 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    },
+    {
+      "name": "默认不落盘",
+      "ok": true,
+      "detail": "ls: files/modelshelf-telemetry: No such file or directory"
     },
     {
       "name": "遥测可开启并产生事件",
       "ok": true,
-      "detail": "11-27 01:44:29.912 28559 31006 I FIXTURE : 夹具 A 01:44:29 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34"
+      "detail": "11-27 16:00:51.296 23543 25039 I FIXTURE : 夹具 A 16:00:51 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.5,34"
     },
     {
       "name": "事件不含 URI/包名/路径",
       "ok": true,
-      "detail": "11-27 01:44:29.912 28559 31006 I FIXTURE : 夹具 A 01:44:29 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34"
+      "detail": "11-27 16:00:51.296 23543 25039 I FIXTURE : 夹具 A 16:00:51 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.5,34"
     },
     {
       "name": "样本字段可控",
       "ok": true,
-      "detail": "11-27 01:44:29.912 28559 31006 I FIXTURE : 夹具 A 01:44:29 telemetry sample=ensure:21fcd133aaa4:OK:66048"
+      "detail": "11-27 16:00:51.297 23543 25039 I FIXTURE : 夹具 A 16:00:51 telemetry sample=ensure:21fcd133aaa4:OK:66048"
+    },
+    {
+      "name": "自检后已清空",
+      "ok": true,
+      "detail": "无文件"
     }
   ],
   "notes": "",
   "logs": {
-    "release 构建不可 run-as": "文件系统两项断言跳过，以 logcat 证据为准",
-    "fixture-logcat": "--------- beginning of main\n11-27 01:44:24.746 28559 28559 I FIXTURE : 夹具 A 01:44:24 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:44:24.873 28559 31006 I FIXTURE : 夹具 A 01:44:24 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:44:24.887 28559 28559 I FIXTURE : 夹具 A 01:44:24 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.4\n11-27 01:44:24.984 28559 31006 I FIXTURE : 夹具 A 01:44:24 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 01:44:29.912 28559 31006 I FIXTURE : 夹具 A 01:44:29 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.4,34\n11-27 01:44:29.912 28559 31006 I FIXTURE : 夹具 A 01:44:29 telemetry sample=ensure:21fcd133aaa4:OK:66048"
+    "fixture-logcat": "--------- beginning of main\n11-27 16:00:47.101 23543 23543 I FIXTURE : 夹具 A 16:00:47 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 16:00:47.217 23543 25039 I FIXTURE : 夹具 A 16:00:47 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 16:00:47.435 23543 23543 I FIXTURE : 夹具 A 16:00:47 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 16:00:47.532 23543 25039 I FIXTURE : 夹具 A 16:00:47 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 16:00:51.296 23543 25039 I FIXTURE : 夹具 A 16:00:51 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.5,34\n11-27 16:00:51.297 23543 25039 I FIXTURE : 夹具 A 16:00:51 telemetry sample=ensure:21fcd133aaa4:OK:66048"
   }
 }
