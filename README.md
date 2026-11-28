@@ -94,5 +94,5 @@ python3 scripts/verify_public_api.py              # 公开 API 与基线比对
 - [PRD v1.0](docs/Android_Shared_Model_Library_PRD_v1.0.md)
 - [SDK 公开 API 契约](docs/api_contract_v0.1.0.md)
 - [验收索引](docs/acceptance/README.md)
-- [PRD 完成情况](docs/prd_completion_v0.1.0-beta.6.md)
+- [PRD 完成情况](docs/prd_completion_v0.1.0-beta.7.md)
 - [开工输入清单](docs/inputs_request_v0.1.0.md)（§9.1 五项，外部输入待业务方给齐）

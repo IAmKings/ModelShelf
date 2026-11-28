@@ -1,3 +1,5 @@
+> 已被 [docs/prd_completion_v0.1.0-beta.7.md](prd_completion_v0.1.0-beta.7.md) 取代（beta.7 补 CI/自动发布与 A38，外部输入缺口标为 4/5）。以下为历史快照。
+
 # PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.6）
 
 对照文档：`docs/Android_Shared_Model_Library_PRD_v1.0.md`。
