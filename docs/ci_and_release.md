@@ -61,3 +61,23 @@ bash scripts/package_release.sh v0.1.0-beta.6
   两者都通过同一套 `check`。
 - **模型资产**：`models/` 是本地生成的合成/真实模型，已 gitignore；CI 不需要它们，
   验收用例在真机上另行准备。
+
+## 消费方要求（实测）
+
+| 项 | 要求 | 说明 |
+| --- | --- | --- |
+| JDK | 21 | 与构建流水线一致 |
+| compileSdk | 37.1 | Compose BOM 2026.11 与 AAR 元数据都要求 37.1 |
+| Kotlin | 2.4.21 | SDK 元数据版本 2.4.0；AGP 9 默认 2.2.0 读不了 |
+| AGP | 8.13+ 或 9.5.2 | 8.x 需显式 apply Kotlin 插件；9.x 走内置 Kotlin |
+| 依赖 | `kotlinx-coroutines-android:1.11.0` | AAR 不带传递依赖 |
+
+AGP 9 提 Kotlin 版本的写法（不用 apply 插件）：
+
+```kotlin
+buildscript { dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") } }
+```
+
+已在独立工程（`compileSdk 37.1` + AGP 9.5.2 + JDK 21）实测：引用 Release 里的
+`modelshelf-sdk-*.aar` 与 `modelshelf-core-*.jar` 后 `assembleDebug` 通过，
+`ModelLibrarySdk.open` / `LibraryOpen` / `TransferPolicy` 可直接调用。

@@ -2,7 +2,7 @@
 
 共享模型库：把大模型下载一次，放到用户授权的共享目录里，让多个不同签名的 Android App
 读同一份实体。需求与验收口径见 [PRD](docs/Android_Shared_Model_Library_PRD_v1.0.md)，
-当前交付为 `v0.1.0-beta.6`。
+当前交付为 `v0.1.0-beta.7`。
 
 [![ci](https://github.com/IAmKings/ModelShelf/actions/workflows/ci.yml/badge.svg)](https://github.com/IAmKings/ModelShelf/actions/workflows/ci.yml)
 
@@ -26,8 +26,8 @@
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation(files("libs/modelshelf-sdk-0.1.0-beta.6.aar"))
-    implementation(files("libs/modelshelf-core-0.1.0-beta.6.jar"))
+    implementation(files("libs/modelshelf-sdk-0.1.0-beta.7.aar"))
+    implementation(files("libs/modelshelf-core-0.1.0-beta.7.jar"))
     // SDK 的协程依赖需要业务侧显式声明（AAR 不带传递依赖）
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
@@ -45,13 +45,28 @@ when (open) {
 ### 方式二：发布到本机 Maven 仓库
 
 ```bash
-./gradlew :core:publishToMavenLocal :sdk:publishToMavenLocal -PmodelshelfVersionName=0.1.0-beta.6
+./gradlew :core:publishToMavenLocal :sdk:publishToMavenLocal -PmodelshelfVersionName=0.1.0-beta.7
 ```
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("com.modelshelf:modelshelf-sdk:0.1.0-beta.6") }
+dependencies { implementation("com.modelshelf:modelshelf-sdk:0.1.0-beta.7") }
 ```
+
+> **Kotlin 版本要求**：SDK 用 Kotlin 2.4.21 编译，class 元数据版本 2.4.0。
+> AGP 9 的内置 Kotlin 默认是 2.2.0，直接引用会报
+> `Module was compiled with an incompatible version of Kotlin`。在根 `build.gradle.kts` 里把
+> Kotlin 插件版本提上去即可（实测 AGP 9.5.2 + compileSdk 37.1 + JDK 21 构建通过）：
+>
+> ```kotlin
+> // 根 build.gradle.kts，不需要 apply 到模块
+> buildscript {
+>     repositories { google(); mavenCentral() }
+>     dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") }
+> }
+> ```
+>
+> 若接入方仍在 AGP 8.x，直接 apply `org.jetbrains.kotlin.android` 2.4.21 即可，无需上面这段。
 
 公开 API 只在补丁版本里新增、不改签名，基线见 [docs/api/public_api.txt](docs/api/public_api.txt)，
 接入方可以用 `python3 scripts/verify_public_api.py --aar <aar>` 自查。
