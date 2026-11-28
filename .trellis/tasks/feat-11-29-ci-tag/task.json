@@ -1,6 +1,6 @@
 {
   "title": "CI 与 tag 自动发布流水线",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
