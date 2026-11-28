@@ -304,6 +304,28 @@ open class FixtureActivity : ComponentActivity() {
      * 供 A36 与真实模型的测量表对照。
      */
     /**
+     * 验证「按体积自动决定是否缓存」的默认策略：
+     * 小模型应 Disabled，大模型（239MB）在空间充足时应 Ready。
+     */
+    private fun defaultCacheCheck() = scope.io {
+        val lib = library ?: return@io log("defaultCache skipped reason=library_closed")
+        listOf("smoke-tiny", "sensevoice").forEach { key ->
+            val entry = fetchIndexEntry(key)
+            if (entry == null) {
+                log("defaultCache key=$key result=SKIPPED reason=no_index")
+                return@forEach
+            }
+            when (val result = lib.cache(entry.ref)) {
+                is CacheResult.Disabled -> log("defaultCache key=$key result=Disabled")
+                is CacheResult.Ready -> log(
+                    "defaultCache key=$key result=Ready bytes=${result.bytes} reused=${result.reused} path=${result.path}",
+                )
+                is CacheResult.Failed -> log("defaultCache key=$key result=Failed code=${result.error.code}")
+            }
+        }
+    }
+
+    /**
      * §9.1 第五项：真实引擎（ONNX Runtime）的冷/热加载测量。
      * 冷 = 本进程第一次建 session；热 = 紧接着再建一次（页缓存已热）。
      * 两种取数方式各测一遍：FD 直读（读进内存再建 session）与兼容缓存（复制一次后按路径建 session）。
@@ -727,6 +749,10 @@ open class FixtureActivity : ComponentActivity() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = { measureRealEngine("vad-silero") }, modifier = Modifier.weight(1f)) { Text("引擎测小模型") }
                 Button(onClick = { measureRealEngine("sensevoice") }, modifier = Modifier.weight(1f)) { Text("引擎测239MB") }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = ::defaultCacheCheck, modifier = Modifier.weight(1f)) { Text("默认缓存判定") }
             }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

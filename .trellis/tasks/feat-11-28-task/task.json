@@ -1,6 +1,6 @@
 {
   "title": "真实引擎冷热倍率测量",
-  "status": "planning",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",

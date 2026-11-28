@@ -64,6 +64,12 @@ interface ModelLibrary {
      * 默认 [CachePolicy.Disabled]：一个字节都不写。打开后同一内容只复制一次，
      * 之后命中直接返回路径（`reused = true`）。
      */
+    /**
+     * 按体积自动决定是否缓存（见 [CachePolicy.forModel]）：大于 64 MiB 且空间够才复制，
+     * 上限取「2 × 模型字节」与「可用空间 10%」的较小者。需要精确控制时用下面的重载。
+     */
+    fun cache(ref: ModelRef): CacheResult = CacheResult.Disabled
+
     fun cache(ref: ModelRef, policy: CachePolicy = CachePolicy.Disabled): CacheResult = CacheResult.Disabled
 
     suspend fun import(

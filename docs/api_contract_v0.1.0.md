@@ -70,3 +70,10 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 - `DiagnosticReport` 新增 `sharedBytes`（共享库已发布包总字节）与 `cacheBytes`（本 App 兼容缓存占用），默认值 0，旧调用方无需改动。
 - `CachePolicy.isFresh(lastUsedAtMillis, nowMillis)`：TTL 判定成为公开纯函数；`ModelCache` 命中条件变为「contentId 一致 + 未过 TTL + 每个缓存文件大小与清单一致」，命中失败会重建而不是信任旧副本。
 - 路径引擎通路：`ModelLibrary.cache(ref, CachePolicy(enabled = true, …))` 返回 `CacheResult.Ready(path, bytes, reused)`，`path` 指向私有 `model-cache/<digest>/payload/`，可直接交给只认文件路径的引擎；默认仍关闭。
+
+### beta.5 之后的增量（只增不改）
+
+- `ModelLibrary.cache(ref)` 新重载：按体积自动决定是否缓存。规则见 `CachePolicy.forModel(modelBytes, availableBytes)`：
+  模型 > 64 MiB 且可用空间十分之一装得下一个模型时开启，上限 `min(2 × 模型字节, 可用空间 × 10%)`，TTL 7 天；
+  否则返回 `CacheResult.Disabled`，一个字节都不写。原 `cache(ref, policy)` 行为不变，显式策略优先。
+- 依据：`docs/engine_measurement_v0.1.0.md`（ONNX Runtime 1.29.0，silero-vad 1.8MB 与 sensevoice 239MB 的冷/热实测）。

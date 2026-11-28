@@ -26,7 +26,33 @@ data class CachePolicy(
         const val DEFAULT_MAX_BYTES: Long = 512L * 1024 * 1024
         const val DEFAULT_TTL_MILLIS: Long = 7L * 24 * 60 * 60 * 1000
 
+        /** 小于这个体积的模型不复制：测量表显示小模型的直读与缓存同量级。 */
+        const val DEFAULT_MIN_CACHEABLE_BYTES: Long = 64L * 1024 * 1024
+
+        /** 最多占用可用空间的十分之一。 */
+        const val DEFAULT_AVAILABLE_SHARE: Double = 0.1
+
         val Disabled: CachePolicy = CachePolicy(enabled = false)
+
+        /**
+         * 按体积给出默认策略（对应 `docs/engine_measurement_v0.1.0.md` 的结论）：
+         * - 模型大于 [DEFAULT_MIN_CACHEABLE_BYTES]（默认 64 MiB）才开启；
+         * - 上限 = `min(2 × 模型字节, 可用空间 × 10%)`，且不得小于一个模型；
+         * - TTL 7 天。
+         *
+         * 空间不足一个模型时返回 [Disabled]，宁可不缓存也不做「复制到一半失败」。
+         */
+        fun forModel(
+            modelBytes: Long,
+            availableBytes: Long,
+            ttlMillis: Long = DEFAULT_TTL_MILLIS,
+        ): CachePolicy {
+            if (modelBytes <= DEFAULT_MIN_CACHEABLE_BYTES || availableBytes <= 0) return Disabled
+            val share = (availableBytes * DEFAULT_AVAILABLE_SHARE).toLong()
+            val cap = minOf(modelBytes * 2, share)
+            if (cap < modelBytes) return Disabled
+            return CachePolicy(enabled = true, maxBytes = cap, ttlMillis = ttlMillis)
+        }
     }
 }
 

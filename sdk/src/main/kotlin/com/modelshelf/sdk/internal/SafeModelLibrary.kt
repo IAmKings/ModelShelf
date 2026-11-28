@@ -213,6 +213,17 @@ internal class SafeModelLibrary(
         return result
     }
 
+    override fun cache(ref: ModelRef): CacheResult = withIo {
+        val details = details(ref)
+        val bytes = details?.totalBytes
+        if (details == null || bytes == null) {
+            CacheResult.Failed(LibraryError.of(ErrorCode.MODEL_MISSING, "模型未发布：$ref"))
+        } else {
+            val policy = CachePolicy.forModel(bytes, store.availableBytes() ?: 0L)
+            cache(ref, policy)
+        }
+    }
+
     override fun cache(ref: ModelRef, policy: CachePolicy): CacheResult = withIo {
         val state = query(ref)
         if (state !is PackageState.Ready) {
