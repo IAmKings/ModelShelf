@@ -1,19 +1,19 @@
 {
   "case": "A29",
   "title": "下载队列",
-  "startedAt": "2026-11-27T15:56:08+0800",
-  "finishedAt": "2026-11-27T15:57:16+0800",
+  "startedAt": "2026-11-28T17:43:42+0800",
+  "finishedAt": "2026-11-28T17:44:48+0800",
   "passed": true,
   "checks": [
     {
       "name": "第一项开始",
       "ok": true,
-      "detail": "11-27 15:56:21.735 21229 22153 I MANAGER : 15:56:21 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）"
+      "detail": "11-28 17:43:55.875 30068 32057 I MANAGER : 17:43:55 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）"
     },
     {
       "name": "第二项进入队列",
       "ok": true,
-      "detail": "11-27 15:56:29.595 21229 22154 I MANAGER : 15:56:29 队列 加入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c position=1 bytes=66048"
+      "detail": "11-28 17:44:04.602 30068 32053 I MANAGER : 17:44:04 队列 加入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c position=1 bytes=66048"
     },
     {
       "name": "排队期间不下载第二项",
@@ -23,17 +23,17 @@
     {
       "name": "第一项完成",
       "ok": true,
-      "detail": "11-27 15:57:12.021 21229 22171 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0"
+      "detail": "11-28 17:44:45.860 30068 32117 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0"
     },
     {
       "name": "队列自动开始下一项",
       "ok": true,
-      "detail": "11-27 15:57:12.885 21229 22171 I MANAGER : 15:57:12 队列 开始 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c remaining=0"
+      "detail": "11-28 17:44:46.025 30068 32117 I MANAGER : 17:44:46 队列 开始 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c remaining=0"
     },
     {
       "name": "第二项完成",
       "ok": true,
-      "detail": "11-27 15:57:15.098 21229 22172 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0"
+      "detail": "11-28 17:44:48.142 30068 32707 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0"
     }
   ],
   "notes": "",

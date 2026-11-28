@@ -147,3 +147,33 @@
 - ✅ 暂存区已清理 — staging: ''
 
 把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。
+
+## A09 服务端故障处理 · 通过
+
+- ✅ 服务器忽略 Range 回 200 → Ready — 11-28 16:46:24.670 17671 19688 I FIXTURE : 夹具 A 16:46:24 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2076
+- ✅ 产物完整
+- ✅ 服务器回 416 → Ready — 11-28 16:46:31.491 18826 19858 I FIXTURE : 夹具 A 16:46:31 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1907
+- ✅ 产物完整
+- ✅ 断点数据已落盘 — 暂存 20025344 字节
+- ✅ 206 起点不符 → Failed — 11-28 16:47:17.879 19741 20447 I FIXTURE : 夹具 A 16:47:17 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=Content-Range 起点不符：期望 19922944，实际 bytes 19918848-52428799/52428800
+- ✅ 没有留下 READY
+- ✅ 内容与清单不符 → Failed — 11-28 16:47:40.533 19911 20602 I FIXTURE : 夹具 A 16:47:40 ensure key=asr-streaming result=Failed code=HASH_MISMATCH message=文件 decoder.onnx 摘要不符：期望 eabf698bc1bd17c210595f1bbfee5f2874b30d0b71d74f0a285853285a5e38c8 实际 8acbbd23c65690a89c5fe79471a1142bbcc4ed28ec4e2ec42171fad308b0e28f
+- ✅ 没有留下 READY
+- ✅ 暂存区已清理 — staging: ''
+
+把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。
+
+## A09 服务端故障处理 · 通过
+
+- ✅ 服务器忽略 Range 回 200 → Ready — 11-28 17:29:10.424 15379 17422 I FIXTURE : 夹具 A 17:29:10 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1834
+- ✅ 产物完整
+- ✅ 服务器回 416 → Ready — 11-28 17:29:18.464 16453 17600 I FIXTURE : 夹具 A 17:29:18 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1793
+- ✅ 产物完整
+- ✅ 断点数据已落盘 — 暂存 20025344 字节
+- ✅ 206 起点不符 → Failed — 11-28 17:30:05.930 17478 18140 I FIXTURE : 夹具 A 17:30:05 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=Content-Range 起点不符：期望 19931083，实际 bytes 19926987-52428799/52428800
+- ✅ 没有留下 READY
+- ✅ 内容与清单不符 → Failed — 11-28 17:30:27.283 17655 18303 I FIXTURE : 夹具 A 17:30:27 ensure key=asr-streaming result=Failed code=HASH_MISMATCH message=文件 decoder.onnx 摘要不符：期望 eabf698bc1bd17c210595f1bbfee5f2874b30d0b71d74f0a285853285a5e38c8 实际 8acbbd23c65690a89c5fe79471a1142bbcc4ed28ec4e2ec42171fad308b0e28f
+- ✅ 没有留下 READY
+- ✅ 暂存区已清理 — staging: ''
+
+把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。

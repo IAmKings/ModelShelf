@@ -64,3 +64,25 @@
 - ✅ 进度在 0 与总量之间 — 11-27 15:55:28.466 20745 21370 I MANAGER : 15:55:28 progresses count=1 embedding-large@1 url=ff5db9280bd6 11534336/461373440 age=9s
 - ✅ 详情含清单信息 — 11-27 15:55:41.750 20745 21370 I MANAGER : 15:55:41 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795765876341 verifiedAt=1795765880984 staging=0 fingerprint=b2cd869507d2
 - ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 未通过
+
+- ✅ 点到可暂停下载按钮 — 等不到可点击文本：下载440MB可暂停
+- ❌ 夹具 A 已开始写暂存
+- ❌ 暂停落检查点 — 超时
+- ✅ 管理 App 读到进度 — 11-28 17:12:12.699  6570  8546 I MANAGER : 17:12:12 progresses count=0
+- ❌ 进度属于 embedding-large — 11-28 17:12:12.699  6570  8546 I MANAGER : 17:12:12 progresses count=0
+- ❌ 进度在 0 与总量之间 — 11-28 17:12:12.699  6570  8546 I MANAGER : 17:12:12 progresses count=0
+- ✅ 详情含清单信息 — 11-28 17:12:27.035  6570  8546 I MANAGER : 17:12:27 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795856163860 verifiedAt=1795856168251 staging=0 fingerprint=aee45da1a4e9
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2004)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-28 17:42:51.790 26801 29967 I FIXTURE : 夹具 A 17:42:51 ensure key=embedding-large result=Paused bytes=12582912/461373440
+- ✅ 管理 App 读到进度 — 11-28 17:43:00.096 29104 30513 I MANAGER : 17:43:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s
+- ✅ 进度属于 embedding-large — 11-28 17:43:00.096 29104 30513 I MANAGER : 17:43:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s
+- ✅ 进度在 0 与总量之间 — 11-28 17:43:00.096 29104 30513 I MANAGER : 17:43:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s
+- ✅ 详情含清单信息 — 11-28 17:43:14.212 29104 30513 I MANAGER : 17:43:14 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795858699826 verifiedAt=1795858703496 staging=0 fingerprint=e1aeac40bf2b
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑

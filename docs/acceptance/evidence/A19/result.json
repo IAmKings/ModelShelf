@@ -1,24 +1,24 @@
 {
   "case": "A19",
   "title": "诊断与清理",
-  "startedAt": "2026-11-27T15:51:22+0800",
-  "finishedAt": "2026-11-27T15:51:31+0800",
+  "startedAt": "2026-11-28T17:38:24+0800",
+  "finishedAt": "2026-11-28T17:38:34+0800",
   "passed": true,
   "checks": [
     {
       "name": "诊断已运行",
       "ok": true,
-      "detail": "11-27 15:51:30.363 17613 18877 I MANAGER : 15:51:30 诊断：3 个包 / 0 条发现 / 共享 618729984 字节 / 缓存 0 字节"
+      "detail": "11-28 17:38:32.894 23245 25695 I MANAGER : 17:38:32 诊断：5 个包 / 0 条发现 / 共享 859771347 字节 / 缓存 0 字节"
     },
     {
       "name": "报告已写出",
       "ok": true,
-      "detail": "11-27 15:51:30.375 17613 18877 I MANAGER : 15:51:30 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795765890369.json"
+      "detail": "11-28 17:38:32.918 23245 25695 I MANAGER : 17:38:32 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795858712912.json"
     },
     {
       "name": "报告不含 content:// 原文",
       "ok": true,
-      "detail": "1520 字节"
+      "detail": "2022 字节"
     },
     {
       "name": "报告不含 /storage/ 路径原文",
@@ -43,7 +43,7 @@
   ],
   "notes": "诊断报告只含不透明标识与计数，可以直接外发；验收产生的临时目录都能清掉。",
   "logs": {
-    "报告已从私有目录读出": "1520 字节",
-    "manager-logcat": "--------- beginning of main\n11-27 15:51:22.457 17613 17613 I MANAGER : 15:51:22 start sdk=0.1.0-beta.5 pkg=com.modelshelf.manager\n11-27 15:51:22.715 17613 17613 I MANAGER : 15:51:22 start sdk=0.1.0-beta.5 pkg=com.modelshelf.manager\n11-27 15:51:23.841 17613 18846 I MANAGER : 15:51:23 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 15:51:24.035 17613 18847 I MANAGER : 15:51:24 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-27 15:51:24.230 17613 18845 I MANAGER : 15:51:24 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 15:51:24.500 17613 18877 I MANAGER : 15:51:24 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 15:51:30.363 17613 18877 I MANAGER : 15:51:30 诊断：3 个包 / 0 条发现 / 共享 618729984 字节 / 缓存 0 字节\n11-27 15:51:30.364 17613 18877 I MANAGER : 15:51:30 遥测 本地 0 条（默认不外发）\n11-27 15:51:30.365 17613 18877 I MANAGER : 15:51:30 诊断包 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-27 15:51:30.365 17613 18877 I MANAGER : 15:51:30 诊断包 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-27 15:51:30.366 17613 18877 I MANAGER : 15:51:30 诊断包 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-27 15:51:30.368 17613 18877 I MANAGER : 15:51:30 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true\n11-27 15:51:30.375 17613 18877 I MANAGER : 15:51:30 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795765890369.json"
+    "报告已从私有目录读出": "2022 字节",
+    "manager-logcat": "--------- beginning of main\n11-28 17:38:24.893 23245 23245 I MANAGER : 17:38:24 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 17:38:25.165 23245 23245 I MANAGER : 17:38:25 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 17:38:26.756 23245 25616 I MANAGER : 17:38:26 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 17:38:27.019 23245 25617 I MANAGER : 17:38:27 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 17:38:27.421 23245 25616 I MANAGER : 17:38:27 列表 5 项：embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-28 17:38:27.733 23245 25695 I MANAGER : 17:38:27 列表 5 项：embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-28 17:38:32.894 23245 25695 I MANAGER : 17:38:32 诊断：5 个包 / 0 条发现 / 共享 859771347 字节 / 缓存 0 字节\n11-28 17:38:32.906 23245 25695 I MANAGER : 17:38:32 遥测 本地 0 条（默认不外发）\n11-28 17:38:32.908 23245 25695 I MANAGER : 17:38:32 诊断包 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB\n11-28 17:38:32.908 23245 25695 I MANAGER : 17:38:32 诊断包 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB\n11-28 17:38:32.909 23245 25695 I MANAGER : 17:38:32 诊断包 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-28 17:38:32.909 23245 25695 I MANAGER : 17:38:32 诊断包 vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB\n11-28 17:38:32.909 23245 25695 I MANAGER : 17:38:32 诊断包 sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-28 17:38:32.911 23245 25695 I MANAGER : 17:38:32 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true\n11-28 17:38:32.918 23245 25695 I MANAGER : 17:38:32 诊断报告已写入 /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795858712912.json"
   }
 }

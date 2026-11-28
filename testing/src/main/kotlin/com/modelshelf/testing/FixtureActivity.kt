@@ -405,6 +405,8 @@ open class FixtureActivity : ComponentActivity() {
 
         // B) 兼容缓存：复制一次到私有目录，之后按路径建 session（只认路径的引擎走这条）。
         runCatching {
+            // 连调两次：第一次可能真的复制，第二次必定命中；只用第二次的 reused 判定复用。
+            lib.cache(entry.ref, CachePolicy(enabled = true, maxBytes = 1L shl 30))
             val cached = lib.cache(entry.ref, CachePolicy(enabled = true, maxBytes = 1L shl 30))
             if (cached !is CacheResult.Ready) {
                 log("realEngine model=$modelKey mode=cache result=SKIPPED reason=cache_disabled")
@@ -687,7 +689,7 @@ open class FixtureActivity : ComponentActivity() {
     @Composable
     private fun ConsoleScreen() {
         val scroll = rememberScrollState()
-        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Text(text = "$appLabel（$packageName）", style = MaterialTheme.typography.titleLarge)
             Text(text = "SDK ${ModelLibrarySdk.version}　服务端 $SERVER_BASE", fontSize = 12.sp)
             Text(text = "库状态：$statusLine", fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp))
@@ -769,7 +771,7 @@ open class FixtureActivity : ComponentActivity() {
                 text = logs.joinToString("\n"),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
-                modifier = Modifier.padding(top = 12.dp).fillMaxWidth().verticalScroll(scroll),
+                modifier = Modifier.padding(top = 12.dp).fillMaxWidth(),
             )
         }
     }

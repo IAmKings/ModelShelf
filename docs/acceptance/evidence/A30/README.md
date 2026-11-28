@@ -52,3 +52,12 @@
 - ✅ 查询返回 ACCESS_LOST — 11-27 15:57:20.446 21440 22773 I FIXTURE : 夹具 A 15:57:20 accessLost query smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c code=ACCESS_LOST
 - ✅ 进程未崩溃 — 21440
 - ✅ logcat 无 FATAL EXCEPTION — 无崩溃
+
+## A30 运行中撤销授权降级为 ACCESS_LOST · 通过
+
+- ✅ 初始可用 — 11-28 17:44:48.829 30663   373 I FIXTURE : 夹具 A 17:44:48 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 诊断降级为 AUTH_REQUIRED — 11-28 17:44:52.564 30663   373 I FIXTURE : 夹具 A 17:44:52 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST
+- ✅ 诊断给出 ACCESS_LOST 指引 — 11-28 17:44:52.564 30663   373 I FIXTURE : 夹具 A 17:44:52 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST
+- ✅ 查询返回 ACCESS_LOST — 11-28 17:44:52.566 30663   373 I FIXTURE : 夹具 A 17:44:52 accessLost query smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c code=ACCESS_LOST
+- ✅ 进程未崩溃 — 30663
+- ✅ logcat 无 FATAL EXCEPTION — 无崩溃

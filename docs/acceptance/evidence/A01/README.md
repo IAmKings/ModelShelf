@@ -75,3 +75,25 @@
 - ✅ 恢复后重新打开共享库
 
 私有库路径不依赖共享目录；离线读取只碰本地文件。
+
+## A01 私有库离线可用 · 通过
+
+- ✅ 夹具 A 已启动 — 11-28 16:35:46.714 12115 12697 I FIXTURE : 夹具 A 16:35:46 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 切到私有目录成功 — 11-28 16:35:50.578 12115 12697 I FIXTURE : 夹具 A 16:35:50 open selection=AppPrivate status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate
+- ✅ 私有库可下载 — 11-28 16:35:53.762 12115 12697 I FIXTURE : 夹具 A 16:35:53 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=103
+- ✅ 飞行模式下 FD 直读成功 — 11-28 16:35:59.110 12115 12697 I FIXTURE : 夹具 A 16:35:59 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=0
+- ✅ 离线读取零网络
+- ✅ 恢复后重新打开共享库
+
+私有库路径不依赖共享目录；离线读取只碰本地文件。
+
+## A01 私有库离线可用 · 通过
+
+- ✅ 夹具 A 已启动 — 11-28 17:15:58.937  8603 10024 I FIXTURE : 夹具 A 17:15:58 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 切到私有目录成功 — 11-28 17:16:02.801  8603 10024 I FIXTURE : 夹具 A 17:16:02 open selection=AppPrivate status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate
+- ✅ 私有库可下载 — 11-28 17:16:07.061  8603 10024 I FIXTURE : 夹具 A 17:16:07 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=139
+- ✅ 飞行模式下 FD 直读成功 — 11-28 17:16:12.760  8603 10024 I FIXTURE : 夹具 A 17:16:12 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=0
+- ✅ 离线读取零网络
+- ✅ 恢复后重新打开共享库
+
+私有库路径不依赖共享目录；离线读取只碰本地文件。

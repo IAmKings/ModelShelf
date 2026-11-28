@@ -75,3 +75,14 @@
 - ✅ 后台完成下载 — 11-27 16:05:54.463 26314 27036 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0
 - ✅ 包已发布 — ready.json
 - ✅ staging 已清 — -1
+
+## A34 后台传输（前台服务） · 通过
+
+- ✅ 管理 App 可用 — 11-28 17:45:57.066  1932  3874 I MANAGER : 17:45:57 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 服务已接手下载 — 11-28 17:46:08.211  1932  1932 I MANAGER : 后台服务 启动 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c
+- ✅ 退到后台后服务仍在 — 3
+
+- ✅ 后台继续传输 — first=12614656 second=55647232
+- ✅ 后台完成下载 — 11-28 17:48:14.943  1932  4173 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0
+- ✅ 包已发布 — ready.json
+- ✅ staging 已清 — -1

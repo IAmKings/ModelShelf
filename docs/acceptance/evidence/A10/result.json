@@ -1,8 +1,8 @@
 {
   "case": "A10",
   "title": "杀进程不留半成品",
-  "startedAt": "2026-11-27T15:43:13+0800",
-  "finishedAt": "2026-11-27T15:45:10+0800",
+  "startedAt": "2026-11-28T17:30:35+0800",
+  "finishedAt": "2026-11-28T17:32:09+0800",
   "passed": true,
   "checks": [
     {
@@ -18,7 +18,7 @@
     {
       "name": "重启后从断点补齐",
       "ok": true,
-      "detail": "11-27 15:45:08.957 13326 14005 I FIXTURE : 夹具 B 15:45:08 ensure key=asr-streaming result=Ready bytes=157290496 network=201330688 resumedFrom=8388608 elapsedMs=73932"
+      "detail": "11-28 17:32:08.276 18359 19022 I FIXTURE : 夹具 B 17:32:08 ensure key=asr-streaming result=Ready bytes=157290496 network=147853312 resumedFrom=9437184 elapsedMs=52384"
     },
     {
       "name": "补齐后 READY 可见",

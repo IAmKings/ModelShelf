@@ -1,8 +1,8 @@
 {
   "case": "A18",
   "title": "外部改写被重校验发现且无关文件不受影响",
-  "startedAt": "2026-11-27T15:50:59+0800",
-  "finishedAt": "2026-11-27T15:51:22+0800",
+  "startedAt": "2026-11-28T17:38:01+0800",
+  "finishedAt": "2026-11-28T17:38:24+0800",
   "passed": true,
   "checks": [
     {
@@ -13,22 +13,22 @@
     {
       "name": "重校验发现篡改",
       "ok": true,
-      "detail": "11-27 15:51:07.741 17361 18486 I FIXTURE : 夹具 A 15:51:07 verify key=smoke-tiny result=Invalid code=HASH_MISMATCH message=摘要不符：weights.bin 期望 56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 实际 e24f33453c90a9af48f114889ca957166932a68de0f2f68d11f4818f785ac14e"
+      "detail": "11-28 17:38:10.878 22713 24852 I FIXTURE : 夹具 A 17:38:10 verify key=smoke-tiny result=Invalid code=HASH_MISMATCH message=摘要不符：weights.bin 期望 56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 实际 e24f33453c90a9af48f114889ca957166932a68de0f2f68d11f4818f785ac14e"
     },
     {
       "name": "可以删除被篡改的包",
       "ok": true,
-      "detail": "11-27 15:51:11.635 17361 18486 I FIXTURE : 夹具 A 15:51:11 delete key=smoke-tiny result=Deleted"
+      "detail": "11-28 17:38:15.119 22713 24852 I FIXTURE : 夹具 A 17:38:15 delete key=smoke-tiny result=Deleted"
     },
     {
       "name": "重新下载修复",
       "ok": true,
-      "detail": "11-27 15:51:16.943 17361 18486 I FIXTURE : 夹具 A 15:51:16 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1915"
+      "detail": "11-28 17:38:20.324 22713 24852 I FIXTURE : 夹具 A 17:38:20 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1525"
     },
     {
       "name": "修复后校验通过",
       "ok": true,
-      "detail": "11-27 15:51:21.140 17361 18486 I FIXTURE : 夹具 A 15:51:21 verify key=smoke-tiny result=Valid bytes=66048 files=2"
+      "detail": "11-28 17:38:23.621 22713 24852 I FIXTURE : 夹具 A 17:38:23 verify key=smoke-tiny result=Valid bytes=66048 files=2"
     },
     {
       "name": "无关文件内容未被改动",
@@ -48,7 +48,7 @@
   ],
   "notes": "SDK 只触碰自己的五个根条目；篡改由逐文件摘要发现，自愈只重下该包。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-27 15:50:59.615 17361 17361 I FIXTURE : 夹具 A 15:50:59 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 15:50:59.738 17361 18486 I FIXTURE : 夹具 A 15:50:59 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 15:50:59.938 17361 17361 I FIXTURE : 夹具 A 15:50:59 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 15:51:00.021 17361 18486 I FIXTURE : 夹具 A 15:51:00 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 15:51:03.683 17361 18486 I FIXTURE : 夹具 A 15:51:03 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=98\n11-27 15:51:07.741 17361 18486 I FIXTURE : 夹具 A 15:51:07 verify key=smoke-tiny result=Invalid code=HASH_MISMATCH message=摘要不符：weights.bin 期望 56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 实际 e24f33453c90a9af48f114889ca957166932a68de0f2f68d11f4818f785ac14e\n11-27 15:51:11.635 17361 18486 I FIXTURE : 夹具 A 15:51:11 delete key=smoke-tiny result=Deleted\n11-27 15:51:16.943 17361 18486 I FIXTURE : 夹具 A 15:51:16 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1915\n11-27 15:51:21.140 17361 18486 I FIXTURE : 夹具 A 15:51:21 verify key=smoke-tiny result=Valid bytes=66048 files=2",
-    "server.jsonl": "{\"kind\": \"file\", \"path\": \"/models/smoke-tiny/1/manifest.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 528, \"ts\": \"2026-11-27T15:51:15\"}\n{\"kind\": \"file\", \"path\": \"/models/smoke-tiny/1/config.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 512, \"ts\": \"2026-11-27T15:51:15\"}\n{\"kind\": \"file\", \"path\": \"/models/smoke-tiny/1/weights.bin\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 65536, \"ts\": \"2026-11-27T15:51:15\"}"
+    "fixture-logcat": "--------- beginning of main\n11-28 17:38:01.844 22713 22713 I FIXTURE : 夹具 A 17:38:01 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:38:01.947 22713 24852 I FIXTURE : 夹具 A 17:38:01 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:38:02.188 22713 22713 I FIXTURE : 夹具 A 17:38:02 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:38:02.280 22713 24852 I FIXTURE : 夹具 A 17:38:02 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:38:06.924 22713 24852 I FIXTURE : 夹具 A 17:38:06 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=104\n11-28 17:38:10.878 22713 24852 I FIXTURE : 夹具 A 17:38:10 verify key=smoke-tiny result=Invalid code=HASH_MISMATCH message=摘要不符：weights.bin 期望 56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 实际 e24f33453c90a9af48f114889ca957166932a68de0f2f68d11f4818f785ac14e\n11-28 17:38:15.119 22713 24852 I FIXTURE : 夹具 A 17:38:15 delete key=smoke-tiny result=Deleted\n11-28 17:38:20.324 22713 24852 I FIXTURE : 夹具 A 17:38:20 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1525\n11-28 17:38:23.621 22713 24852 I FIXTURE : 夹具 A 17:38:23 verify key=smoke-tiny result=Valid bytes=66048 files=2",
+    "server.jsonl": "{\"kind\": \"file\", \"path\": \"/models/smoke-tiny/1/manifest.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 528, \"ts\": \"2026-11-28T17:38:19\"}\n{\"kind\": \"file\", \"path\": \"/models/smoke-tiny/1/config.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 512, \"ts\": \"2026-11-28T17:38:19\"}\n{\"kind\": \"file\", \"path\": \"/models/smoke-tiny/1/weights.bin\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 65536, \"ts\": \"2026-11-28T17:38:19\"}"
   }
 }

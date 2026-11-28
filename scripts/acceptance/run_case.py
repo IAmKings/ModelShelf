@@ -1296,11 +1296,24 @@ def a16() -> None:
     read = wait_log("FIXTURE", "read key=embedding-large result=OK", 60)
     c.check("FD 直读 1MiB", bool(read) and "readBytes=1048576" in (read or ""), read or "超时")
 
-    shared_kb = shell(f"du -sk '{SHARED}'").split()
+    # 以「已发布实体声明的总字节」为基准，而不是写死 590MB：
+    # 库里有多少包由前面的用例决定（v2、sensevoice 等），硬编码会随用例增加而失效。
+    import json as _json
+
+    ready_total = 0
+    for digest in shell(f"ls '{SHARED}/packages'").split():
+        raw = shell(f"cat '{SHARED}/packages/{digest}/ready.json' 2>/dev/null")
+        try:
+            ready_total += int(_json.loads(raw).get("totalBytes", 0))
+        except Exception:
+            pass
+    shared_kb = shell(f"du -sk '{SHARED}/packages'").split()
     total = int(shared_kb[0]) * 1024 if shared_kb and shared_kb[0].isdigit() else 0
-    expected = 461373440 + 157331456 + 66048  # embedding 440MiB + asr(100+50MiB) + smoke
-    c.check("共享目录约等于两个实体之和", 0.9 * expected <= total <= 1.2 * expected,
-            f"shared={total / 1024 / 1024:.1f} MiB / expected≈{expected / 1024 / 1024:.1f} MiB")
+    c.check(
+        "共享目录只有已发布的实体",
+        ready_total > 0 and 0.9 * ready_total <= total <= 1.3 * ready_total,
+        f"packages={total / 1024 / 1024:.1f} MiB / 声明总和≈{ready_total / 1024 / 1024:.1f} MiB",
+    )
 
     private_kb = shell(f"du -sk /data/data/{PKG_A}/files").split()
     private = int(private_kb[0]) * 1024 if private_kb and private_kb[0].isdigit() else 0

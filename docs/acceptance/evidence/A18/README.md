@@ -101,3 +101,29 @@ SDK 只触碰自己的五个根条目；篡改由逐文件摘要发现，自愈�
 - ✅ 自愈只重新下载小包本体 — 65536 字节 / 1 个请求
 
 SDK 只触碰自己的五个根条目；篡改由逐文件摘要发现，自愈只重下该包。
+
+## A18 外部改写被重校验发现且无关文件不受影响 · 通过
+
+- ✅ 先把小包准备好
+- ✅ 重校验发现篡改 — 11-28 16:55:54.338 27469 29674 I FIXTURE : 夹具 A 16:55:54 verify key=smoke-tiny result=Invalid code=HASH_MISMATCH message=摘要不符：weights.bin 期望 56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 实际 e24f33453c90a9af48f114889ca957166932a68de0f2f68d11f4818f785ac14e
+- ✅ 可以删除被篡改的包 — 11-28 16:55:58.634 27469 29674 I FIXTURE : 夹具 A 16:55:58 delete key=smoke-tiny result=Deleted
+- ✅ 重新下载修复 — 11-28 16:56:04.445 27469 29674 I FIXTURE : 夹具 A 16:56:04 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1753
+- ✅ 修复后校验通过 — 11-28 16:56:08.391 27469 29674 I FIXTURE : 夹具 A 16:56:08 verify key=smoke-tiny result=Valid bytes=66048 files=2
+- ✅ 无关文件内容未被改动 — keep-me
+- ✅ 无关目录仍在
+- ✅ 自愈只重新下载小包本体 — 65536 字节 / 1 个请求
+
+SDK 只触碰自己的五个根条目；篡改由逐文件摘要发现，自愈只重下该包。
+
+## A18 外部改写被重校验发现且无关文件不受影响 · 通过
+
+- ✅ 先把小包准备好
+- ✅ 重校验发现篡改 — 11-28 17:38:10.878 22713 24852 I FIXTURE : 夹具 A 17:38:10 verify key=smoke-tiny result=Invalid code=HASH_MISMATCH message=摘要不符：weights.bin 期望 56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 实际 e24f33453c90a9af48f114889ca957166932a68de0f2f68d11f4818f785ac14e
+- ✅ 可以删除被篡改的包 — 11-28 17:38:15.119 22713 24852 I FIXTURE : 夹具 A 17:38:15 delete key=smoke-tiny result=Deleted
+- ✅ 重新下载修复 — 11-28 17:38:20.324 22713 24852 I FIXTURE : 夹具 A 17:38:20 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1525
+- ✅ 修复后校验通过 — 11-28 17:38:23.621 22713 24852 I FIXTURE : 夹具 A 17:38:23 verify key=smoke-tiny result=Valid bytes=66048 files=2
+- ✅ 无关文件内容未被改动 — keep-me
+- ✅ 无关目录仍在
+- ✅ 自愈只重新下载小包本体 — 65536 字节 / 1 个请求
+
+SDK 只触碰自己的五个根条目；篡改由逐文件摘要发现，自愈只重下该包。

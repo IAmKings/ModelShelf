@@ -52,3 +52,12 @@
 - ✅ 第一项完成 — 11-27 15:57:12.021 21229 22171 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
 - ✅ 队列自动开始下一项 — 11-27 15:57:12.885 21229 22171 I MANAGER : 15:57:12 队列 开始 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c remaining=0
 - ✅ 第二项完成 — 11-27 15:57:15.098 21229 22172 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0
+
+## A29 下载队列 · 通过
+
+- ✅ 第一项开始 — 11-28 17:43:55.875 30068 32057 I MANAGER : 17:43:55 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）
+- ✅ 第二项进入队列 — 11-28 17:44:04.602 30068 32053 I MANAGER : 17:44:04 队列 加入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c position=1 bytes=66048
+- ✅ 排队期间不下载第二项 — 0 个请求
+- ✅ 第一项完成 — 11-28 17:44:45.860 30068 32117 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
+- ✅ 队列自动开始下一项 — 11-28 17:44:46.025 30068 32117 I MANAGER : 17:44:46 队列 开始 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c remaining=0
+- ✅ 第二项完成 — 11-28 17:44:48.142 30068 32707 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0

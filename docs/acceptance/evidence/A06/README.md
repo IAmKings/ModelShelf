@@ -101,3 +101,29 @@
 - ✅ 管理 App 重新授权
 
 共享库的可用性不依赖下载它的那个 App 是否还装着。
+
+## A06 第三方 App 独立可用 · 通过
+
+- ✅ 前置：ff5db9280bd6… 已就绪 — /storage/emulated/0/Documents/ModelLibrary/packages/ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c/ready.json
+- ✅ 前置：98e4cbc4e753… 已就绪 — /storage/emulated/0/Documents/ModelLibrary/packages/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2/ready.json
+- ✅ alpha 与管理 App 已卸载
+- ✅ 起飞模式读 读 440MB 成功 — 11-28 16:38:32.045 14474 16385 I FIXTURE : 夹具 B 16:38:32 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
+- ✅ 起飞模式读 读 150MB 成功 — 11-28 16:38:35.937 14474 16385 I FIXTURE : 夹具 B 16:38:35 read key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b fdSeekable=try readMs=1
+- ✅ 两个 App 已重装
+- ✅ alpha 重新授权
+- ✅ 管理 App 重新授权
+
+共享库的可用性不依赖下载它的那个 App 是否还装着。
+
+## A06 第三方 App 独立可用 · 通过
+
+- ✅ 前置：ff5db9280bd6… 已就绪 — /storage/emulated/0/Documents/ModelLibrary/packages/ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c/ready.json
+- ✅ 前置：98e4cbc4e753… 已就绪 — /storage/emulated/0/Documents/ModelLibrary/packages/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2/ready.json
+- ✅ alpha 与管理 App 已卸载
+- ✅ 起飞模式读 读 440MB 成功 — 11-28 17:21:17.021 12347 14216 I FIXTURE : 夹具 B 17:21:17 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
+- ✅ 起飞模式读 读 150MB 成功 — 11-28 17:21:20.825 12347 14216 I FIXTURE : 夹具 B 17:21:20 read key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b fdSeekable=try readMs=0
+- ✅ 两个 App 已重装
+- ✅ alpha 重新授权
+- ✅ 管理 App 重新授权
+
+共享库的可用性不依赖下载它的那个 App 是否还装着。

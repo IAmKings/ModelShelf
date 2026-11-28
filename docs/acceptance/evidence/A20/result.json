@@ -1,19 +1,19 @@
 {
   "case": "A20",
   "title": "格式版本前进时明确拒绝，多签名共存",
-  "startedAt": "2026-11-27T15:51:31+0800",
-  "finishedAt": "2026-11-27T15:51:40+0800",
+  "startedAt": "2026-11-28T17:38:34+0800",
+  "finishedAt": "2026-11-28T17:38:43+0800",
   "passed": true,
   "checks": [
     {
       "name": "拒绝高版本库",
       "ok": true,
-      "detail": "11-27 15:51:31.605 17768 19089 I FIXTURE : 夹具 A 15:51:31 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED"
+      "detail": "11-28 17:38:34.654 23571 26043 I FIXTURE : 夹具 A 17:38:34 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED"
     },
     {
       "name": "恢复后重新可用",
       "ok": true,
-      "detail": "11-27 15:51:38.599 17768 19089 I FIXTURE : 夹具 A 15:51:38 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-28 17:38:41.797 23571 26043 I FIXTURE : 夹具 A 17:38:41 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "管理 App 与两个夹具签名互不相同",
@@ -23,11 +23,11 @@
     {
       "name": "三个 App 均已安装",
       "ok": true,
-      "detail": "{'com.modelshelf.manager': 'versionName=0.1.0-beta.5', 'com.modelshelf.fixture.alpha': 'versionName=0.1.0-beta.5', 'com.modelshelf.fixture.beta': 'versionName=0.1.0-beta.5'}"
+      "detail": "{'com.modelshelf.manager': 'versionName=0.1.0-beta.6', 'com.modelshelf.fixture.alpha': 'versionName=0.1.0-beta.6', 'com.modelshelf.fixture.beta': 'versionName=0.1.0-beta.6'}"
     }
   ],
   "notes": "已知限制：本期交付为 SDK + 中心 App + 两个夹具，共 3 个不同签名；PRD 的『四签名业务 App』留待接入试点补齐。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-27 15:51:31.460 17768 17768 I FIXTURE : 夹具 A 15:51:31 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 15:51:31.605 17768 19089 I FIXTURE : 夹具 A 15:51:31 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED\n11-27 15:51:31.816 17768 17768 I FIXTURE : 夹具 A 15:51:31 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 15:51:31.909 17768 19089 I FIXTURE : 夹具 A 15:51:31 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED\n11-27 15:51:35.589 17768 19089 I FIXTURE : 夹具 A 15:51:35 open selection=Auto rejected status=UNAVAILABLE code=MODEL_MISSING\n11-27 15:51:38.599 17768 19089 I FIXTURE : 夹具 A 15:51:38 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    "fixture-logcat": "--------- beginning of main\n11-28 17:38:34.527 23571 23571 I FIXTURE : 夹具 A 17:38:34 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:38:34.654 23571 26043 I FIXTURE : 夹具 A 17:38:34 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED\n11-28 17:38:34.887 23571 23571 I FIXTURE : 夹具 A 17:38:34 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:38:34.992 23571 26043 I FIXTURE : 夹具 A 17:38:34 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED\n11-28 17:38:38.743 23571 26043 I FIXTURE : 夹具 A 17:38:38 open selection=Auto rejected status=UNAVAILABLE code=MODEL_MISSING\n11-28 17:38:41.797 23571 26043 I FIXTURE : 夹具 A 17:38:41 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
   }
 }

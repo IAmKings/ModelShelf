@@ -18,3 +18,11 @@
 - ✅ 239MB 默认开启缓存 — 11-28 16:12:30.376  7996  8558 I FIXTURE : 夹具 A 16:12:30 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
 - ✅ 第二次命中同一缓存 — 11-28 16:12:34.025  7996  8558 I FIXTURE : 夹具 A 16:12:34 defaultCache key=sensevoice result=Ready bytes=239233841 reused=true path=/data/user/0/com.modelshelf.f
 - ✅ 只缓存大模型 — 319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955
+
+## A38 兼容缓存的体积默认策略 · 通过
+
+- ✅ 夹具 A 可用 — 11-28 17:48:47.212  5454  6111 I FIXTURE : 夹具 A 17:48:47 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 小模型默认不缓存 — 11-28 17:48:51.152  5454  6111 I FIXTURE : 夹具 A 17:48:51 defaultCache key=smoke-tiny result=Disabled
+- ✅ 239MB 默认开启缓存 — 11-28 17:48:51.536  5454  6111 I FIXTURE : 夹具 A 17:48:51 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ✅ 第二次命中同一缓存 — 11-28 17:48:55.097  5454  6111 I FIXTURE : 夹具 A 17:48:55 defaultCache key=sensevoice result=Ready bytes=239233841 reused=true path=/data/user/0/com.modelshelf.f
+- ✅ 只缓存大模型 — 319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955

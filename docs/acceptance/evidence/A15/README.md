@@ -52,3 +52,21 @@
 - ✅ 重新授权后恢复可用
 
 已知限制：真机仅有 external storage 提供方，无法演练『不支持的提供方』；拔卡/同名目录场景留待接入试点设备覆盖。
+
+## A15 授权丢失时状态可区分 · 通过
+
+- ✅ 初始可用 — 11-28 16:54:02.812 25955 26860 I FIXTURE : 夹具 A 16:54:02 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 本 App 授权已撤销 — 11-28 16:54:06.763 25955 25955 I FIXTURE : 夹具 A 16:54:06 revoke result=OK count=1 saved=true
+- ✅ 显式打开返回 AUTH_REQUIRED — 11-28 16:54:09.699 25955 26860 I FIXTURE : 夹具 A 16:54:09 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED
+- ✅ 重新授权后恢复可用
+
+已知限制：真机仅有 external storage 提供方，无法演练『不支持的提供方』；拔卡/同名目录场景留待接入试点设备覆盖。
+
+## A15 授权丢失时状态可区分 · 通过
+
+- ✅ 初始可用 — 11-28 17:36:17.504 21305 21923 I FIXTURE : 夹具 A 17:36:17 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 本 App 授权已撤销 — 11-28 17:36:22.424 21305 21305 I FIXTURE : 夹具 A 17:36:22 revoke result=OK count=1 saved=true
+- ✅ 显式打开返回 AUTH_REQUIRED — 11-28 17:36:26.391 21305 21923 I FIXTURE : 夹具 A 17:36:26 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED
+- ✅ 重新授权后恢复可用
+
+已知限制：真机仅有 external storage 提供方，无法演练『不支持的提供方』；拔卡/同名目录场景留待接入试点设备覆盖。
