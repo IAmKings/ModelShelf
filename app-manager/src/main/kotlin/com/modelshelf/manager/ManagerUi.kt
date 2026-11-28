@@ -15,13 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.List
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +36,7 @@ import com.modelshelf.design.NativeProgressRibbon
 import com.modelshelf.design.NativeRow
 import com.modelshelf.design.NativeScreen
 import com.modelshelf.design.NativeSecondaryButton
+import com.modelshelf.design.NativeIcons
 import com.modelshelf.design.NativeSectionLabel
 import com.modelshelf.design.NativeStatTile
 import com.modelshelf.design.NativeTokens
@@ -53,12 +47,12 @@ import com.modelshelf.sdk.ModelLibrarySdk
 
 private val PAGES = listOf("存储位置", "模型列表", "传输", "导入", "诊断", "关于")
 private val TABS = listOf(
-    "存储位置" to Icons.Outlined.Home,
-    "模型列表" to Icons.Outlined.List,
-    "传输" to Icons.Outlined.PlayArrow,
-    "导入" to Icons.Outlined.Add,
-    "诊断" to Icons.Outlined.Settings,
-    "关于" to Icons.Outlined.Info,
+    "存储位置" to NativeIcons.Storage,
+    "模型列表" to NativeIcons.List,
+    "传输" to NativeIcons.Transfer,
+    "导入" to NativeIcons.Import,
+    "诊断" to NativeIcons.Diagnose,
+    "关于" to NativeIcons.About,
 )
 private val MODEL_KEYS = listOf("embedding-large", "asr-streaming", "smoke-tiny", "embedding-large-v2")
 
@@ -119,7 +113,7 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
                 "撤销授权后本 App 立刻失去访问，其他 App 的授权不受影响。",
         )
         Spacer(Modifier.height(10.dp))
-        NativeRow("状态", subtitle = controller.locationText, icon = Icons.Outlined.Home)
+        NativeRow("状态", subtitle = controller.locationText, icon = NativeIcons.Storage)
         NativeDivider()
         NativeRow(
             "上次选择的目录",
@@ -256,7 +250,7 @@ private fun TransferPage(controller: ManagerController) {
 
     PanelGap()
     Panel("进度", controller.progressText) {
-        NativeRow("本机进度", subtitle = controller.progressText, icon = Icons.Outlined.PlayArrow)
+        NativeRow("本机进度", subtitle = controller.progressText, icon = NativeIcons.Transfer)
         NativeProgressRibbon(fraction = fractionOf(controller.progressText))
         Spacer(Modifier.height(10.dp))
         NativeRow("其它 App 的进度", subtitle = controller.crossProgressText)
@@ -295,7 +289,7 @@ private fun ImportPage(controller: ManagerController, onPickLegacy: () -> Unit) 
             NativeRow(
                 title = key,
                 current = controller.selectedModel == key,
-                icon = Icons.Outlined.Add,
+                icon = NativeIcons.Import,
                 trailing = if (controller.selectedModel == key) "当前" else null,
                 onClick = { controller.selectModel(key) },
             )

@@ -35,7 +35,9 @@
 - `NativeFigure` / `NativeStatTile` / `NativeProgressRibbon`：数字、并列统计瓦片、进度带。
 - `NativeLargeTitle` / `NativeSectionLabel` / `NativeField`（页面内自带）/ `PanelHeader` / `PanelNote`。
 
-图标统一用 Material Outlined（`material-icons-extended` 只进 `:design` 的 `api` 依赖，`R8` 会裁掉未用图标）。
+图标用 `design/src/main/kotlin/com/modelshelf/design/NativeIcons.kt` 自绘的线性图标：1.5pt 描边、24×24 视口、无填充，只画 App 真正用到的六个（存储/列表/传输/导入/诊断/关于）。
+
+不用 Material Outlined 的原因：Material 的线性集在 24dp 下偏粗、端点圆角与 62pt 胶囊页签的细线节奏对不上；自绘后 `:design` 不再依赖 `material-icons-core/extended`，少两套图标资源，`R8` 也不用再裁。
 
 ## 管理 App 六页
 
@@ -62,6 +64,16 @@
 `./gradlew check` 绿；公开 API 基线（`docs/api/public_api.txt`，143 行）与发布 AAR 一致。
 
 截图：`docs/design/shots/page-{0,1,2}.png`（存储位置 / 模型列表 / 传输）。
+
+## 取舍说明：玻璃与面板
+
+Native 规范要求「内容全放玻璃面板」并只用一层阴影。实现上做了三个取舍：
+
+1. **不透明度 96% 而不是真正半透明**。最初用 88%（`0xDBFFFFFF`），在长列表页能看见下一块面板的文字透出来，层级反而变脏；改成 96% 后既保留一点点暖色底透出的“玻璃感”，又保证 15sp 灰字（`ink2`）在纸白上的对比度。真正需要透出的只有底部渐隐区。
+2. **不做背景模糊**。磨砂需要 `RenderEffect`（API 31+）或自绘模糊，前者在老设备上直接失效、后者要额外离屏缓冲；本 App 的底纹只是冷雾与暖光两层渐变，透明度足够表达“玻璃”，模糊的视觉收益小于性能与兼容成本。
+3. **面板内不再叠卡片**。规范禁止「12–16pt 圆角卡片」，所以行、按钮、统计瓦片都直接坐在面板里，用 0.6dp 分隔线与 14dp 间距分层；按钮是玻璃胶囊而不是带边框的方块，避免面板里再出现一层“卡片感”。
+
+代价是：信息密度高的页面（模型列表）整体像一张大白纸，需要靠琥珀色当前行和大标题建立焦点；如果以后列表变长，会优先加分节标签而不是加卡片。
 
 ## 已知取舍
 

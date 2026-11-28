@@ -1,6 +1,6 @@
 {
   "title": "应用名统一为 ModelShelf 并按 Native 风格重构界面",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
