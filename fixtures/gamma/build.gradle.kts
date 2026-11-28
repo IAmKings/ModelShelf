@@ -21,8 +21,10 @@ val appVersionCode = providers.gradleProperty("modelshelfVersionCode").orNull?.t
 
 android {
     namespace = "com.modelshelf.fixture.gamma"
-    compileSdk = 37
-    compileSdkMinor = 1
+    // CI 的 Android SDK 可能还没有 API 37 平台，允许用 -PmodelshelfCompileSdk=36 回落；
+    // 本地默认始终是仓库声明的 37.1。
+    compileSdk = (providers.gradleProperty("modelshelfCompileSdk").orNull ?: "37").toInt()
+    compileSdkMinor = (providers.gradleProperty("modelshelfCompileSdkMinor").orNull ?: "1").toInt()
 
     defaultConfig {
         applicationId = "com.modelshelf.fixture.gamma"

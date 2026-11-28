@@ -1,0 +1,83 @@
+# ModelShelf
+
+共享模型库：把大模型下载一次，放到用户授权的共享目录里，让多个不同签名的 Android App
+读同一份实体。需求与验收口径见 [PRD](docs/Android_Shared_Model_Library_PRD_v1.0.md)，
+当前交付为 `v0.1.0-beta.6`。
+
+[![ci](https://github.com/IAmKings/ModelShelf/actions/workflows/ci.yml/badge.svg)](https://github.com/IAmKings/ModelShelf/actions/workflows/ci.yml)
+
+## 组成
+
+| 模块 | 产物 | 说明 |
+| --- | --- | --- |
+| `:core` | `modelshelf-core-<ver>.jar` | 纯 Kotlin/JVM：内容标识、状态与错误模型、协议常量 |
+| `:sdk` | `modelshelf-sdk-<ver>.aar` | Android 库：SAF 目录、续传下载、并发协调、只读加载、缓存与诊断 |
+| `:app-manager` | `modelshelf-manager-<ver>.apk` | 集中管理 App（demo，可选）：配置目录、下载/校验/删除、诊断 |
+| `:fixtures:{alpha,beta,gamma}` | 三个独立签名 APK | 验收夹具，不随发布资产分发 |
+| `:testing` | — | 合成模型与验收辅助，不进入发布依赖图 |
+
+## 业务 App 接入 SDK
+
+同一个版本号的 `modelshelf-sdk-*.aar` 与 `modelshelf-core-*.jar` 必须成对使用；
+它们都作为 GitHub Release 资产发布，SHA-256 在 `SHA256SUMS` 里。
+
+### 方式一：直接引用 Release 里的 AAR（不需要仓库账号）
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation(files("libs/modelshelf-sdk-0.1.0-beta.6.aar"))
+    implementation(files("libs/modelshelf-core-0.1.0-beta.6.jar"))
+    // SDK 的协程依赖需要业务侧显式声明（AAR 不带传递依赖）
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+}
+```
+
+```kotlin
+val open = ModelLibrarySdk.open(context)          // 或 StorageSelection.SharedTree(uri)
+when (open) {
+    is LibraryOpen.Ready -> open.library.ensure(ref, source, TransferPolicy()) { result -> }
+    is LibraryOpen.Rejected -> Log.w(TAG, "库不可用：${open.error.code}")
+    is LibraryOpen.RequiresConfirmation -> showDirectoryConfirm(open.foreignEntries)
+}
+```
+
+### 方式二：发布到本机 Maven 仓库
+
+```bash
+./gradlew :core:publishToMavenLocal :sdk:publishToMavenLocal -PmodelshelfVersionName=0.1.0-beta.6
+```
+
+```kotlin
+repositories { mavenLocal() }
+dependencies { implementation("com.modelshelf:modelshelf-sdk:0.1.0-beta.6") }
+```
+
+公开 API 只在补丁版本里新增、不改签名，基线见 [docs/api/public_api.txt](docs/api/public_api.txt)，
+接入方可以用 `python3 scripts/verify_public_api.py --aar <aar>` 自查。
+
+## 构建与验收
+
+```bash
+./gradlew check                                   # 单测 + lint
+./gradlew :sdk:assembleRelease                    # AAR
+./gradlew :app-manager:assembleRelease            # 管理 App
+./gradlew :sdk:connectedDebugAndroidTest          # 真机 instrumented
+python3 scripts/verify_public_api.py              # 公开 API 与基线比对
+```
+
+验收证据在 `docs/acceptance/`（A01–A20、A22–A38），逐条含执行命令、日志与已知限制。
+
+## 发布
+
+推 `v*` tag 即触发 [release workflow](.github/workflows/release.yml)：构建 AAR、core jar
+与 demo APK，生成 `SHA256SUMS`，发布到 GitHub Release。细节见
+[docs/ci_and_release.md](docs/ci_and_release.md)。
+
+## 文档
+
+- [PRD v1.0](docs/Android_Shared_Model_Library_PRD_v1.0.md)
+- [SDK 公开 API 契约](docs/api_contract_v0.1.0.md)
+- [验收索引](docs/acceptance/README.md)
+- [PRD 完成情况](docs/prd_completion_v0.1.0-beta.6.md)
+- [开工输入清单](docs/inputs_request_v0.1.0.md)（§9.1 五项，外部输入待业务方给齐）

@@ -1,0 +1,61 @@
+# CI 与发布
+
+两条 GitHub Actions 流水线，都只依赖仓库自带的脚本，不额外保存构建密钥。
+
+## `ci.yml`（push / PR / 手动）
+
+1. JDK 21（temurin）+ Gradle 缓存；
+2. 安装 Android SDK：优先 `platforms;android-37`，runner 没有就回落 `android-36`
+   （构建命令同步传 `-PmodelshelfCompileSdk=36`，见下）；
+3. 删掉 `gradle.properties` 里 macOS 专用的 `org.gradle.java.home`；
+4. `./gradlew check`（单测 + lint）；
+5. `:sdk:assembleRelease` 后用 `scripts/verify_public_api.py` 校验公开 API 没有删改；
+6. 构建管理 App 与夹具的 debug APK 作冒烟，产物上传为构建附件。
+
+`compileSdk` 默认仍是仓库声明的 37.1；CI 回落只影响 runner，不改仓库配置：
+
+```bash
+./gradlew :sdk:assembleRelease -PmodelshelfCompileSdk=36 -PmodelshelfCompileSdkMinor=0
+```
+
+## `release.yml`（tag `v*` 或手动指定 tag）
+
+1. 检出该 tag；
+2. 与 CI 相同的 JDK/SDK 准备；
+3. `scripts/gen_ci_keystore.sh` 生成**一次性测试签名**（CN 明确标注 CI）；
+4. `scripts/package_release.sh <tag>` 构建并打包到 `dist/<tag>/`：
+   - `modelshelf-sdk-<ver>.aar`
+   - `modelshelf-core-<ver>.jar`
+   - `modelshelf-manager-<ver>.apk`（demo，可选）
+   - `SHA256SUMS`
+5. 用 `aapt2` 校验 `versionName` 等于 tag，用 `apksigner` 打印签名；
+6. `gh release create`（已存在则 `upload --clobber` + 更新说明），优先用
+   `docs/release_notes_v<ver>.md`，没有就生成一份通用说明。
+
+夹具（alpha/beta/gamma）**不进发布资产**：它们依赖 ONNX Runtime，release 包约 127MB，
+且只在真机验收里用。需要时本地跑 `scripts/package_release.sh <tag> --with-fixtures`。
+
+## 本地复现
+
+```bash
+# 与 CI 相同的检查
+./gradlew check && ./gradlew :sdk:assembleRelease
+python3 scripts/verify_public_api.py
+
+# 与 release 相同的打包（用本地四把测试钥匙，产物带真实测试签名）
+bash scripts/package_release.sh v0.1.0-beta.6
+
+# 复现 GitHub 上那份（一次性 CI 签名）
+bash scripts/gen_ci_keystore.sh
+bash scripts/package_release.sh v0.1.0-beta.6
+```
+
+## 已知边界
+
+- **签名**：CI 每次构建都重新生成钥匙，产物签名与上一次不同，因此 demo APK
+  不能覆盖安装正式包；正式内测包仍由本地四把钥匙签出（见 `docs/release_notes_*.md`）。
+- **`run-as`**：release 构建不可 `run-as`，A33/A36/A38 的文件系统断言以 debug 证据为准。
+- **Android SDK**：`compileSdk 37.1` 属于较新平台；runner 尚未提供时自动回落 36，
+  两者都通过同一套 `check`。
+- **模型资产**：`models/` 是本地生成的合成/真实模型，已 gitignore；CI 不需要它们，
+  验收用例在真机上另行准备。
