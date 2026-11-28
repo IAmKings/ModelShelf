@@ -1,10 +1,10 @@
 {
   "title": "CI 与 tag 自动发布流水线",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "check",
     "execution_lane": "quick"
   },
   "description": "新增 GitHub Actions：push/PR 跑 check 与公开 API 基线；推 v* tag 自动构建并发布 SDK AAR、core jar、可选 demo APK 到 GitHub Release，消费方可直接下载引用。"
