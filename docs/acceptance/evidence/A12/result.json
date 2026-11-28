@@ -1,19 +1,19 @@
 {
   "case": "A12",
   "title": "加载句柄阻止删除，关闭后可删除",
-  "startedAt": "2026-11-28T17:35:07+0800",
-  "finishedAt": "2026-11-28T17:35:42+0800",
+  "startedAt": "2026-11-28T18:15:15+0800",
+  "finishedAt": "2026-11-28T18:15:49+0800",
   "passed": true,
   "checks": [
     {
       "name": "句柄已持有",
       "ok": true,
-      "detail": "11-28 17:35:12.383 18788 20689 I FIXTURE : 夹具 A 17:35:12 hold entry=weights.bin sizeBytes=65536 state=held"
+      "detail": "11-28 18:15:20.275 15920 18279 I FIXTURE : 夹具 A 18:15:20 hold entry=weights.bin sizeBytes=65536 state=held"
     },
     {
       "name": "删除被拒绝为 BUSY",
       "ok": true,
-      "detail": "11-28 17:35:16.003 18788 20689 I FIXTURE : 夹具 A 17:35:16 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除"
+      "detail": "11-28 18:15:23.875 15920 18279 I FIXTURE : 夹具 A 18:15:23 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除"
     },
     {
       "name": "BUSY 时包仍完整",
@@ -23,21 +23,21 @@
     {
       "name": "句柄已关闭",
       "ok": true,
-      "detail": "11-28 17:35:32.388 18788 20689 I FIXTURE : 夹具 A 17:35:32 hold state=released"
+      "detail": "11-28 18:15:40.284 15920 18279 I FIXTURE : 夹具 A 18:15:40 hold state=released"
     },
     {
       "name": "关闭后删除成功",
       "ok": true,
-      "detail": "11-28 17:35:36.514 18788 20689 I FIXTURE : 夹具 A 17:35:36 delete key=smoke-tiny result=Deleted"
+      "detail": "11-28 18:15:43.608 15920 18279 I FIXTURE : 夹具 A 18:15:43 delete key=smoke-tiny result=Deleted"
     },
     {
       "name": "删除后可以重新下载",
       "ok": true,
-      "detail": "11-28 17:35:42.078 18788 20689 I FIXTURE : 夹具 A 17:35:42 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2049"
+      "detail": "11-28 18:15:49.127 15920 18279 I FIXTURE : 夹具 A 18:15:49 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2182"
     }
   ],
   "notes": "共享包锁在句柄生命周期内有效；BUSY 不会动文件。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-28 17:35:08.126 18788 18788 I FIXTURE : 夹具 A 17:35:08 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:35:08.245 18788 20689 I FIXTURE : 夹具 A 17:35:08 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:35:08.469 18788 18788 I FIXTURE : 夹具 A 17:35:08 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:35:08.551 18788 20689 I FIXTURE : 夹具 A 17:35:08 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:35:12.383 18788 20689 I FIXTURE : 夹具 A 17:35:12 hold entry=weights.bin sizeBytes=65536 state=held\n11-28 17:35:16.003 18788 20689 I FIXTURE : 夹具 A 17:35:16 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除\n11-28 17:35:32.388 18788 20689 I FIXTURE : 夹具 A 17:35:32 hold state=released\n11-28 17:35:36.514 18788 20689 I FIXTURE : 夹具 A 17:35:36 delete key=smoke-tiny result=Deleted\n11-28 17:35:42.078 18788 20689 I FIXTURE : 夹具 A 17:35:42 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2049"
+    "fixture-logcat": "--------- beginning of main\n11-28 18:15:16.216 15920 15920 I FIXTURE : 夹具 A 18:15:16 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:15:16.353 15920 18279 I FIXTURE : 夹具 A 18:15:16 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:15:16.554 15920 15920 I FIXTURE : 夹具 A 18:15:16 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:15:16.633 15920 18279 I FIXTURE : 夹具 A 18:15:16 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:15:20.275 15920 18279 I FIXTURE : 夹具 A 18:15:20 hold entry=weights.bin sizeBytes=65536 state=held\n11-28 18:15:23.875 15920 18279 I FIXTURE : 夹具 A 18:15:23 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除\n11-28 18:15:40.284 15920 18279 I FIXTURE : 夹具 A 18:15:40 hold state=released\n11-28 18:15:43.608 15920 18279 I FIXTURE : 夹具 A 18:15:43 delete key=smoke-tiny result=Deleted\n11-28 18:15:49.127 15920 18279 I FIXTURE : 夹具 A 18:15:49 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2182"
   }
 }

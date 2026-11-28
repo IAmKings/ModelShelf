@@ -14,11 +14,11 @@
 
 | 文件 | 是什么 | 大小 | SHA-256（完整值见同目录 `SHA256SUMS`） |
 | --- | --- | --- | --- |
-| `modelshelf-manager-0.1.0-beta.6.apk` | 中心管理 App：绑目录、列表与详情、下载/暂停/队列/确认、清理残留、探针、诊断导出 | 1 MB | `5a706802b2caeb7c…` |
+| `modelshelf-manager-0.1.0-beta.6.apk` | 中心管理 App：绑目录、列表与详情、下载/暂停/队列/确认、清理残留、探针、诊断导出 | 1 MB | `9d0ea5ddccbd30cb…` |
 | `modelshelf-sdk-0.1.0-beta.6.aar` | 接入用的 SDK（契约面已冻结，见 `docs/api_contract_v0.1.0.md`） | 170 KB | `610e5d88ad87f63c…` |
-| `modelshelf-fixture-alpha-0.1.0-beta.6.apk` | 夹具 A（模拟业务 App） | 127 MB | `bddd063e46ed98ae…` |
-| `modelshelf-fixture-beta-0.1.0-beta.6.apk` | 夹具 B（模拟另一个业务 App，签名与 A 不同） | 127 MB | `e623ea5664c20c01…` |
-| `modelshelf-fixture-gamma-0.1.0-beta.6.apk` | 夹具 C（第四个签名，验证多 App 共存） | 127 MB | `f392acc84b90bbaf…` |
+| `modelshelf-fixture-alpha-0.1.0-beta.6.apk` | 夹具 A（模拟业务 App） | 127 MB | `276b56d9f6a1673b…` |
+| `modelshelf-fixture-beta-0.1.0-beta.6.apk` | 夹具 B（模拟另一个业务 App，签名与 A 不同） | 127 MB | `a0f70b5f74c89dc0…` |
+| `modelshelf-fixture-gamma-0.1.0-beta.6.apk` | 夹具 C（第四个签名，验证多 App 共存） | 127 MB | `275376788cab77bd…` |
 
 三份 APK 分别用 `CN=ModelShelf Manager`、`CN=ModelShelf Fixture Alpha`、`CN=ModelShelf Fixture Beta` 三张证书签名，可以自己复核：
 

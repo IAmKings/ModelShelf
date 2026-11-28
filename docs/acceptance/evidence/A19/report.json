@@ -3,19 +3,19 @@
   "librarySchemaVersion": 1,
   "status": "AVAILABLE",
   "locationKind": "SHARED_TREE",
-  "availableBytes": 828161110016,
+  "availableBytes": 828172865536,
   "sharedBytes": 859771347,
   "cacheBytes": 0,
   "findings": [],
   "packages": [
     {
-      "state": "embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB"
-    },
-    {
       "state": "smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB"
     },
     {
       "state": "asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB"
+    },
+    {
+      "state": "embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB"
     },
     {
       "state": "vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB"
@@ -27,15 +27,15 @@
   "taskStates": [
     {
       "code": "READY",
-      "ref": "embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c"
-    },
-    {
-      "code": "READY",
       "ref": "smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c"
     },
     {
       "code": "READY",
       "ref": "asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2"
+    },
+    {
+      "code": "READY",
+      "ref": "embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c"
     },
     {
       "code": "READY",
@@ -48,7 +48,7 @@
   ],
   "probe": {
     "probeId": "f24151d76df0e91b",
-    "capturedAtMillis": 1795858712750,
+    "capturedAtMillis": 1795861110833,
     "sdkVersion": "0.1.0-beta.6",
     "apiLevel": 34,
     "supportedAbis": [
@@ -62,7 +62,7 @@
     "writable": true,
     "seekable": true,
     "lockSupported": true,
-    "availableBytes": 828161110016,
+    "availableBytes": 828172865536,
     "writer": "com.modelshelf.manager"
   }
 }

@@ -1,29 +1,29 @@
 {
   "case": "A03",
   "title": "取消目录选择不触发下载且给出指引",
-  "startedAt": "2026-11-28T17:18:56+0800",
-  "finishedAt": "2026-11-28T17:19:07+0800",
+  "startedAt": "2026-11-28T17:58:59+0800",
+  "finishedAt": "2026-11-28T17:59:10+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 已打开共享库",
       "ok": true,
-      "detail": "11-28 17:18:57.318  9634 11917 I FIXTURE : 夹具 A 17:18:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-28 17:58:59.774  7751  8925 I FIXTURE : 夹具 A 17:58:59 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "选择器确实被取消关闭",
       "ok": true,
-      "detail": "mCurrentFocus=Window{2621999 u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}"
+      "detail": "mCurrentFocus=Window{1b79a2b u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}"
     },
     {
       "name": "记录到取消",
       "ok": true,
-      "detail": "11-28 17:19:06.093  9634  9634 I FIXTURE : 夹具 A 17:19:06 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
+      "detail": "11-28 17:59:08.638  7751  7751 I FIXTURE : 夹具 A 17:59:08 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
     },
     {
       "name": "取消时给出可见指引",
       "ok": true,
-      "detail": "11-28 17:19:06.093  9634  9634 I FIXTURE : 夹具 A 17:19:06 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
+      "detail": "11-28 17:59:08.638  7751  7751 I FIXTURE : 夹具 A 17:59:08 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
     },
     {
       "name": "库仍可用，未被降级",
@@ -38,7 +38,7 @@
   ],
   "notes": "取消选择后库状态不变，也没有触发任何目录写入或下载。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-28 17:18:57.191  9634  9634 I FIXTURE : 夹具 A 17:18:57 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:18:57.318  9634 11917 I FIXTURE : 夹具 A 17:18:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:18:57.524  9634  9634 I FIXTURE : 夹具 A 17:18:57 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:18:57.608  9634 11917 I FIXTURE : 夹具 A 17:18:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:19:06.093  9634  9634 I FIXTURE : 夹具 A 17:19:06 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择",
+    "fixture-logcat": "--------- beginning of main\n11-28 17:58:59.649  7751  7751 I FIXTURE : 夹具 A 17:58:59 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:58:59.774  7751  8925 I FIXTURE : 夹具 A 17:58:59 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:59:00.012  7751  7751 I FIXTURE : 夹具 A 17:59:00 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:59:00.141  7751  8925 I FIXTURE : 夹具 A 17:59:00 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:59:08.638  7751  7751 I FIXTURE : 夹具 A 17:59:08 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择",
     "server.jsonl": ""
   }
 }

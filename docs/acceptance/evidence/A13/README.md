@@ -40,3 +40,10 @@
 - ✅ 之后可重新下载 — 11-28 17:35:54.429 19571 21247 I FIXTURE : 夹具 A 17:35:54 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1649
 
 删除失败不吞错：要么留下死包等待清理，要么明确失败，绝不假装删干净。
+
+## A13 删除失败可重试 · 通过
+
+- ✅ 删除仍给出确定结果 — 11-28 18:15:54.597 16246 18722 I FIXTURE : 夹具 A 18:15:54 delete key=smoke-tiny result=Deleted
+- ✅ 之后可重新下载 — 11-28 18:16:01.079 17161 18883 I FIXTURE : 夹具 A 18:16:01 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1576
+
+删除失败不吞错：要么留下死包等待清理，要么明确失败，绝不假装删干净。

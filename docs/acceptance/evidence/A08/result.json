@@ -1,8 +1,8 @@
 {
   "case": "A08",
   "title": "跨进程续传",
-  "startedAt": "2026-11-28T17:27:07+0800",
-  "finishedAt": "2026-11-28T17:29:03+0800",
+  "startedAt": "2026-11-28T18:07:14+0800",
+  "finishedAt": "2026-11-28T18:09:08+0800",
   "passed": true,
   "checks": [
     {
@@ -13,7 +13,7 @@
     {
       "name": "B 完成剩余传输",
       "ok": true,
-      "detail": "11-28 17:29:02.041 15247 16721 I FIXTURE : 夹具 B 17:29:02 ensure key=asr-streaming result=Ready bytes=157290496 network=200282112 resumedFrom=9437184 elapsedMs=73302"
+      "detail": "11-28 18:09:07.629 12133 13800 I FIXTURE : 夹具 B 18:09:07 ensure key=asr-streaming result=Ready bytes=157290496 network=200282112 resumedFrom=9437184 elapsedMs=71690"
     },
     {
       "name": "确实从断点续传",

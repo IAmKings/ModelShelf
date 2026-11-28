@@ -1,19 +1,19 @@
 {
   "case": "A28",
   "title": "下载确认与网络策略",
-  "startedAt": "2026-11-28T17:43:15+0800",
-  "finishedAt": "2026-11-28T17:43:42+0800",
+  "startedAt": "2026-11-28T18:22:56+0800",
+  "finishedAt": "2026-11-28T18:23:23+0800",
   "passed": true,
   "checks": [
     {
       "name": "先进入确认态",
       "ok": true,
-      "detail": "11-28 17:43:26.360 29571 31414 I MANAGER : 17:43:26 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true"
+      "detail": "11-28 18:23:07.478 25116 26780 I MANAGER : 18:23:07 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true"
     },
     {
       "name": "确认态带体积与网络策略",
       "ok": true,
-      "detail": "11-28 17:43:26.360 29571 31414 I MANAGER : 17:43:26 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true"
+      "detail": "11-28 18:23:07.478 25116 26780 I MANAGER : 18:23:07 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true"
     },
     {
       "name": "确认之前零请求",
@@ -23,7 +23,7 @@
     {
       "name": "取消后不下载",
       "ok": true,
-      "detail": "11-28 17:43:32.136 29571 29571 I MANAGER : 17:43:32 取消待确认的下载 key=smoke-tiny"
+      "detail": "11-28 18:23:13.260 25116 25116 I MANAGER : 18:23:13 取消待确认的下载 key=smoke-tiny"
     },
     {
       "name": "取消之后仍零请求",
@@ -38,7 +38,7 @@
     {
       "name": "确认后开始并完成",
       "ok": true,
-      "detail": "11-28 17:43:41.768 29571 31336 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0"
+      "detail": "11-28 18:23:23.047 25116 26837 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0"
     }
   ],
   "notes": "",

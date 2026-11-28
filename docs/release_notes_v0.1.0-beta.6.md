@@ -26,7 +26,7 @@ release 包在真机上抽查：四份 APK 安装成功、`versionName=0.1.0-bet
 
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `modelshelf-sdk-0.1.0-beta.6.aar` | 121 KB | `610e5d88ad87f63c43ec2951a0effb28d4affb2557ee09b992035d1deb962d85` |
+| `modelshelf-sdk-0.1.0-beta.6.aar` | 121 KB | `275376788cab77bd220cd6a0147085ca8f4b9c9c424e7ba6376a2e89bcf756f0` |
 | `modelshelf-manager-0.1.0-beta.6.apk` | — | `5a706802b2caeb7c3ccc5f38d4c0f347eeffb4f4877add584afbe0fd4bb33c5d` |
 | `modelshelf-fixture-alpha-0.1.0-beta.6.apk` | — | `bddd063e46ed98aec7bcbfbc9820f03f3be2defd5955526ec752c459147a8f37` |
 | `modelshelf-fixture-beta-0.1.0-beta.6.apk` | — | `e623ea5664c20c016e648ddd077514308575b088aaafa4001f46aa39df522b56` |

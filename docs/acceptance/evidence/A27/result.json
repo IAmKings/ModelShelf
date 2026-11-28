@@ -1,8 +1,8 @@
 {
   "case": "A27",
   "title": "详情与跨 App 进度",
-  "startedAt": "2026-11-28T17:42:30+0800",
-  "finishedAt": "2026-11-28T17:43:15+0800",
+  "startedAt": "2026-11-28T18:22:13+0800",
+  "finishedAt": "2026-11-28T18:22:56+0800",
   "passed": true,
   "checks": [
     {
@@ -18,27 +18,27 @@
     {
       "name": "暂停落检查点",
       "ok": true,
-      "detail": "11-28 17:42:51.790 26801 29967 I FIXTURE : 夹具 A 17:42:51 ensure key=embedding-large result=Paused bytes=12582912/461373440"
+      "detail": "11-28 18:22:31.784 22262 25540 I FIXTURE : 夹具 A 18:22:31 ensure key=embedding-large result=Paused bytes=10493704/461373440"
     },
     {
       "name": "管理 App 读到进度",
       "ok": true,
-      "detail": "11-28 17:43:00.096 29104 30513 I MANAGER : 17:43:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s"
+      "detail": "11-28 18:22:40.192 24647 26135 I MANAGER : 18:22:40 progresses count=1 embedding-large@1 url=ff5db9280bd6 10493704/461373440 age=8s"
     },
     {
       "name": "进度属于 embedding-large",
       "ok": true,
-      "detail": "11-28 17:43:00.096 29104 30513 I MANAGER : 17:43:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s"
+      "detail": "11-28 18:22:40.192 24647 26135 I MANAGER : 18:22:40 progresses count=1 embedding-large@1 url=ff5db9280bd6 10493704/461373440 age=8s"
     },
     {
       "name": "进度在 0 与总量之间",
       "ok": true,
-      "detail": "11-28 17:43:00.096 29104 30513 I MANAGER : 17:43:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=8s"
+      "detail": "11-28 18:22:40.192 24647 26135 I MANAGER : 18:22:40 progresses count=1 embedding-large@1 url=ff5db9280bd6 10493704/461373440 age=8s"
     },
     {
       "name": "详情含清单信息",
       "ok": true,
-      "detail": "11-28 17:43:14.212 29104 30513 I MANAGER : 17:43:14 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795858699826 verifiedAt=1795858703496 staging=0 fingerprint=e1aeac40bf2b"
+      "detail": "11-28 18:22:55.196 24647 26135 I MANAGER : 18:22:55 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795861096913 verifiedAt=1795861100761 staging=0 fingerprint=3d6bc0a847df"
     },
     {
       "name": "保留暂存供后续续传",

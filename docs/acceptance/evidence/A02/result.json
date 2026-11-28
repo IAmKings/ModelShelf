@@ -1,44 +1,44 @@
 {
   "case": "A02",
   "title": "已就绪包被第二个 App 复用时零网络",
-  "startedAt": "2026-11-28T17:16:18+0800",
-  "finishedAt": "2026-11-28T17:18:56+0800",
-  "passed": false,
+  "startedAt": "2026-11-28T17:58:50+0800",
+  "finishedAt": "2026-11-28T17:58:59+0800",
+  "passed": true,
   "checks": [
     {
       "name": "夹具 B 可打开共享库",
       "ok": true,
-      "detail": "11-28 17:16:18.705  9000 10591 I FIXTURE : 夹具 B 17:16:18 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-28 17:58:50.563  7428  8725 I FIXTURE : 夹具 B 17:58:50 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "ensure 直接返回 Ready",
-      "ok": false,
-      "detail": "超时"
+      "ok": true,
+      "detail": "11-28 17:58:54.537  7428  8725 I FIXTURE : 夹具 B 17:58:54 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=90"
     },
     {
       "name": "network=0",
-      "ok": false,
-      "detail": "network=?"
+      "ok": true,
+      "detail": "network=0"
     },
     {
       "name": "耗时 < 2000ms",
-      "ok": false,
-      "detail": "elapsedMs=?"
+      "ok": true,
+      "detail": "elapsedMs=90"
     },
     {
       "name": "服务端未收到任何模型字节",
-      "ok": false,
-      "detail": "1 条模型请求 / 416 字节"
+      "ok": true,
+      "detail": "0 条模型请求 / 0 字节"
     },
     {
       "name": "FD 直读 1MiB 成功",
-      "ok": false,
-      "detail": "超时"
+      "ok": true,
+      "detail": "11-28 17:58:58.336  7428  8725 I FIXTURE : 夹具 B 17:58:58 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=0"
     }
   ],
   "notes": "第二个 App 复用同一实体：服务端零字节、无本地复制。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-28 17:16:18.450  9000  9000 I FIXTURE : 夹具 B 17:16:18 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.6\n11-28 17:16:18.705  9000 10591 I FIXTURE : 夹具 B 17:16:18 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:16:18.828  9000  9000 I FIXTURE : 夹具 B 17:16:18 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.6\n11-28 17:16:18.921  9000 10591 I FIXTURE : 夹具 B 17:16:18 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:17:55.939  9000 10590 I FIXTURE : 夹具 B 17:17:55 read key=embedding-large result=FAILED error=LibraryException:MODEL_MISSING: 包未就绪：Partial(ref=embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c, bytesWritten=374341632, totalBytes=461373440)\n11-28 17:18:28.929  9000 10591 I FIXTURE : 夹具 B 17:18:28 ensure key=embedding-large result=Ready bytes=461373440 network=351272960 resumedFrom=110100480 elapsedMs=126543",
-    "server.jsonl": "{\"kind\": \"file\", \"path\": \"/models/index.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 4013, \"ts\": \"2026-11-28T17:16:22\"}\n{\"kind\": \"file\", \"path\": \"/models/embedding-large/1/manifest.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 416, \"ts\": \"2026-11-28T17:16:22\"}\n{\"kind\": \"file\", \"path\": \"/models/embedding-large/1/model.onnx\", \"status\": 206, \"range\": \"bytes=110100480-\", \"if_range\": \"\\\"648fa713d8e03c83c8653e785f569921\\\"\", \"start\": 110100480, \"bytes\": 351272960, \"ts\": \"2026-11-28T17:18:15\"}"
+    "fixture-logcat": "--------- beginning of main\n11-28 17:58:50.427  7428  7428 I FIXTURE : 夹具 B 17:58:50 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.6\n11-28 17:58:50.563  7428  8725 I FIXTURE : 夹具 B 17:58:50 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:58:50.782  7428  7428 I FIXTURE : 夹具 B 17:58:50 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.6\n11-28 17:58:50.907  7428  8725 I FIXTURE : 夹具 B 17:58:50 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:58:54.537  7428  8725 I FIXTURE : 夹具 B 17:58:54 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=90\n11-28 17:58:58.336  7428  8725 I FIXTURE : 夹具 B 17:58:58 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=0",
+    "server.jsonl": "{\"kind\": \"file\", \"path\": \"/models/index.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 4013, \"ts\": \"2026-11-28T17:58:54\"}"
   }
 }
