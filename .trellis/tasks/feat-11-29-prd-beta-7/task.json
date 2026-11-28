@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "impl",
+    "stage": "check",
     "execution_lane": "quick"
   },
   "description": "把 PRD 完成度文档刷新到 v0.1.0-beta.7：补 CI/tag 自动发布、A38 缓存默认策略、W2 全部收尾状态；外部输入清单按 4/5 缺口标注（第五项已有本机基线）。"
