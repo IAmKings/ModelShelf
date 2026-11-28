@@ -1,43 +1,73 @@
 package com.modelshelf.manager
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.Divider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.List
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.modelshelf.design.GlassPanel
+import com.modelshelf.design.NativeDivider
+import com.modelshelf.design.NativeProgressRibbon
+import com.modelshelf.design.NativeRow
+import com.modelshelf.design.NativeScreen
+import com.modelshelf.design.NativeSecondaryButton
+import com.modelshelf.design.NativeSectionLabel
+import com.modelshelf.design.NativeStatTile
+import com.modelshelf.design.NativeTokens
+import com.modelshelf.design.PanelGap
+import com.modelshelf.design.PanelHeader
+import com.modelshelf.design.nativeColors
 import com.modelshelf.sdk.ModelLibrarySdk
 
 private val PAGES = listOf("存储位置", "模型列表", "传输", "导入", "诊断", "关于")
+private val TABS = listOf(
+    "存储位置" to Icons.Outlined.Home,
+    "模型列表" to Icons.Outlined.List,
+    "传输" to Icons.Outlined.PlayArrow,
+    "导入" to Icons.Outlined.Add,
+    "诊断" to Icons.Outlined.Settings,
+    "关于" to Icons.Outlined.Info,
+)
 private val MODEL_KEYS = listOf("embedding-large", "asr-streaming", "smoke-tiny", "embedding-large-v2")
 
 /**
- * 中心管理 App 的六个页面。
+ * 中心管理 App 的六个页面（Native 风格）。
  *
  * 页面只做两件事：把按钮点击转成 [ManagerController] 的调用，把 controller 的状态渲染出来。
  * 没有业务逻辑——所有判定都在 SDK 里，管理 App 不重复实现一套。
+ * 验收脚本按文本点击，因此按钮与页签的字符串保持历史文案不变。
  */
 @Composable
 internal fun ManagerApp(
@@ -46,30 +76,25 @@ internal fun ManagerApp(
     onPickLegacy: () -> Unit,
 ) {
     var page by remember { mutableStateOf(0) }
-    Column(modifier = Modifier.padding(12.dp)) {
-        Text("共享模型库", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        Text("状态：${controller.statusText}", fontSize = 13.sp)
-        Text(controller.locationText, fontSize = 12.sp)
-        Spacer(Modifier.height(8.dp))
-        // 六个页签在窄屏上放不下一行。ScrollableTabRow 会把后两个页签推到屏幕外，
-        // 变成一个必须横向滑动才发现的隐藏入口——改成两行三列，谁都看得见。
-        Column(modifier = Modifier.fillMaxWidth()) {
-            PAGES.chunked(3).forEach { row ->
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    row.forEach { title ->
-                        val index = PAGES.indexOf(title)
-                        Tab(
-                            selected = page == index,
-                            onClick = { page = index },
-                            modifier = Modifier.weight(1f),
-                            text = { Text(title, fontSize = 12.sp) },
-                        )
-                    }
-                    repeat(3 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
-                }
-            }
-        }
-        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+    var resetKey by remember { mutableStateOf(0) }
+    NativeScreen(
+        tabs = TABS,
+        selectedIndex = page,
+        onSelect = {
+            if (it == page) resetKey += 1 else page = it
+        },
+        resetKey = resetKey,
+        scenic = page == 0,
+    ) { modifier ->
+        Column(modifier) {
+            Text(
+                PAGES[page],
+                style = NativeTokens.title(),
+                color = nativeColors().ink,
+            )
+            Spacer(Modifier.height(4.dp))
+            PanelNote("共享模型库 · ${controller.statusText}")
+            Spacer(Modifier.height(18.dp))
             when (page) {
                 0 -> StoragePage(controller, onPickTree)
                 1 -> ModelsPage(controller)
@@ -78,246 +103,420 @@ internal fun ManagerApp(
                 4 -> DiagnosePage(controller)
                 else -> AboutPage(controller)
             }
-            Spacer(Modifier.height(12.dp))
+            PanelGap()
             LogPanel(controller)
         }
     }
 }
 
+// --------------------------------------------------------------------- 页面
+
 @Composable
 private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
-    Section("共享目录") {
-        Text(
+    Panel("共享目录", "${controller.statusText} · ${controller.locationText}") {
+        PanelNote(
             "业务 App 与中心 App 读同一份已发布内容。目录由系统选择器授权，" +
                 "撤销授权后本 App 立刻失去访问，其他 App 的授权不受影响。",
-            fontSize = 12.sp,
         )
-        Buttons(
+        Spacer(Modifier.height(10.dp))
+        NativeRow("状态", subtitle = controller.locationText, icon = Icons.Outlined.Home)
+        NativeDivider()
+        NativeRow(
+            "上次选择的目录",
+            subtitle = controller.openSharedFromPrefs()?.let { "已记住（不显示原文）" } ?: "无",
+        )
+        NativeDivider()
+        ActionRow(
             "选择共享目录" to onPickTree,
             "重新打开(Auto)" to { controller.openAuto() },
+        )
+        ActionRow(
             "改用私有目录" to { controller.openPrivate() },
             "撤销本 App 授权" to { controller.revokeShare() },
         )
     }
     if (controller.foreignEntries.isNotEmpty()) {
-        Section("目录里有无关内容") {
-            Text(
+        PanelGap()
+        Panel("目录里有无关内容", "${controller.foreignEntries.size} 项") {
+            PanelNote(
                 "这个目录里已有 ${controller.foreignEntries.size} 项不属于模型库的内容：" +
                     controller.foreignEntries.take(5).joinToString("、") +
                     "。可以换一个目录，也可以确认继续——继续只会在旁边新建库文件，不会动这些内容。",
-                fontSize = 12.sp,
             )
-            Buttons(
+            Spacer(Modifier.height(10.dp))
+            ActionRow(
                 "在该目录继续" to { controller.confirmForeign() },
                 "换一个目录" to onPickTree,
             )
         }
     }
-    Section("当前状态") {
-        KeyValue("状态", controller.statusText)
-        KeyValue("位置", controller.locationText)
-        KeyValue("上次选择的目录", controller.openSharedFromPrefs()?.let { "已记住（不显示原文）" } ?: "无")
+    PanelGap()
+    Row(horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.panelGap)) {
+        NativeStatTile(
+            label = "模型包",
+            value = controller.models.size.toString(),
+            note = "个已发布实体",
+            modifier = Modifier.weight(1f),
+        )
+        NativeStatTile(
+            label = "共享目录",
+            value = if (controller.openSharedFromPrefs() != null) "共享" else "私有",
+            note = controller.statusText,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
 @Composable
 private fun ModelsPage(controller: ManagerController) {
-    Section("已安装的模型包") {
-        // 四个按钮一行会超出窄屏：两行两列，保证「查看详情」永远可点
-        Buttons(
+    Panel("已安装的模型包", "${controller.models.size} 个") {
+        ActionRow(
             "刷新列表" to { controller.refreshModels() },
             "校验所选" to { controller.verify(controller.selectedModel) },
         )
-        Buttons(
+        ActionRow(
             "删除所选" to { controller.delete(controller.selectedModel) },
             "查看详情" to { controller.showDetails(controller.selectedModel) },
         )
-        KeyValue("详情", controller.detailsText)
-        if (controller.models.isEmpty()) Text("（尚未读取，点刷新列表）", fontSize = 12.sp)
-        controller.models.forEach { Text(it, fontSize = 12.sp, modifier = Modifier.padding(vertical = 2.dp)) }
-        Text("所选模型：${controller.selectedModel}", fontSize = 12.sp)
+        NativeDivider()
+        if (controller.models.isEmpty()) {
+            NativeRow("尚未读取", subtitle = "点「刷新列表」从共享目录读取")
+        }
+        controller.models.forEachIndexed { index, line ->
+            if (index > 0) NativeDivider()
+            val modelId = line.substringBefore('@')
+            val rest = line.substringAfter('#', "").substringAfter(' ', "")
+            NativeRow(
+                title = modelId,
+                subtitle = rest.ifBlank { "已发布" },
+                trailing = if (controller.selectedModel == modelId) "当前" else null,
+                current = controller.selectedModel == modelId,
+                onClick = { controller.selectModel(modelId) },
+            )
+        }
+        NativeDivider()
+        NativeRow("所选模型", trailing = controller.selectedModel)
+        NativeDivider()
+        NativeRow("详情", subtitle = controller.detailsText)
     }
 }
 
 @Composable
 private fun TransferPage(controller: ManagerController) {
-    Section("服务端与目标") {
-        OutlinedTextField(
-            value = controller.serverBase,
-            onValueChange = { controller.serverBase = it },
-            label = { Text("服务端地址") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text("下载目标", fontSize = 12.sp)
-        MODEL_KEYS.forEach { key ->
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                OutlinedButton(
-                    onClick = { controller.selectedModel = key },
-                    modifier = Modifier.padding(end = 6.dp, top = 4.dp),
-                ) { Text(if (controller.selectedModel == key) "● $key" else key, fontSize = 12.sp) }
-            }
-        }
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text("仅 Wi-Fi 下载", fontSize = 12.sp)
-            Switch(
-                checked = controller.wifiOnly,
-                onCheckedChange = { controller.updateWifiOnly(it) },
-                modifier = Modifier.padding(start = 8.dp),
+    // 确认面板放在最上面：点「开始下载」之后，用户第一眼要看到的就是「要不要下」。
+    controller.pendingDownload?.let { pending ->
+        PanelGap()
+        Panel("确认下载", controller.describeBytes(pending.totalBytes)) {
+            PanelNote(
+                "将向共享目录下载「${pending.key}」，约 ${controller.describeBytes(pending.totalBytes)}。" +
+                    if (controller.wifiOnly) "当前设置为仅 Wi-Fi。" else "当前允许移动网络。",
+            )
+            Spacer(Modifier.height(10.dp))
+            ActionRow(
+                "确认并下载" to { controller.confirmDownload() },
+                "取消" to { controller.cancelPendingDownload() },
             )
         }
-        Buttons(
+    }
+
+
+    Panel("服务端与目标", controller.selectedModel) {
+        NativeField(
+            value = controller.serverBase,
+            onValueChange = { controller.serverBase = it },
+            label = "服务端地址",
+        )
+        Spacer(Modifier.height(10.dp))
+        NativeSectionLabel("下载目标", Modifier.padding(horizontal = NativeTokens.Space.panelPad))
+        MODEL_KEYS.forEach { key ->
+            NativeRow(
+                title = key,
+                current = controller.selectedModel == key,
+                trailing = if (controller.selectedModel == key) "当前" else null,
+                onClick = { controller.selectModel(key) },
+            )
+        }
+        NativeDivider()
+        NativeRow(
+            "仅 Wi-Fi 下载",
+            subtitle = if (controller.wifiOnly) "移动网络下不发请求" else "允许移动网络",
+            trailing = if (controller.wifiOnly) "开" else "关",
+            onClick = { controller.updateWifiOnly(!controller.wifiOnly) },
+        )
+        NativeDivider()
+        ActionRow(
             "开始下载" to { controller.requestDownload(controller.selectedModel) },
             "暂停" to { controller.pauseDownload() },
         )
-        controller.pendingDownload?.let { pending ->
-            Section("确认下载") {
-                Text(
-                    "将向共享目录下载「${pending.key}」，约 ${controller.describeBytes(pending.totalBytes)}。" +
-                        if (controller.wifiOnly) "当前设置为仅 Wi-Fi。" else "当前允许移动网络。",
-                    fontSize = 12.sp,
-                )
-                Buttons(
-                    "确认并下载" to { controller.confirmDownload() },
-                    "取消" to { controller.cancelPendingDownload() },
-                )
-            }
-        }
-        Buttons(
+        ActionRow(
             "继续" to { controller.resumeDownload(controller.selectedModel) },
             "取消下载" to { controller.cancelDownload() },
-            "跨 App 进度" to { controller.readProgresses() },
         )
-        KeyValue("进度", controller.progressText)
-        KeyValue("其它 App 的进度", controller.crossProgressText)
-        Section("下载队列（${controller.queue.size}）") {
-            if (controller.queue.isEmpty()) {
-                Text("队列为空。下载正在进行时再点「开始下载」，新任务会排在后面。", fontSize = 12.sp)
-            } else {
-                controller.queue.forEach { item ->
-                    Text(
-                        "${item.ref.modelId}@${item.ref.compatVersion} · ${controller.describeBytes(item.bytes)}",
-                        fontSize = 12.sp,
-                    )
-                }
+    }
+
+    PanelGap()
+    Panel("进度", controller.progressText) {
+        NativeRow("本机进度", subtitle = controller.progressText, icon = Icons.Outlined.PlayArrow)
+        NativeProgressRibbon(fraction = fractionOf(controller.progressText))
+        Spacer(Modifier.height(10.dp))
+        NativeRow("其它 App 的进度", subtitle = controller.crossProgressText)
+        ActionRow("跨 App 进度" to { controller.readProgresses() })
+    }
+
+    PanelGap()
+    Panel("下载队列（${controller.queue.size}）", null) {
+        if (controller.queue.isEmpty()) {
+            PanelNote("队列为空。下载正在进行时再点「开始下载」，新任务会排在后面。")
+        } else {
+            controller.queue.forEachIndexed { index, item ->
+                if (index > 0) NativeDivider()
+                NativeRow(
+                    "${item.ref.modelId}@${item.ref.compatVersion}",
+                    subtitle = controller.describeBytes(item.bytes),
+                    trailing = "#${index + 1}",
+                )
             }
-            Buttons("清空队列" to { controller.clearQueue() })
         }
+        Spacer(Modifier.height(10.dp))
+        ActionRow("清空队列" to { controller.clearQueue() })
     }
 }
 
 @Composable
 private fun ImportPage(controller: ManagerController, onPickLegacy: () -> Unit) {
-    Section("从旧目录导入") {
-        Text(
+    Panel("从旧目录导入", controller.selectedModel) {
+        PanelNote(
             "旧版本 App 把模型放在自己的私有目录里。选择那个目录后，" +
                 "SDK 会校验内容标识再复制进共享库；校验不通过就整包拒绝，绝不混入。",
-            fontSize = 12.sp,
         )
-        Text("导入目标（选一个要写入共享库的包）", fontSize = 12.sp)
+        Spacer(Modifier.height(10.dp))
+        NativeSectionLabel("导入目标（选一个要写入共享库的包）", Modifier.padding(horizontal = NativeTokens.Space.panelPad))
         MODEL_KEYS.forEach { key ->
-            OutlinedButton(
-                onClick = { controller.selectedModel = key },
-                modifier = Modifier.padding(end = 6.dp, top = 4.dp),
-            ) { Text(if (controller.selectedModel == key) "● $key" else key, fontSize = 12.sp) }
+            NativeRow(
+                title = key,
+                current = controller.selectedModel == key,
+                icon = Icons.Outlined.Add,
+                trailing = if (controller.selectedModel == key) "当前" else null,
+                onClick = { controller.selectModel(key) },
+            )
         }
-        Buttons(
+        NativeDivider()
+        NativeRow(
+            "来源",
+            subtitle = if (controller.legacyUsePrivate) "私有 filesDir/${controller.legacyPrivatePath}" else "共享目录（需选择）",
+            trailing = if (controller.legacyUsePrivate) "私有" else "共享",
+        )
+        ActionRow(
             "来源：共享目录" to { controller.toggleLegacyUsePrivate(false) },
             "来源：私有旧目录" to { controller.toggleLegacyUsePrivate(true) },
-            "删旧副本：${if (controller.deleteAfterImport) "开" else "关"}" to {
-                controller.toggleDeleteAfterImport(!controller.deleteAfterImport)
-            },
         )
-        KeyValue("当前来源", if (controller.legacyUsePrivate) "私有 filesDir/${controller.legacyPrivatePath}" else "共享目录（需选择）")
+        NativeRow(
+            "删旧副本：${if (controller.deleteAfterImport) "开" else "关"}",
+            subtitle = "仅对私有旧目录生效",
+            onClick = { controller.toggleDeleteAfterImport(!controller.deleteAfterImport) },
+        )
         if (controller.legacyUsePrivate) {
-            OutlinedTextField(
+            NativeField(
                 value = controller.legacyPrivatePath,
                 onValueChange = { controller.legacyPrivatePath = it },
-                label = { Text("相对 filesDir 的路径") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                label = "相对 filesDir 的路径",
             )
         } else {
-            OutlinedButton(onClick = onPickLegacy) { Text("选择旧目录") }
+            ActionRow("选择旧目录" to onPickLegacy)
         }
-        Button(onClick = {
+        NativeDivider()
+        NativeRow(
+            "旧目录",
+            subtitle = controller.legacySource?.let { "已选择（不显示原文）" } ?: "未选择",
+        )
+        Spacer(Modifier.height(10.dp))
+        PrimaryAction("导入为 ${controller.selectedModel}") {
             controller.importLegacy(controller.legacySource, controller.selectedModel)
-        }) { Text("导入为 ${controller.selectedModel}") }
-        KeyValue("旧目录", controller.legacySource?.let { "已选择（不显示原文）" } ?: "未选择")
+        }
     }
 }
 
 @Composable
 private fun DiagnosePage(controller: ManagerController) {
-    Section("诊断") {
-        Buttons(
-            "运行诊断并导出报告" to { controller.diagnose() },
+    Panel("诊断", controller.statusText) {
+        ActionRow("运行诊断并导出报告" to { controller.diagnose() })
+        ActionRow(
             "清理残留" to { controller.cleanup() },
             "读取各 App 探针" to { controller.readProbes() },
         )
-        KeyValue("报告路径", controller.reportPath ?: "（尚未生成）")
-        if (controller.findings.isEmpty()) Text("（尚未运行）", fontSize = 12.sp)
-        controller.findings.forEach { Text(it, fontSize = 12.sp, modifier = Modifier.padding(vertical = 1.dp)) }
-        Text(
-            "报告里不含目录 URI 原文，只保留不透明标识；可以直接发给支持人员。",
-            fontSize = 11.sp,
-        )
+        NativeDivider()
+        NativeRow("报告路径", subtitle = controller.reportPath ?: "（尚未生成）")
+        NativeDivider()
+        if (controller.findings.isEmpty()) {
+            NativeRow("尚未运行", subtitle = "诊断不会改动任何模型文件")
+        }
+        controller.findings.take(30).forEachIndexed { index, line ->
+            if (index > 0) NativeDivider()
+            NativeRow(line, subtitle = null)
+        }
+        Spacer(Modifier.height(8.dp))
+        PanelNote("报告里不含目录 URI 原文，只保留不透明标识；可以直接发给支持人员。")
     }
 }
 
 @Composable
 private fun AboutPage(controller: ManagerController) {
-    Section("关于") {
-        KeyValue("SDK 版本", ModelLibrarySdk.version)
-        KeyValue("库协议版本", "1")
-        KeyValue("存储契约", "共享 SAF 目录优先，私有目录仅在用户显式选择时使用")
-        Text(
+    Panel("关于", ModelLibrarySdk.version) {
+        NativeRow("SDK 版本", trailing = ModelLibrarySdk.version)
+        NativeDivider()
+        NativeRow("库协议版本", trailing = "1")
+        NativeDivider()
+        NativeRow("存储契约", subtitle = "共享 SAF 目录优先，私有目录仅在用户显式选择时使用")
+        Spacer(Modifier.height(10.dp))
+        PanelNote(
             "本 App 与业务 App 使用同一个 SDK。区别只在于它把选择目录、下载、校验、删除" +
                 "这些动作做成了可点的界面。",
-            fontSize = 12.sp,
         )
-        Buttons("回到 Auto" to { controller.openAuto() })
+        Spacer(Modifier.height(10.dp))
+        ActionRow("回到 Auto" to { controller.openAuto() })
+        NativeDivider()
+        NativeRow("运行日志", subtitle = "同时写入 logcat 标签 MANAGER")
     }
 }
 
 // --------------------------------------------------------------------- 基础件
 
+/** 面板里的说明文字：左右各留 18dp，不贴面板边缘。 */
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Spacer(Modifier.height(6.dp))
+private fun PanelNote(text: String) {
+    Text(
+        text,
+        style = NativeTokens.caption(),
+        color = nativeColors().ink2,
+        modifier = Modifier.padding(
+            start = NativeTokens.Space.panelPad,
+            end = NativeTokens.Space.panelPad,
+            top = 2.dp,
+            bottom = 6.dp,
+        ),
+    )
+}
+
+/** 玻璃面板 + 标题行 + 内容。 */
+@Composable
+private fun Panel(
+    title: String,
+    summary: String?,
+    content: @Composable () -> Unit,
+) {
+    GlassPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 6.dp)) {
+            Box(Modifier.padding(horizontal = NativeTokens.Space.panelPad, vertical = 10.dp)) {
+                PanelHeader(title, summary)
+            }
             content()
         }
     }
 }
 
+/** 两个次要按钮一行；文字保持原样供验收脚本定位。 */
 @Composable
-private fun Buttons(vararg actions: Pair<String, () -> Unit>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+private fun ActionRow(vararg actions: Pair<String, () -> Unit>) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = NativeTokens.Space.panelPad, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         actions.forEach { (label, action) ->
-            OutlinedButton(onClick = action) { Text(label, fontSize = 12.sp) }
+            NativeSecondaryButton(label, action, Modifier.weight(1f))
         }
     }
 }
 
+/** 一屏一个的主按钮：琥珀填充、ink 文字。 */
 @Composable
-private fun KeyValue(key: String, value: String) {
-    Row(modifier = Modifier.padding(vertical = 2.dp)) {
-        Text("$key：", fontSize = 12.sp, fontWeight = FontWeight.Medium)
-        Text(value, fontSize = 12.sp)
+private fun PrimaryAction(label: String, action: () -> Unit) {
+    val c = nativeColors()
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = NativeTokens.Space.panelPad, vertical = 10.dp)
+            .height(50.dp)
+            .clip(CircleShape)
+            .background(c.glow)
+            .clickable(onClick = action),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = NativeTokens.body(FontWeight.SemiBold), color = c.ink)
     }
 }
 
+/** 表单字段：玻璃底 + 0.6pt rim，保持可编辑（服务端地址、私有路径）。 */
+@Composable
+private fun NativeField(value: String, onValueChange: (String) -> Unit, label: String) {
+    val c = nativeColors()
+    Column(Modifier.padding(horizontal = NativeTokens.Space.panelPad, vertical = 6.dp)) {
+        Text(label, style = NativeTokens.label(FontWeight.Normal), color = c.ink2)
+        Spacer(Modifier.height(6.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(NativeTokens.Radius.ribbon))
+                .background(c.well)
+                .border(0.6.dp, c.hairline, RoundedCornerShape(NativeTokens.Radius.ribbon))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = TextStyle(
+                    fontSize = NativeTokens.Type.bodySize,
+                    color = c.ink,
+                ),
+                cursorBrush = SolidColor(c.tint),
+            )
+        }
+    }
+}
+
+/** 运行日志：最后 40 行等宽小字。 */
 @Composable
 private fun LogPanel(controller: ManagerController) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            Text("运行日志（同时写入 logcat 标签 MANAGER）", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Divider()
-            if (controller.logs.isEmpty()) Text("（暂无）", fontSize = 11.sp)
-            controller.logs.forEach { Text(it, fontSize = 10.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) }
+    val c = nativeColors()
+    GlassPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(NativeTokens.Space.panelPad)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("运行日志", style = NativeTokens.body(FontWeight.SemiBold), color = c.ink)
+                Spacer(Modifier.width(8.dp))
+                Text("logcat · MANAGER", style = NativeTokens.caption(), color = c.ink3)
+            }
+            Spacer(Modifier.height(8.dp))
+            if (controller.logs.isEmpty()) {
+                Text("（暂无）", style = NativeTokens.caption(), color = c.ink2)
+            }
+            controller.logs.takeLast(40).forEach { line ->
+                Text(
+                    line,
+                    style = NativeTokens.caption().copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        lineHeight = 14.sp,
+                    ),
+                    color = c.ink2,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(vertical = 1.dp),
+                )
+            }
         }
     }
+}
+
+/**
+ * 从「12.3 MiB / 43.9 MiB」这类进度文案里抠出比例；抠不出来就返回 0，
+ * 进度带只是辅助，不能因为它崩掉整个页面。
+ */
+private fun fractionOf(text: String): Float {
+    val match = Regex("""([\d.]+)\s*MiB\s*/\s*([\d.]+)\s*MiB""").find(text) ?: return 0f
+    val (a, b) = match.destructured
+    val total = b.toFloatOrNull() ?: return 0f
+    if (total <= 0f) return 0f
+    return ((a.toFloatOrNull() ?: 0f) / total).coerceIn(0f, 1f)
 }

@@ -27,8 +27,9 @@ rootProject.name = "ModelShelf"
 
 include(":core")
 include(":sdk")
+include(":design")
 include(":testing")
 include(":app-manager")
 include(":fixtures:alpha")
-include(":fixtures:beta",
-    ":fixtures:gamma")
+include(":fixtures:beta")
+include(":fixtures:gamma")

@@ -1,19 +1,19 @@
 {
   "case": "A02",
   "title": "已就绪包被第二个 App 复用时零网络",
-  "startedAt": "2026-11-28T17:58:50+0800",
-  "finishedAt": "2026-11-28T17:58:59+0800",
+  "startedAt": "2026-11-29T02:08:56+0800",
+  "finishedAt": "2026-11-29T02:09:05+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 B 可打开共享库",
       "ok": true,
-      "detail": "11-28 17:58:50.563  7428  8725 I FIXTURE : 夹具 B 17:58:50 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-29 02:08:56.887  8044  9443 I FIXTURE : 夹具 B 02:08:56 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "ensure 直接返回 Ready",
       "ok": true,
-      "detail": "11-28 17:58:54.537  7428  8725 I FIXTURE : 夹具 B 17:58:54 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=90"
+      "detail": "11-29 02:09:00.897  8044  9443 I FIXTURE : 夹具 B 02:09:00 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=95"
     },
     {
       "name": "network=0",
@@ -23,7 +23,7 @@
     {
       "name": "耗时 < 2000ms",
       "ok": true,
-      "detail": "elapsedMs=90"
+      "detail": "elapsedMs=95"
     },
     {
       "name": "服务端未收到任何模型字节",
@@ -33,12 +33,12 @@
     {
       "name": "FD 直读 1MiB 成功",
       "ok": true,
-      "detail": "11-28 17:58:58.336  7428  8725 I FIXTURE : 夹具 B 17:58:58 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=0"
+      "detail": "11-29 02:09:04.718  8044  9443 I FIXTURE : 夹具 B 02:09:04 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=0"
     }
   ],
   "notes": "第二个 App 复用同一实体：服务端零字节、无本地复制。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-28 17:58:50.427  7428  7428 I FIXTURE : 夹具 B 17:58:50 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.6\n11-28 17:58:50.563  7428  8725 I FIXTURE : 夹具 B 17:58:50 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:58:50.782  7428  7428 I FIXTURE : 夹具 B 17:58:50 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.6\n11-28 17:58:50.907  7428  8725 I FIXTURE : 夹具 B 17:58:50 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:58:54.537  7428  8725 I FIXTURE : 夹具 B 17:58:54 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=90\n11-28 17:58:58.336  7428  8725 I FIXTURE : 夹具 B 17:58:58 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=0",
-    "server.jsonl": "{\"kind\": \"file\", \"path\": \"/models/index.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 4013, \"ts\": \"2026-11-28T17:58:54\"}"
+    "fixture-logcat": "--------- beginning of main\n11-29 02:08:56.782  8044  8044 I FIXTURE : 夹具 B 02:08:56 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.6\n11-29 02:08:56.887  8044  9443 I FIXTURE : 夹具 B 02:08:56 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-29 02:08:57.124  8044  8044 I FIXTURE : 夹具 B 02:08:57 start pkg=com.modelshelf.fixture.beta sdk=0.1.0-beta.6\n11-29 02:08:57.215  8044  9443 I FIXTURE : 夹具 B 02:08:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-29 02:09:00.897  8044  9443 I FIXTURE : 夹具 B 02:09:00 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=95\n11-29 02:09:04.718  8044  9443 I FIXTURE : 夹具 B 02:09:04 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=0",
+    "server.jsonl": "{\"kind\": \"file\", \"path\": \"/models/index.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 4013, \"ts\": \"2026-11-29T02:09:01\"}"
   }
 }

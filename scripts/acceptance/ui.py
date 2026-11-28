@@ -73,6 +73,20 @@ def find(node: ET.Element, needle: str) -> ET.Element | None:
     return fallback
 
 
+def find_exact(node: ET.Element, needle: str) -> ET.Element | None:
+    for el in node.iter("node"):
+        if (el.get("text") or "").strip() == needle:
+            return el
+    return None
+
+
+def find_contains(node: ET.Element, needle: str) -> ET.Element | None:
+    for el in node.iter("node"):
+        if needle in (el.get("text") or ""):
+            return el
+    return None
+
+
 def cmd_text(_args) -> None:
     root = dump_tree()
     for el in root.iter("node"):
@@ -105,9 +119,16 @@ def cmd_tap(args) -> None:
     deadline = time.time() + args.timeout
     width, height = screen_size()
     misses = 0
+    exact_rounds = 0
     while time.time() < deadline:
         root = dump_tree()
-        el = find(root, args.needle)
+        el = find_exact(root, args.needle)
+        if el is None:
+            # 短文案（「取消」「暂停」）极易被子串误命中更长的按钮（「取消下载」），
+            # 因此先给精确匹配几次滚动机会，实在找不到才退回子串。
+            exact_rounds += 1
+            if exact_rounds > 6:
+                el = find_contains(root, args.needle)
         if el is None:
             # Compose 的 LazyColumn 只组合可见项：找不到时向下翻，直到组合出来。
             misses += 1

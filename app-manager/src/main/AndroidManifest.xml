@@ -7,7 +7,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="ModelShelf 模型库"
+        android:label="ModelShelf"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">

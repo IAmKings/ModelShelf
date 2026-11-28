@@ -296,6 +296,12 @@ internal class ManagerController(private val appContext: Context) {
     // ------------------------------------------------------------------ 传输
 
     /** 先给用户看体积与网络策略，确认后才真正开始（PRD §3.1）。 */
+    /** 选中下载/导入目标。记一条日志，验收脚本据此判断点击是否真的生效。 */
+    fun selectModel(key: String) {
+        selectedModel = key
+        log("选择模型 key=$key")
+    }
+
     fun requestDownload(key: String) {
         io {
             val target = fetchTarget(key) ?: return@io

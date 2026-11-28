@@ -14,9 +14,10 @@ Android 共享模型库：一个 Kotlin SDK（`:sdk`，AAR）+ 一个中心管�
 | 模块 | 类型 | 职责 |
 | --- | --- | --- |
 | `:core` | Kotlin/JVM | 内容标识（RFC 8785 规范化 + SHA-256）、状态与错误模型、协议常量 |
+| `:design` | Android Library | Native 风格 Token 与基础组件；界面只从这里取色值/圆角/字号 |
 | `:sdk` | Android Library | 目录授权与探测、共享/私有存储、续传下载、并发协调、完整性校验、只读加载、本地兼容缓存、旧文件导入、诊断 |
 | `:app-manager` | Android App | 中心管理 App：存储位置配置、模型列表、下载/校验/删除、诊断报告 |
-| `:fixtures:alpha` `:fixtures:beta` | Android App | 两个**独立签名**的验收夹具，模拟真实业务 App |
+| `:fixtures:alpha` `:fixtures:beta` `:fixtures:gamma` | Android App | 三个**独立签名**的验收夹具，模拟真实业务 App |
 | `:testing` | Android Library | 合成模型生成器与验收辅助，不进入发布依赖图 |
 
 ## 构建与验证
@@ -54,5 +55,5 @@ Android 共享模型库：一个 Kotlin SDK（`:sdk`，AAR）+ 一个中心管�
 
 ## 验收证据
 
-`docs/acceptance/` 保存 A01–A20 的证据索引，每条含：执行命令、结果摘要、日志摘录、
+`docs/acceptance/` 保存 A01–A38 的证据索引，每条含：执行命令、结果摘要、日志摘录、
 已知限制。没有证据的验收项不得标记通过。

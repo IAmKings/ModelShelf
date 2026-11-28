@@ -1,24 +1,24 @@
 {
   "case": "A05",
   "title": "切换库根不影响在途任务",
-  "startedAt": "2026-11-28T17:59:41+0800",
-  "finishedAt": "2026-11-28T18:01:17+0800",
+  "startedAt": "2026-11-29T03:10:28+0800",
+  "finishedAt": "2026-11-29T03:11:53+0800",
   "passed": true,
   "checks": [
     {
       "name": "库根固定在 ModelLibrary",
       "ok": true,
-      "detail": "11-28 17:59:43.152  9202  9832 I MANAGER : 17:59:43 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
+      "detail": "11-29 03:10:29.699 12430 13065 I MANAGER : 03:10:29 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
     },
     {
       "name": "下载已开始",
       "ok": true,
-      "detail": "11-28 18:00:10.041  9202  9831 I MANAGER : 18:00:10 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）"
+      "detail": "11-29 03:10:52.809 12430 13096 I MANAGER : 03:10:52 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）"
     },
     {
       "name": "管理 App 已切到新库根",
       "ok": true,
-      "detail": "11-28 18:00:31.506  9202  9859 I MANAGER : 18:00:31 open status=AVAILABLE kind=SHARED_TREE opaque=0a9641787351db84"
+      "detail": "11-29 03:11:14.084 12430 13067 I MANAGER : 03:11:14 open status=AVAILABLE kind=SHARED_TREE opaque=0a9641787351db84"
     },
     {
       "name": "新库根已初始化",
@@ -28,7 +28,7 @@
     {
       "name": "在途任务照常完成",
       "ok": true,
-      "detail": "11-28 18:00:58.418  9202  9860 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0"
+      "detail": "11-29 03:11:38.733 12430 13065 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0"
     },
     {
       "name": "产物落在旧库根 X",
@@ -43,11 +43,11 @@
     {
       "name": "库根切回 ModelLibrary",
       "ok": true,
-      "detail": "11-28 18:01:16.553  9202  9860 I MANAGER : 18:01:16 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
+      "detail": "11-29 03:11:51.967 12430 13066 I MANAGER : 03:11:51 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
     }
   ],
   "notes": "库根是「打开库时」的参数：切库根不会改变已在跑的传输的目标目录。",
   "logs": {
-    "manager-logcat": "--------- beginning of main\n11-28 17:59:41.750  9202  9202 I MANAGER : 17:59:41 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 17:59:42.005  9202  9202 I MANAGER : 17:59:42 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 17:59:43.152  9202  9832 I MANAGER : 17:59:43 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 17:59:43.423  9202  9833 I MANAGER : 17:59:43 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 17:59:43.585  9202  9831 I MANAGER : 17:59:43 列表 4 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-28 17:59:43.910  9202  9859 I MANAGER : 17:59:43 列表 4 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-28 17:59:56.251  9202  9202 I MANAGER : 17:59:56 已绑定共享目录（原始 URI 不落日志）\n11-28 17:59:58.627  9202  9859 I MANAGER : 17:59:58 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 17:59:59.125  9202  9831 I MANAGER : 17:59:59 列表 4 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-28 18:00:06.129  9202  9831 I MANAGER : 18:00:06 等待确认 key=asr-streaming ref=asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 wifiOnly=true\n11-28 18:00:10.023  9202  9202 I MANAGER : 18:00:10 确认下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 wifiOnly=true\n11-28 18:00:10.041  9202  9831 I MANAGER : 18:00:10 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）\n11-28 18:00:10.090  9202  9202 I MANAGER : 后台服务 启动 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2\n11-28 18:00:30.639  9202  9202 I MANAGER : 18:00:30 已绑定共享目录（原始 URI 不落日志）\n11-28 18:00:31.506  9202  9859 I MANAGER : 18:00:31 open status=AVAILABLE kind=SHARED_TREE opaque=0a9641787351db84\n11-28 18:00:31.532  9202  9832 I MANAGER : 18:00:31 列表 0 项：\n11-28 18:00:58.418  9202  9860 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0\n11-28 18:00:59.211  9202  9860 I MANAGER : 18:00:59 下载结束 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 result=ready\n11-28 18:00:59.247  9202  9860 I MANAGER : 18:00:59 列表 0 项：\n11-28 18:01:13.959  9202  9202 I MANAGER : 18:01:13 已绑定共享目录（原始 URI 不落日志）\n11-28 18:01:16.553  9202  9860 I MANAGER : 18:01:16 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
+    "manager-logcat": "--------- beginning of main\n11-29 03:10:28.450 12430 12430 I MANAGER : 03:10:28 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 03:10:28.754 12430 12430 I MANAGER : 03:10:28 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 03:10:29.699 12430 13065 I MANAGER : 03:10:29 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 03:10:29.923 12430 13067 I MANAGER : 03:10:29 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 03:10:29.949 12430 13066 I MANAGER : 03:10:29 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-29 03:10:30.321 12430 13096 I MANAGER : 03:10:30 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-29 03:10:41.400 12430 12430 I MANAGER : 03:10:41 已绑定共享目录（原始 URI 不落日志）\n11-29 03:10:43.059 12430 13096 I MANAGER : 03:10:43 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 03:10:43.641 12430 13096 I MANAGER : 03:10:43 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-29 03:10:47.090 12430 12430 I MANAGER : 03:10:47 选择模型 key=asr-streaming\n11-29 03:10:49.930 12430 13096 I MANAGER : 03:10:49 等待确认 key=asr-streaming ref=asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 wifiOnly=true\n11-29 03:10:52.791 12430 12430 I MANAGER : 03:10:52 确认下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 wifiOnly=true\n11-29 03:10:52.809 12430 13096 I MANAGER : 03:10:52 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）\n11-29 03:10:52.838 12430 12430 I MANAGER : 后台服务 启动 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2\n11-29 03:11:13.210 12430 12430 I MANAGER : 03:11:13 已绑定共享目录（原始 URI 不落日志）\n11-29 03:11:14.084 12430 13067 I MANAGER : 03:11:14 open status=AVAILABLE kind=SHARED_TREE opaque=0a9641787351db84\n11-29 03:11:14.099 12430 13097 I MANAGER : 03:11:14 列表 0 项：\n11-29 03:11:38.733 12430 13065 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0\n11-29 03:11:38.944 12430 13065 I MANAGER : 03:11:38 下载结束 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 result=ready\n11-29 03:11:38.985 12430 13066 I MANAGER : 03:11:38 列表 0 项：\n11-29 03:11:49.910 12430 12430 I MANAGER : 03:11:49 已绑定共享目录（原始 URI 不落日志）\n11-29 03:11:51.967 12430 13066 I MANAGER : 03:11:51 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 03:11:52.758 12430 13066 I MANAGER : 03:11:52 列表 4 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB"
   }
 }

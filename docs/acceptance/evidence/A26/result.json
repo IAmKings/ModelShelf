@@ -1,43 +1,43 @@
 {
   "case": "A26",
   "title": "跨 App 探针",
-  "startedAt": "2026-11-26T17:01:06+0800",
-  "finishedAt": "2026-11-26T17:01:26+0800",
+  "startedAt": "2026-11-29T03:16:03+0800",
+  "finishedAt": "2026-11-29T03:16:25+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 写下探针",
       "ok": true,
-      "detail": "11-26 17:01:11.647 23966 24983 I FIXTURE : 夹具 A 17:01:11 diagnose status=AVAILABLE kind=SHARED_TREE available=828436807680 packages=3 findings=0"
+      "detail": "11-29 03:16:09.378 14471 16629 I FIXTURE : 夹具 A 03:16:09 diagnose status=AVAILABLE kind=SHARED_TREE available=827323064320 packages=5 findings=1"
     },
     {
       "name": "夹具 B 写下探针",
       "ok": true,
-      "detail": "11-26 17:01:17.831 24324 25129 I FIXTURE : 夹具 B 17:01:17 diagnose status=AVAILABLE kind=SHARED_TREE available=828403216384 packages=3 findings=0"
+      "detail": "11-29 03:16:15.343 15365 16794 I FIXTURE : 夹具 B 03:16:15 diagnose status=AVAILABLE kind=SHARED_TREE available=827323064320 packages=5 findings=0"
     },
     {
       "name": "目录里至少两份探针",
       "ok": true,
-      "detail": "f24151d76df0e91b-03035022.json / f24151d76df0e91b-a0f3baca.json / f24151d76df0e91b-ce6a498b.json"
+      "detail": "2993b48fe162937e-ce6a498b.json / 993cfcf7221893f9-ce6a498b.json / f24151d76df0e91b-03035022.json / f24151d76df0e91b-a0f3baca.json / f24151d76df0e91b-ce6a498b.json"
     },
     {
       "name": "管理 App 读到探针",
       "ok": true,
-      "detail": "11-26 17:01:25.289 24716 25294 I MANAGER : 17:01:25 probes count=3 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b"
+      "detail": "11-29 03:16:24.438 16472 17010 I MANAGER : 03:16:24 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9"
     },
     {
       "name": "读到至少两份",
       "ok": true,
-      "detail": "11-26 17:01:25.289 24716 25294 I MANAGER : 17:01:25 probes count=3 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b"
+      "detail": "11-29 03:16:24.438 16472 17010 I MANAGER : 03:16:24 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9"
     },
     {
       "name": "两个夹具都出现过",
       "ok": true,
-      "detail": "11-26 17:01:25.289 24716 25294 I MANAGER : 17:01:25 probes count=3 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b"
+      "detail": "11-29 03:16:24.438 16472 17010 I MANAGER : 03:16:24 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9"
     }
   ],
   "notes": "能力探针按写入者分别落盘，管理 App 无需持有业务会话即可读取并复测。",
   "logs": {
-    "manager-logcat": "--------- beginning of main\n11-26 17:01:18.432 24716 24716 I MANAGER : 17:01:18 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 17:01:18.772 24716 24716 I MANAGER : 17:01:18 start sdk=0.1.0-beta.3 pkg=com.modelshelf.manager\n11-26 17:01:19.833 24716 25293 I MANAGER : 17:01:19 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 17:01:20.112 24716 25293 I MANAGER : 17:01:20 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 17:01:20.164 24716 25294 I MANAGER : 17:01:20 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-26 17:01:20.584 24716 25294 I MANAGER : 17:01:20 列表 3 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB\n11-26 17:01:25.289 24716 25294 I MANAGER : 17:01:25 probes count=3 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b"
+    "manager-logcat": "--------- beginning of main\n11-29 03:16:16.634 16472 16472 I MANAGER : 03:16:16 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 03:16:16.922 16472 16472 I MANAGER : 03:16:16 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 03:16:18.337 16472 16971 I MANAGER : 03:16:18 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 03:16:18.714 16472 16972 I MANAGER : 03:16:18 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 03:16:18.951 16472 16970 I MANAGER : 03:16:18 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-29 03:16:19.406 16472 17010 I MANAGER : 03:16:19 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-29 03:16:24.438 16472 17010 I MANAGER : 03:16:24 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9"
   }
 }

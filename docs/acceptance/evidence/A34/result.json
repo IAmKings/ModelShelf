@@ -1,19 +1,19 @@
 {
   "case": "A34",
   "title": "后台传输（前台服务）",
-  "startedAt": "2026-11-28T18:25:33+0800",
-  "finishedAt": "2026-11-28T18:28:02+0800",
+  "startedAt": "2026-11-29T03:13:13+0800",
+  "finishedAt": "2026-11-29T03:15:43+0800",
   "passed": true,
   "checks": [
     {
       "name": "管理 App 可用",
       "ok": true,
-      "detail": "11-28 18:25:35.636 29322 31002 I MANAGER : 18:25:35 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
+      "detail": "11-29 03:13:15.158 13127 15311 I MANAGER : 03:13:15 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
     },
     {
       "name": "服务已接手下载",
       "ok": true,
-      "detail": "11-28 18:25:46.642 29322 29322 I MANAGER : 后台服务 启动 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c"
+      "detail": "11-29 03:13:26.380 13127 13127 I MANAGER : 后台服务 启动 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c"
     },
     {
       "name": "退到后台后服务仍在",
@@ -23,12 +23,12 @@
     {
       "name": "后台继续传输",
       "ok": true,
-      "detail": "first=12614656 second=53541888"
+      "detail": "first=13667328 second=52501504"
     },
     {
       "name": "后台完成下载",
       "ok": true,
-      "detail": "11-28 18:28:00.533 29322 31002 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0"
+      "detail": "11-29 03:15:40.888 13127 15500 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0"
     },
     {
       "name": "包已发布",
@@ -43,6 +43,6 @@
   ],
   "notes": "",
   "logs": {
-    "manager-logcat": "--------- beginning of main\n11-28 18:25:34.085 29322 29322 I MANAGER : 18:25:34 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 18:25:34.373 29322 29322 I MANAGER : 18:25:34 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 18:25:35.636 29322 31002 I MANAGER : 18:25:35 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 18:25:35.922 29322 31003 I MANAGER : 18:25:35 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 18:25:36.173 29322 31005 I MANAGER : 18:25:36 列表 4 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-28 18:25:36.358 29322 31002 I MANAGER : 18:25:36 列表 4 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-28 18:25:43.951 29322 31002 I MANAGER : 18:25:43 等待确认 key=embedding-large ref=embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 wifiOnly=true\n11-28 18:25:46.597 29322 29322 I MANAGER : 18:25:46 确认下载 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c wifiOnly=true\n11-28 18:25:46.611 29322 31002 I MANAGER : 18:25:46 开始下载 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ← http://127.0.0.1:8080/models/embedding-large/1/manifest.json（前台服务）\n11-28 18:25:46.642 29322 29322 I MANAGER : 后台服务 启动 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c\n11-28 18:28:00.533 29322 31002 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0\n11-28 18:28:00.715 29322 29322 I MANAGER : 18:28:00 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 18:28:00.971 29322 31002 I MANAGER : 18:28:00 下载结束 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c result=ready\n11-28 18:28:01.410 29322 31003 I MANAGER : 18:28:01 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB"
+    "manager-logcat": "--------- beginning of main\n11-29 03:13:13.761 13127 13127 I MANAGER : 03:13:13 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 03:13:14.073 13127 13127 I MANAGER : 03:13:14 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 03:13:15.158 13127 15311 I MANAGER : 03:13:15 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 03:13:15.548 13127 15312 I MANAGER : 03:13:15 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 03:13:15.706 13127 15311 I MANAGER : 03:13:15 列表 4 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-29 03:13:16.105 13127 15336 I MANAGER : 03:13:16 列表 4 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB\n11-29 03:13:23.645 13127 15336 I MANAGER : 03:13:23 等待确认 key=embedding-large ref=embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 wifiOnly=true\n11-29 03:13:26.318 13127 13127 I MANAGER : 03:13:26 确认下载 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c wifiOnly=true\n11-29 03:13:26.338 13127 15336 I MANAGER : 03:13:26 开始下载 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ← http://127.0.0.1:8080/models/embedding-large/1/manifest.json（前台服务）\n11-29 03:13:26.380 13127 13127 I MANAGER : 后台服务 启动 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c\n11-29 03:15:40.888 13127 15500 I MANAGER : 下载完成 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c bytes=461373440 network=461373440 resumedFrom=0\n11-29 03:15:41.662 13127 13127 I MANAGER : 03:15:41 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 03:15:41.683 13127 15311 I MANAGER : 03:15:41 下载结束 embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c result=ready\n11-29 03:15:42.146 13127 15312 I MANAGER : 03:15:42 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB"
   }
 }

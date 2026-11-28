@@ -97,3 +97,33 @@
 - ✅ 取消之后仍零请求
 - ✅ 重新进入确认态 — 第二次确认
 - ✅ 确认后开始并完成 — 11-28 18:23:23.047 25116 26837 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0
+
+## A28 下载确认与网络策略 · 未通过
+
+- ✅ 先进入确认态 — 11-29 02:12:09.926 10129 11564 I MANAGER : 02:12:09 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true
+- ✅ 确认态带体积与网络策略 — 11-29 02:12:09.926 10129 11564 I MANAGER : 02:12:09 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true
+- ✅ 确认之前零请求 — 0 个请求
+- ❌ 取消后不下载 — 超时
+- ✅ 取消之后仍零请求
+- ✅ 重新进入确认态 — 第二次确认
+- ✅ 确认后开始并完成 — 11-29 02:12:59.051 10129 11564 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0
+
+## A28 下载确认与网络策略 · 通过
+
+- ✅ 先进入确认态 — 11-29 02:17:23.104 10303 12884 I MANAGER : 02:17:23 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true
+- ✅ 确认态带体积与网络策略 — 11-29 02:17:23.104 10303 12884 I MANAGER : 02:17:23 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true
+- ✅ 确认之前零请求 — 0 个请求
+- ✅ 取消后不下载 — 11-29 02:17:29.723 10303 10303 I MANAGER : 02:17:29 取消待确认的下载 key=smoke-tiny
+- ✅ 取消之后仍零请求
+- ✅ 重新进入确认态 — 第二次确认
+- ✅ 确认后开始并完成 — 11-29 02:17:39.662 10303 13176 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0
+
+## A28 下载确认与网络策略 · 通过
+
+- ✅ 先进入确认态 — 11-29 03:23:58.282 17483 19275 I MANAGER : 03:23:58 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true
+- ✅ 确认态带体积与网络策略 — 11-29 03:23:58.282 17483 19275 I MANAGER : 03:23:58 等待确认 key=smoke-tiny ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 wifiOnly=true
+- ✅ 确认之前零请求 — 0 个请求
+- ✅ 取消后不下载 — 11-29 03:24:03.965 17483 17483 I MANAGER : 03:24:03 取消待确认的下载 key=smoke-tiny
+- ✅ 取消之后仍零请求
+- ✅ 重新进入确认态 — 第二次确认
+- ✅ 确认后开始并完成 — 11-29 03:24:13.723 17483 19243 I MANAGER : 下载完成 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c bytes=66048 network=66048 resumedFrom=0

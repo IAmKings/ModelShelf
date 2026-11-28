@@ -95,6 +95,7 @@ kotlin {
 
 dependencies {
     implementation(project(":sdk"))
+    implementation(project(":design"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.lifecycle.runtime.ktx)

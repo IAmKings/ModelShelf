@@ -97,3 +97,67 @@
 - ✅ 进度在 0 与总量之间 — 11-28 18:22:40.192 24647 26135 I MANAGER : 18:22:40 progresses count=1 embedding-large@1 url=ff5db9280bd6 10493704/461373440 age=8s
 - ✅ 详情含清单信息 — 11-28 18:22:55.196 24647 26135 I MANAGER : 18:22:55 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795861096913 verifiedAt=1795861100761 staging=0 fingerprint=3d6bc0a847df
 - ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 未通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2004)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-29 02:10:04.159  9492 10247 I FIXTURE : 夹具 A 02:10:04 ensure key=embedding-large result=Paused bytes=12582912/461373440
+- ❌ 管理 App 读到进度 — 超时
+- ❌ 详情含清单信息 — 超时
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 未通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2004)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-29 02:19:42.503 10637 13695 I FIXTURE : 夹具 A 02:19:42 ensure key=embedding-large result=Paused bytes=13631488/461373440
+- ✅ 管理 App 读到进度 — 11-29 02:20:00.874 11595 14027 I MANAGER : 02:20:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 进度属于 embedding-large — 11-29 02:20:00.874 11595 14027 I MANAGER : 02:20:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 进度在 0 与总量之间 — 11-29 02:20:00.874 11595 14027 I MANAGER : 02:20:00 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ❌ 详情含清单信息 — 超时
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 未通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2004)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-29 02:24:47.884 13752 15467 I FIXTURE : 夹具 A 02:24:47 ensure key=embedding-large result=Paused bytes=13631488/461373440
+- ✅ 管理 App 读到进度 — 11-29 02:25:06.071 14060 15770 I MANAGER : 02:25:06 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 进度属于 embedding-large — 11-29 02:25:06.071 14060 15770 I MANAGER : 02:25:06 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 进度在 0 与总量之间 — 11-29 02:25:06.071 14060 15770 I MANAGER : 02:25:06 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ❌ 详情含清单信息 — 超时
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 未通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2004)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-29 02:30:45.314 15519 17608 I FIXTURE : 夹具 A 02:30:45 ensure key=embedding-large result=Paused bytes=13631488/461373440
+- ✅ 管理 App 读到进度 — 11-29 02:31:03.516 15836 17922 I MANAGER : 02:31:03 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 进度属于 embedding-large — 11-29 02:31:03.516 15836 17922 I MANAGER : 02:31:03 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 进度在 0 与总量之间 — 11-29 02:31:03.516 15836 17922 I MANAGER : 02:31:03 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ❌ 详情含清单信息 — 超时
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2004)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-29 02:34:18.143 17962 19576 I FIXTURE : 夹具 A 02:34:18 ensure key=embedding-large result=Paused bytes=13631488/461373440
+- ✅ 管理 App 读到进度 — 11-29 02:34:36.124 18817 19858 I MANAGER : 02:34:36 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 进度属于 embedding-large — 11-29 02:34:36.124 18817 19858 I MANAGER : 02:34:36 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 进度在 0 与总量之间 — 11-29 02:34:36.124 18817 19858 I MANAGER : 02:34:36 progresses count=1 embedding-large@1 url=ff5db9280bd6 13631488/461373440 age=18s
+- ✅ 详情含清单信息 — 11-29 02:34:49.840 18817 19858 I MANAGER : 02:34:49 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795889859216 verifiedAt=1795889859216 staging=0 fingerprint=de85e4d0f2ba
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 通过
+
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,2004)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 11-29 03:24:34.628 18816 19674 I FIXTURE : 夹具 A 03:24:34 ensure key=embedding-large result=Paused bytes=12582912/461373440
+- ✅ 管理 App 读到进度 — 11-29 03:24:52.900 19071 19957 I MANAGER : 03:24:52 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=18s
+- ✅ 进度属于 embedding-large — 11-29 03:24:52.900 19071 19957 I MANAGER : 03:24:52 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=18s
+- ✅ 进度在 0 与总量之间 — 11-29 03:24:52.900 19071 19957 I MANAGER : 03:24:52 progresses count=1 embedding-large@1 url=ff5db9280bd6 12582912/461373440 age=18s
+- ✅ 详情含清单信息 — 11-29 03:25:07.987 19071 19957 I MANAGER : 03:25:07 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795893853292 verifiedAt=1795893853292 staging=0 fingerprint=5e2637c2c33a
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑

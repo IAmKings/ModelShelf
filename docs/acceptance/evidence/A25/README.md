@@ -142,3 +142,19 @@
 - ✅ 探针 ID 跨两次诊断稳定 — f24151d76df0e91b vs f24151d76df0e91b
 
 探针覆盖写入/随机访问/加锁/API/ABI，ID 可跨次比对，报告不含真实路径。
+
+## A25 诊断探针 · 通过
+
+- ✅ 探针已运行 — 11-29 02:08:25.000  7256  9151 I MANAGER : 02:08:25 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true
+- ✅ 报告已写出 — /data/user/0/com.modelshelf.manager/files/diagnostics/report-1795889305001.json
+- ✅ 探针判定 writable — 11-29 02:08:25.000  7256  9151 I MANAGER : 02:08:25 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true
+- ✅ 探针判定 seekable — 11-29 02:08:25.000  7256  9151 I MANAGER : 02:08:25 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true
+- ✅ 探针判定 lock — 11-29 02:08:25.000  7256  9151 I MANAGER : 02:08:25 probe id=f24151d76df0e91b api=34 abis=arm64-v8a,armeabi-v7a,armeabi writable=true seekable=true lock=true
+- ✅ 报告含 probe 段 — 已解析
+- ✅ probeId 为 16 位 — f24151d76df0e91b
+- ✅ 记录 API 级别 — 34
+- ✅ 记录 ABI — ['arm64-v8a', 'armeabi-v7a', 'armeabi']
+- ✅ 不含 content:// 原文
+- ✅ 探针 ID 跨两次诊断稳定 — f24151d76df0e91b vs f24151d76df0e91b
+
+探针覆盖写入/随机访问/加锁/API/ABI，ID 可跨次比对，报告不含真实路径。

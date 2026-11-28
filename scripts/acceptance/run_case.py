@@ -821,6 +821,7 @@ def a27() -> None:
     return c.finish()
 
 
+@case
 def a26() -> None:
     """两个夹具各写一份能力探针，管理 App 不改动它们也能读出来。"""
     c = Case("A26", "跨 App 探针")
