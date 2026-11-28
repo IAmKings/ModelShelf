@@ -745,15 +745,13 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::cacheSmoke, modifier = Modifier.weight(1f)) { Text("缓存小包") }
                 Button(onClick = ::telemetrySelfCheck, modifier = Modifier.weight(1f)) { Text("遥测自检") }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { measureRealEngine("vad-silero") }, modifier = Modifier.weight(1f)) { Text("引擎测小模型") }
                 Button(onClick = { measureRealEngine("sensevoice") }, modifier = Modifier.weight(1f)) { Text("引擎测239MB") }
             }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::defaultCacheCheck, modifier = Modifier.weight(1f)) { Text("默认缓存判定") }
-            }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(

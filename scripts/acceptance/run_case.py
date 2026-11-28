@@ -566,6 +566,7 @@ def a34() -> None:
 def a38() -> None:
     """按体积自动决定缓存：小模型 Disabled，239MB 在空间充足时 Ready。"""
     c = Case("A38", "兼容缓存的体积默认策略")
+    shell("run-as com.modelshelf.fixture.alpha sh -c 'rm -rf files/model-cache'")
     opened = start_fixture(PKG_A, "夹具 A")
     c.check("夹具 A 可用", "status=AVAILABLE" in opened, opened[:160])
     mark = mark_log("FIXTURE")
@@ -573,7 +574,17 @@ def a38() -> None:
     small = wait_new_log("FIXTURE", "defaultCache key=smoke-tiny", mark, 60)
     big = wait_new_log("FIXTURE", "defaultCache key=sensevoice", mark, 120)
     c.check("小模型默认不缓存", small is not None and "result=Disabled" in small, (small or "超时")[:160])
-    c.check("239MB 默认开启缓存", big is not None and "result=Ready" in big, (big or "超时")[:160])
+    c.check(
+        "239MB 默认开启缓存",
+        big is not None and "result=Ready" in big and "reused=false" in big,
+        (big or "超时")[:160],
+    )
+    mark2 = mark_log("FIXTURE")
+    tap("默认缓存判定")
+    again = wait_new_log("FIXTURE", "defaultCache key=sensevoice", mark2, 120)
+    c.check("第二次命中同一缓存", again is not None and "reused=true" in again, (again or "超时")[:160])
+    cache_dir = shell("run-as com.modelshelf.fixture.alpha ls files/model-cache 2>&1").strip()
+    c.check("只缓存大模型", "319459fd" in cache_dir and "21fcd133" not in cache_dir, cache_dir[:160])
     snapshot_notes(c, "fixture-logcat", "FIXTURE")
     return c.finish()
 

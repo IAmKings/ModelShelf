@@ -1,44 +1,48 @@
 {
   "case": "A36",
   "title": "路径引擎兼容缓存（A16 另一半）",
-  "startedAt": "2026-11-27T16:06:23+0800",
-  "finishedAt": "2026-11-27T16:06:33+0800",
+  "startedAt": "2026-11-28T16:12:00+0800",
+  "finishedAt": "2026-11-28T16:12:10+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 可用",
       "ok": true,
-      "detail": "11-27 16:06:23.396 26744 28906 I FIXTURE : 夹具 A 16:06:23 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "11-28 16:12:00.736  7714  8318 I FIXTURE : 夹具 A 16:12:00 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
-      "name": "拿到私有副本（可能命中旧缓存）",
+      "name": "首次复制出私有副本",
       "ok": true,
-      "detail": "11-27 16:06:28.010 26744 28906 I FIXTURE : 夹具 A 16:06:28 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=115 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753"
+      "detail": "11-28 16:12:05.764  7714  8318 I FIXTURE : 夹具 A 16:12:05 pathCache key=asr-streaming reused=false bytes=157290496 copyMs=449 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e75"
     },
     {
       "name": "按路径读到 1MiB",
       "ok": true,
-      "detail": "11-27 16:06:28.130 26744 28906 I FIXTURE : 夹具 A 16:06:28 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102"
+      "detail": "11-28 16:12:05.912  7714  8318 I FIXTURE : 夹具 A 16:12:05 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102"
+    },
+    {
+      "name": "缓存占用接近 150MB",
+      "ok": true,
+      "detail": "153779 KiB"
     },
     {
       "name": "第二次命中复用",
       "ok": true,
-      "detail": "11-27 16:06:32.144 26744 28906 I FIXTURE : 夹具 A 16:06:32 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=105 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753"
+      "detail": "11-28 16:12:09.412  7714  8318 I FIXTURE : 夹具 A 16:12:09 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=137 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753"
     },
     {
       "name": "复用后仍可读",
       "ok": true,
-      "detail": "11-27 16:06:32.302 26744 28906 I FIXTURE : 夹具 A 16:06:32 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102"
+      "detail": "11-28 16:12:09.582  7714  8318 I FIXTURE : 夹具 A 16:12:09 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102"
     },
     {
       "name": "共享库未被复制改动",
       "ok": true,
-      "detail": "before=619437056 after=619437056"
+      "detail": "before=860750848 after=860750848"
     }
   ],
   "notes": "",
   "logs": {
-    "release 构建不可 run-as": "跳过清缓存与目录占用断言，只验复用与按路径可读",
-    "fixture-logcat": "--------- beginning of main\n11-27 16:06:23.274 26744 26744 I FIXTURE : 夹具 A 16:06:23 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 16:06:23.396 26744 28906 I FIXTURE : 夹具 A 16:06:23 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 16:06:23.410 26744 26744 I FIXTURE : 夹具 A 16:06:23 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-27 16:06:23.504 26744 28906 I FIXTURE : 夹具 A 16:06:23 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-27 16:06:28.010 26744 28906 I FIXTURE : 夹具 A 16:06:28 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=115 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2\n11-27 16:06:28.130 26744 28906 I FIXTURE : 夹具 A 16:06:28 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b reusableFile=true readMs=1\n11-27 16:06:32.144 26744 28906 I FIXTURE : 夹具 A 16:06:32 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=105 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2\n11-27 16:06:32.302 26744 28906 I FIXTURE : 夹具 A 16:06:32 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b reusableFile=true readMs=1"
+    "fixture-logcat": "--------- beginning of main\n11-28 16:12:00.617  7714  7714 I FIXTURE : 夹具 A 16:12:00 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-28 16:12:00.736  7714  8318 I FIXTURE : 夹具 A 16:12:00 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 16:12:00.972  7714  7714 I FIXTURE : 夹具 A 16:12:00 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-28 16:12:01.072  7714  8318 I FIXTURE : 夹具 A 16:12:01 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 16:12:05.764  7714  8318 I FIXTURE : 夹具 A 16:12:05 pathCache key=asr-streaming reused=false bytes=157290496 copyMs=449 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2\n11-28 16:12:05.912  7714  8318 I FIXTURE : 夹具 A 16:12:05 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b reusableFile=true readMs=1\n11-28 16:12:09.412  7714  8318 I FIXTURE : 夹具 A 16:12:09 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=137 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2\n11-28 16:12:09.582  7714  8318 I FIXTURE : 夹具 A 16:12:09 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102ea75cb053e1928413f99cd1b reusableFile=true readMs=1"
   }
 }

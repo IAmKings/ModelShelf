@@ -1,0 +1,38 @@
+{
+  "case": "A38",
+  "title": "兼容缓存的体积默认策略",
+  "startedAt": "2026-11-28T16:12:25+0800",
+  "finishedAt": "2026-11-28T16:12:34+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "夹具 A 可用",
+      "ok": true,
+      "detail": "11-28 16:12:25.681  7996  8558 I FIXTURE : 夹具 A 16:12:25 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    },
+    {
+      "name": "小模型默认不缓存",
+      "ok": true,
+      "detail": "11-28 16:12:29.913  7996  8558 I FIXTURE : 夹具 A 16:12:29 defaultCache key=smoke-tiny result=Disabled"
+    },
+    {
+      "name": "239MB 默认开启缓存",
+      "ok": true,
+      "detail": "11-28 16:12:30.376  7996  8558 I FIXTURE : 夹具 A 16:12:30 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf."
+    },
+    {
+      "name": "第二次命中同一缓存",
+      "ok": true,
+      "detail": "11-28 16:12:34.025  7996  8558 I FIXTURE : 夹具 A 16:12:34 defaultCache key=sensevoice result=Ready bytes=239233841 reused=true path=/data/user/0/com.modelshelf.f"
+    },
+    {
+      "name": "只缓存大模型",
+      "ok": true,
+      "detail": "319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955"
+    }
+  ],
+  "notes": "",
+  "logs": {
+    "fixture-logcat": "--------- beginning of main\n11-28 16:12:25.549  7996  7996 I FIXTURE : 夹具 A 16:12:25 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-28 16:12:25.681  7996  8558 I FIXTURE : 夹具 A 16:12:25 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 16:12:25.909  7996  7996 I FIXTURE : 夹具 A 16:12:25 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.5\n11-28 16:12:25.997  7996  8558 I FIXTURE : 夹具 A 16:12:25 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 16:12:29.913  7996  8558 I FIXTURE : 夹具 A 16:12:29 defaultCache key=smoke-tiny result=Disabled\n11-28 16:12:30.376  7996  8558 I FIXTURE : 夹具 A 16:12:30 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955\n11-28 16:12:33.818  7996  8558 I FIXTURE : 夹具 A 16:12:33 defaultCache key=smoke-tiny result=Disabled\n11-28 16:12:34.025  7996  8558 I FIXTURE : 夹具 A 16:12:34 defaultCache key=sensevoice result=Ready bytes=239233841 reused=true path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955"
+  }
+}
