@@ -40,13 +40,13 @@ jobs:
           set -euo pipefail
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          if "$SDKMANAGER" "platforms;android-37" > /dev/null 2>&1; then
-            echo "MODELSHELF_COMPILE_SDK_ARGS=-PmodelshelfCompileSdk=37 -PmodelshelfCompileSdkMinor=1" >> "$GITHUB_ENV"
-            "$SDKMANAGER" "build-tools;36.0.0" > /dev/null
-          else
-            echo "runner 没有 android-37，回落到 android-36" >&2
-            echo "MODELSHELF_COMPILE_SDK_ARGS=-PmodelshelfCompileSdk=36 -PmodelshelfCompileSdkMinor=0" >> "$GITHUB_ENV"
-          fi
+          # Compose BOM 2026.11 起要求 compileSdk 37.1，回落 36 会直接失败，所以这里装精确版本。
+          "$SDKMANAGER" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+          python3 - <<'EOF'
+          import os, pathlib
+          root = pathlib.Path(os.environ["ANDROID_HOME"]) / "platforms" / "android-37.1"
+          print("platform:", root, "exists:", root.is_dir())
+          EOF
 
       - name: 移除 macOS 专用 JDK 路径
         run: sed -i '/^org\.gradle\.java\.home=/d' gradle.properties

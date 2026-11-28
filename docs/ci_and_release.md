@@ -5,18 +5,20 @@
 ## `ci.yml`（push / PR / 手动）
 
 1. JDK 21（temurin）+ Gradle 缓存；
-2. 安装 Android SDK：优先 `platforms;android-37`，runner 没有就回落 `android-36`
-   （构建命令同步传 `-PmodelshelfCompileSdk=36`，见下）；
+2. 安装 Android SDK：`platforms;android-37.1` 与 `build-tools;36.0.0`。
+   Compose BOM 2026.11 起要求 compileSdk 37.1，回落 36 会直接失败，因此不再做降级；
 3. 删掉 `gradle.properties` 里 macOS 专用的 `org.gradle.java.home`；
 4. `./gradlew check`（单测 + lint）；
 5. `:sdk:assembleRelease` 后用 `scripts/verify_public_api.py` 校验公开 API 没有删改；
 6. 构建管理 App 与夹具的 debug APK 作冒烟，产物上传为构建附件。
 
-`compileSdk` 默认仍是仓库声明的 37.1；CI 回落只影响 runner，不改仓库配置：
+`compileSdk` 仍可通过属性覆盖，供本地在没有 37.1 平台时单独构建 `:sdk`：
 
 ```bash
 ./gradlew :sdk:assembleRelease -PmodelshelfCompileSdk=36 -PmodelshelfCompileSdkMinor=0
 ```
+
+`:app-manager` 依赖 Compose BOM 2026.11，必须 37.1，不能这样降级。
 
 ## `release.yml`（tag `v*` 或手动指定 tag）
 
