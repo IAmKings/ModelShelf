@@ -42,11 +42,7 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           # Compose BOM 2026.11 起要求 compileSdk 37.1，回落 36 会直接失败，所以这里装精确版本。
           "$SDKMANAGER" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
-          python3 - <<'EOF'
-          import os, pathlib
-          root = pathlib.Path(os.environ["ANDROID_HOME"]) / "platforms" / "android-37.1"
-          print("platform:", root, "exists:", root.is_dir())
-          EOF
+          test -d "${ANDROID_HOME}/platforms/android-37.1"
 
       - name: 移除 macOS 专用 JDK 路径
         run: sed -i '/^org\.gradle\.java\.home=/d' gradle.properties
