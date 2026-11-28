@@ -1,4 +1,4 @@
-# ModelShelf 共享模型库 · v0.1.0-beta.5 内测邀请
+# ModelShelf 共享模型库 · v0.1.0-beta.6 内测邀请
 
 你好，ModelShelf 的第一版内测包可以装了。它的目标只有一件：**让 440 MB 级的 embedding 和 150 MB 级的语音模型在设备上只存在一份，多个不同签名的 App 读同一份内容**——第二个 App 复用时不出网、不复制、耗时约 90 ms。
 
@@ -10,23 +10,23 @@
 
 ## 一、你会拿到什么
 
-`dist/v0.1.0-beta.5/`，五个文件加一份校验清单：
+`dist/v0.1.0-beta.6/`，五个文件加一份校验清单。beta.6 只改了两处：兼容缓存按体积默认开启（>64 MiB 且空间够），以及夹具按钮布局修复；接入方不传 `CachePolicy` 时行为与 beta.5 相同。
 
 | 文件 | 是什么 | 大小 | SHA-256（完整值见同目录 `SHA256SUMS`） |
 | --- | --- | --- | --- |
-| `modelshelf-manager-0.1.0-beta.5.apk` | 中心管理 App：绑目录、列表与详情、下载/暂停/队列/确认、清理残留、探针、诊断导出 | 1.6 MB | `7f87f1137af276bf…` |
-| `modelshelf-sdk-0.1.0-beta.5.aar` | 接入用的 SDK（契约面已冻结，见 `docs/api_contract_v0.1.0.md`） | 169 KB | `a43caefb9dbd540b…` |
-| `modelshelf-fixture-alpha-0.1.0-beta.5.apk` | 夹具 A（模拟业务 App） | 1.4 MB | `16d075f4d9bbe2d3…` |
-| `modelshelf-fixture-beta-0.1.0-beta.5.apk` | 夹具 B（模拟另一个业务 App，签名与 A 不同） | 1.4 MB | `a249d5737d2d1033…` |
-| `modelshelf-fixture-gamma-0.1.0-beta.5.apk` | 夹具 C（第四个签名，验证多 App 共存） | 1.4 MB | `e1fcbee9173e41f8…` |
+| `modelshelf-manager-0.1.0-beta.6.apk` | 中心管理 App：绑目录、列表与详情、下载/暂停/队列/确认、清理残留、探针、诊断导出 | 1 MB | `5a706802b2caeb7c…` |
+| `modelshelf-sdk-0.1.0-beta.6.aar` | 接入用的 SDK（契约面已冻结，见 `docs/api_contract_v0.1.0.md`） | 170 KB | `610e5d88ad87f63c…` |
+| `modelshelf-fixture-alpha-0.1.0-beta.6.apk` | 夹具 A（模拟业务 App） | 127 MB | `bddd063e46ed98ae…` |
+| `modelshelf-fixture-beta-0.1.0-beta.6.apk` | 夹具 B（模拟另一个业务 App，签名与 A 不同） | 127 MB | `e623ea5664c20c01…` |
+| `modelshelf-fixture-gamma-0.1.0-beta.6.apk` | 夹具 C（第四个签名，验证多 App 共存） | 127 MB | `f392acc84b90bbaf…` |
 
 三份 APK 分别用 `CN=ModelShelf Manager`、`CN=ModelShelf Fixture Alpha`、`CN=ModelShelf Fixture Beta` 三张证书签名，可以自己复核：
 
 ```bash
-apksigner verify --print-certs modelshelf-manager-0.1.0-beta.5.apk
+apksigner verify --print-certs modelshelf-manager-0.1.0-beta.6.apk
 ```
 
-> 版本号：四份 APK 都是 `versionName=0.1.0-beta.5`、`versionCode=100`（`0*10000 + 1*100 + 0`，与本仓库的版本约定一致）。
+> 版本号：四份 APK 都是 `versionName=0.1.0-beta.6`、`versionCode=100`（`0*10000 + 1*100 + 0`，与本仓库的版本约定一致）。
 
 ## 二、这一版包含什么、不包含什么
 
@@ -41,10 +41,10 @@ apksigner verify --print-certs modelshelf-manager-0.1.0-beta.5.apk
 **方式一（工程师，推荐，能完整走通下载）**
 
 ```bash
-adb install -r modelshelf-manager-0.1.0-beta.5.apk
-adb install -r modelshelf-fixture-alpha-0.1.0-beta.5.apk
-adb install -r modelshelf-fixture-beta-0.1.0-beta.5.apk
-adb install -r modelshelf-fixture-gamma-0.1.0-beta.5.apk
+adb install -r modelshelf-manager-0.1.0-beta.6.apk
+adb install -r modelshelf-fixture-alpha-0.1.0-beta.6.apk
+adb install -r modelshelf-fixture-beta-0.1.0-beta.6.apk
+adb install -r modelshelf-fixture-gamma-0.1.0-beta.6.apk
 
 # 本机起一个模型服务端（模型由 scripts/gen_models.py 生成，约 1.5 GB）
 python3 scripts/mock_server.py --models models --port 8080 --log /tmp/server.jsonl &
@@ -144,4 +144,4 @@ adb shell run-as com.modelshelf.manager cat files/diagnostics/<报告文件名> 
 
 ---
 
-产物与代码在同一仓库，tag `v0.1.0-beta.5`；所有验收证据在 `docs/acceptance/evidence/`，可复跑：`python3 scripts/acceptance/run_case.py --all`。
+产物与代码在同一仓库，tag `v0.1.0-beta.6`；所有验收证据在 `docs/acceptance/evidence/`，可复跑：`python3 scripts/acceptance/run_case.py --all`。
