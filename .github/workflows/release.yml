@@ -81,6 +81,16 @@ jobs:
           fi
           cat /tmp/release-notes.md
 
+      - name: 确认发布资产不含夹具包
+        run: |
+          set -euo pipefail
+          hits=$(find dist/"$TAG" -maxdepth 1 -name 'modelshelf-fixture-*' -print -quit)
+          if [[ -n "$hits" ]]; then
+            echo "::error::发布资产里出现了夹具包：$hits"
+            exit 1
+          fi
+          echo "发布资产未包含夹具包"
+
       - name: 发布到 GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
