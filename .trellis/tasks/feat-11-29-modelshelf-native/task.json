@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "impl",
+    "stage": "check",
     "execution_lane": "standard"
   },
   "description": "把应用名统一显示为 ModelShelf（去掉“模型库/中英混排”），按 stringers.io 的 Native 风格重构中心管理 App 与夹具界面：先落 DESIGN.md 与统一 Token 文件，再改界面；保留全部原有功能与 A01–A38 验收口径。"
