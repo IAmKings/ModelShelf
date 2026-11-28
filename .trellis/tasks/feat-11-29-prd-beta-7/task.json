@@ -1,6 +1,6 @@
 {
   "title": "刷新 PRD 完成度到 beta.7",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
