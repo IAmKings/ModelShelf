@@ -18,19 +18,19 @@
 | A33 显式策略回归 | `reused=false` → `reused=true`，87 KiB |
 | A36 路径引擎通路 | 复制一次 `copyMs=449`、复用 `copyMs=137`；两次读 1 MiB；共享库前后 `860750848` 字节 |
 
-A33/A36/A38 在 debug 构建（同一提交）上执行并通过，证据见 `docs/acceptance/evidence/A3(3, 6, 8)/`。
+beta.6 debug 构建上跑完整回归 **36/36 通过**（A01–A20、A22–A38，日志 `/tmp/regress8.log`），证据在 `docs/acceptance/evidence/`。
 release 包在真机上抽查：四份 APK 安装成功、`versionName=0.1.0-beta.6`、夹具 A `open … status=AVAILABLE kind=SHARED_TREE`、
 点击「默认缓存判定」不崩溃（当时 mock 服务端未启动，日志为 `result=SKIPPED reason=no_index`，属预期）。
 
 ## 产物（`dist/v0.1.0-beta.6/`）
 
-| 文件 | 大小 | SHA-256 |
-| --- | --- | --- |
-| `modelshelf-sdk-0.1.0-beta.6.aar` | 121 KB | `275376788cab77bd220cd6a0147085ca8f4b9c9c424e7ba6376a2e89bcf756f0` |
-| `modelshelf-manager-0.1.0-beta.6.apk` | — | `5a706802b2caeb7c3ccc5f38d4c0f347eeffb4f4877add584afbe0fd4bb33c5d` |
-| `modelshelf-fixture-alpha-0.1.0-beta.6.apk` | — | `bddd063e46ed98aec7bcbfbc9820f03f3be2defd5955526ec752c459147a8f37` |
-| `modelshelf-fixture-beta-0.1.0-beta.6.apk` | — | `e623ea5664c20c016e648ddd077514308575b088aaafa4001f46aa39df522b56` |
-| `modelshelf-fixture-gamma-0.1.0-beta.6.apk` | — | `f392acc84b90bbaf39511ee582099343445da50fec44451982b99cb2d3df7255` |
+| 文件 | 是什么 | 大小 | SHA-256 |
+| --- | --- | --- | --- |
+| `modelshelf-sdk-0.1.0-beta.6.aar` | SDK（AAR） |  170 KB | `610e5d88ad87f63c43ec2951a0effb28d4affb2557ee09b992035d1deb962d85` |
+| `modelshelf-manager-0.1.0-beta.6.apk` | 中心管理 App |  1.6 MB | `9d0ea5ddccbd30cbd225abc3498e591e8b44b6ff4e80902867294150a4352bee` |
+| `modelshelf-fixture-alpha-0.1.0-beta.6.apk` | 夹具 A |  127.5 MB | `276b56d9f6a1673b355bbc0347e1723276eeb08e3f526f34651f95041fcf2eb6` |
+| `modelshelf-fixture-beta-0.1.0-beta.6.apk` | 夹具 B |  127.5 MB | `a0f70b5f74c89dc017044af631b2aeb976003db25f502a889dbee0b7e8ed1b0b` |
+| `modelshelf-fixture-gamma-0.1.0-beta.6.apk` | 夹具 C |  127.5 MB | `275376788cab77bd220cd6a0147085ca8f4b9c9c424e7ba6376a2e89bcf756f0` |
 
 `versionCode=100`、`versionName=0.1.0-beta.6`（四份 APK 均经 `aapt2 dump badging` 核对）。
 三把测试签名未变：Manager `6d80e5e4…`、Alpha `0dcab51c…`、Beta `7c56155a…`、Gamma `4cd947a5…`。
