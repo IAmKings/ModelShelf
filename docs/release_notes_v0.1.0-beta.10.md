@@ -56,13 +56,15 @@ library.ensure(ref, source, policy, control = null) { p -> ui(p.fraction) }
 
 ## 产物与签名
 
-`dist/v0.1.0-beta.10/`（本地构建；CI 重建后哈希可能不同，以 Release 资产为准）：
+`dist/v0.1.0-beta.10/` 已按 Release 资产同步（`gh release download --clobber`），`shasum -c` 三条 OK：
 
 ```
-62ddba70…  modelshelf-core-0.1.0-beta.10.jar
-ff39c2cf…  modelshelf-manager-0.1.0-beta.10.apk
-cd12fd86…  modelshelf-sdk-0.1.0-beta.10.aar
+62ddba70e2de89bc443ce674f269d5f8f3159ce30b46674c35f2d23acc9fcb43  modelshelf-core-0.1.0-beta.10.jar
+2eb8bb8401c04455446a51dfd9bc7f401bf4792c3ebf5bd9abe61ceee1e970eb  modelshelf-manager-0.1.0-beta.10.apk
+cd12fd864b40a1fe9138c1b539e439a90e9cfd2b417c4431ae11572e3188fddf  modelshelf-sdk-0.1.0-beta.10.aar
 ```
+
+core 与 sdk 与本地构建字节一致；manager APK 因 CI 重签时间戳不同（大小同为 2,011,107 字节），以 Release 资产为准。
 
 `versionCode=100`、`versionName=0.1.0-beta.10`、`application-label='ModelShelf'`；
 签名与 beta.9 相同：Manager `6d80e5e4…`、Alpha `0dcab51c…`、Beta `7c56155a…`、Gamma `4cd947a5…`（夹具不在发布资产内）。
