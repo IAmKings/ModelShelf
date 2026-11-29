@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "review",
+    "stage": "check",
     "execution_lane": "quick"
   },
   "description": "把 icons/android/res 的图标资源合并进管理 App，设 android:icon/roundIcon 为 @mipmap/ic_modelshelf，About 页与 README 统一用同一标志，并写品牌说明。"
