@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "review",
+    "stage": "check",
     "execution_lane": "quick"
   },
   "description": "仓库补 MIT LICENSE（Copyright 2026 IAmKings）、THIRD_PARTY_NOTICES 与 README 许可段，核对依赖许可后归档。"
