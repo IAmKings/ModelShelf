@@ -1,6 +1,6 @@
 {
   "title": "运行日志只在诊断页显示",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
