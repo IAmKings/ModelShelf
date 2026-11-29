@@ -35,7 +35,8 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 
 cp sdk/build/outputs/aar/sdk-release.aar "$OUT/modelshelf-sdk-$VERSION.aar"
-cp core/build/libs/core-*.jar "$OUT/modelshelf-core-$VERSION.jar"
+CORE_JAR="$(ls core/build/libs/core-*.jar | grep -v -- "-sources" | head -n1)"
+cp "$CORE_JAR" "$OUT/modelshelf-core-$VERSION.jar"
 cp app-manager/build/outputs/apk/release/app-manager-release.apk "$OUT/modelshelf-manager-$VERSION.apk"
 
 if [[ "$WITH_FIXTURES" == "--with-fixtures" ]]; then
