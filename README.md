@@ -98,3 +98,8 @@ python3 scripts/verify_public_api.py              # 公开 API 与基线比对
 - [开工输入清单](docs/inputs_request_v0.1.0.md)（§9.1 五项，外部输入待业务方给齐）
 
 - [更新与外观](docs/update_and_theme.md)：应用内更新（ReleaseKite）与 Light/Dark/跟随系统。
+
+- [接入指南](docs/integration_guide.md)：一页讲清依赖、目录授权、ensure 与读 FD。
+- [兼容矩阵](docs/compat_matrix.md)：AGP/Kotlin/compileSdk/JDK 版本要求与已知坑。
+- [安全评审材料包](docs/security_review_package.md)：签名、数据落点、校验链与不做什么。
+- [接入示例](samples/consumer/)：只引用发布坐标的最小工程，`scripts/check_consumer.sh` 一条命令构建。
