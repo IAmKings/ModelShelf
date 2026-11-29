@@ -16,8 +16,10 @@
 | 文件 | SHA-256 |
 | --- | --- |
 | `modelshelf-sdk-0.1.0-beta.9.aar`（170 KB） | `f3c6db38f808b469ae8adf5430e4ad44fbe24f84210d54883f3387baf32d4f13` |
-| `modelshelf-core-0.1.0-beta.9.jar`（189 KB） | `990c19829201cf6e9d07cf289a7f52193a89e0b9eaeaab700ac09e879956fc01` |
-| `modelshelf-manager-0.1.0-beta.9.apk`（1.9 MB） | `5a9cf0932033b0ef40f5b5592578beb1a7210906d908f8f10f420a03a03d8d50` |
+| `modelshelf-core-0.1.0-beta.9.jar`（189 KB） | `4ba515741dabbef91b865094688c54b6f47ccbf994aec8d2a8cc2a3c0efab3ce` |
+| `modelshelf-manager-0.1.0-beta.9.apk`（2.0 MB） | `0f4075f1bfbd31ce621f51f9c9c493f83211dffd61988456443c7d0f88ca6690` |
+
+哈希取自 GitHub Release 的 `SHA256SUMS`（CI 重建产物；本地 `dist/` 已同步成同一份文件，SDK AAR 可复现）。
 
 `aapt2` 校验：`versionCode=100`、`versionName=0.1.0-beta.9`、`application-label='ModelShelf'`。
 签名证书 `SHA-256: 6d80e5e4…a4f7`（与 beta.7/beta.8 同一把测试钥匙）。
