@@ -1,0 +1,11 @@
+{
+  "title": "运行日志只在诊断页显示",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "quick",
+    "stage": "prd",
+    "execution_lane": "quick"
+  },
+  "description": "把全局渲染的「运行日志」收进「诊断」页，其他五页不再显示；logcat 不变，验收脚本不受影响。"
+}

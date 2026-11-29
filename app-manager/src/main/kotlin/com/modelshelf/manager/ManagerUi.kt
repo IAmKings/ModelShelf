@@ -105,8 +105,6 @@ internal fun ManagerApp(
                 4 -> DiagnosePage(controller)
                 else -> AboutPage(controller, themeMode, onThemeMode)
             }
-            PanelGap()
-            LogPanel(controller)
         }
     }
 }
@@ -359,6 +357,9 @@ private fun DiagnosePage(controller: ManagerController) {
         Spacer(Modifier.height(8.dp))
         PanelNote("报告里不含目录 URI 原文，只保留不透明标识；可以直接发给支持人员。")
     }
+    // 日志是排障信息，只在诊断页出现；其余五页保持干净。
+    PanelGap()
+    LogPanel(controller)
 }
 
 @Composable
