@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "review",
+    "stage": "check",
     "execution_lane": "standard"
   },
   "description": "验证并处理内测接入方的三个 issue：#1 原生句柄 fd/偏移、#2 按文件访问与 ensure 进度、#3 清单文件外部 URL（以新增 url 字段实现）。"
