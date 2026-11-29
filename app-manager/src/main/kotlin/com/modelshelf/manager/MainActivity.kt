@@ -10,7 +10,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.modelshelf.design.NativeTheme
+import com.modelshelf.design.ThemeMode
 
 /**
  * 中心管理 App。六个页面全部通过 `:sdk` 公共接口操作共享库，不碰内部类——
@@ -19,6 +27,9 @@ import androidx.compose.ui.Modifier
 class MainActivity : ComponentActivity() {
 
     private lateinit var controller: ManagerController
+
+    /** 外观选择：进程内保持状态，落盘在 [ThemePrefs]，重启后恢复。 */
+    private var themeMode by mutableStateOf(ThemeMode.SYSTEM)
 
     private val treePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = grantedUri(result.resultCode, result.data)
@@ -43,18 +54,62 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         controller = ManagerController(applicationContext)
         controller.attach(applicationContext)
+        themeMode = ThemePrefs.read(this)
+        controller.log("theme mode=${themeMode.name}")
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    ManagerApp(
-                        controller,
-                        onPickTree = { pickTree(DEFAULT_TREE, legacy = false) },
-                        onPickLegacy = { pickTree(DOCUMENTS_ROOT, legacy = true) },
-                    )
+            NativeTheme(themeMode) {
+                // 状态栏/导航栏图标跟着明暗走，否则深色界面上会看不见时间与电量。
+                LaunchedThemeBars(themeMode)
+                MaterialTheme {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                        ManagerApp(
+                            controller,
+                            onPickTree = { pickTree(DEFAULT_TREE, legacy = false) },
+                            onPickLegacy = { pickTree(DOCUMENTS_ROOT, legacy = true) },
+                            themeMode = themeMode,
+                            onThemeMode = { mode ->
+                                themeMode = mode
+                                ThemePrefs.write(this@MainActivity, mode)
+                                controller.log("theme mode=${mode.name}")
+                            },
+                        )
+                        // 全局更新弹窗 + 冷启动检查 + 通知权限处理。
+                        val colors = com.modelshelf.design.nativeColors()
+                        io.github.releasekite.compose.ReleaseKiteHost(
+                            style = io.github.releasekite.compose.ReleaseKiteDialogStyle(
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(26f.dp),
+                                containerColor = colors.canvas,
+                            ),
+                        )
+                        }
+                    }
                 }
             }
         }
         controller.openSavedOrAuto()
+    }
+
+    /** 把深浅写进系统栏：深色用浅色图标，浅色用深色图标。 */
+    @androidx.compose.runtime.Composable
+    private fun LaunchedThemeBars(mode: ThemeMode) {
+        val dark = when (mode) {
+            ThemeMode.DARK -> true
+            ThemeMode.LIGHT -> false
+            ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
+        }
+        androidx.compose.runtime.LaunchedEffect(dark) {
+            controller.log("theme dark=$dark")
+            WindowCompat.getInsetsController(window, window.decorView).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+            // 系统栏底色跟随画布，避免深色内容配一条白色状态栏。
+            @Suppress("DEPRECATION")
+            window.statusBarColor = if (dark) 0xFF0B0B0D.toInt() else 0xFFF6F6F4.toInt()
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = if (dark) 0xFF0B0B0D.toInt() else 0xFFF6F6F4.toInt()
+        }
     }
 
     override fun onDestroy() {
@@ -97,5 +152,23 @@ class MainActivity : ComponentActivity() {
         /** 导入来源固定在 Documents 根，少点一层且不依赖上次位置。 */
         const val DOCUMENTS_ROOT =
             "content://com.android.externalstorage.documents/document/primary%3ADocuments"
+    }
+}
+
+/** 外观选择只属于界面，不进 SDK；单独一份 prefs，清数据才会回到跟随系统。 */
+internal object ThemePrefs {
+    private const val FILE = "modelshelf-theme"
+    private const val KEY = "mode"
+
+    fun read(context: android.content.Context): ThemeMode =
+        ThemeMode.parse(
+            context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).getString(KEY, null),
+        )
+
+    fun write(context: android.content.Context, mode: ThemeMode) {
+        context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY, mode.name)
+            .apply()
     }
 }

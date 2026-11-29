@@ -96,3 +96,5 @@ python3 scripts/verify_public_api.py              # 公开 API 与基线比对
 - [验收索引](docs/acceptance/README.md)
 - [PRD 完成情况](docs/prd_completion_v0.1.0-beta.7.md)
 - [开工输入清单](docs/inputs_request_v0.1.0.md)（§9.1 五项，外部输入待业务方给齐）
+
+- [更新与外观](docs/update_and_theme.md)：应用内更新（ReleaseKite）与 Light/Dark/跟随系统。

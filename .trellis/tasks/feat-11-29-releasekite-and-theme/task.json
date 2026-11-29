@@ -1,0 +1,11 @@
+{
+  "title": "接入 ReleaseKite 更新并支持主题切换",
+  "status": "in_progress",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "impl",
+    "execution_lane": "standard"
+  },
+  "description": "管理 App 接入 ReleaseKite（GitHub Release 作为版本源）实现应用内检查更新/下载/校验/安装；同时补齐 Native 主题的 Light/Dark/跟随系统切换，两项都纳入真机验收。"
+}

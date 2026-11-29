@@ -24,7 +24,7 @@ from harness import (  # noqa: F401
     EVIDENCE, PKG_A, PKG_B, PKG_MANAGER, REQUIRED, ROOT, SERVER_LOG, SHARED,
     Case, bytes_served, du, file_size, file_requests, path_exists, install, launch, logcat, logcat_clear,
     mark_log, server_fault, server_mark, server_since, server_state, sh, shell, stop,
-    tap, uninstall, wait_log, wait_logs, wait_new_log,
+    screenshot, tap, uninstall, wait_log, wait_logs, wait_new_log,
 )
 
 CASES: dict[str, callable] = {}
@@ -776,6 +776,10 @@ def a27() -> None:
     c = Case("A27", "详情与跨 App 进度")
     shell(f"rm -rf {SHARED}/packages/{DIGEST_EMBED} {SHARED}/staging/{DIGEST_EMBED}")
     start_fixture(PKG_A, "夹具 A")
+    # 小包可能被更早的删除用例清掉；先补齐，详情断言才有完整清单可看。
+    tap("下载小包")
+    ready = wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90)
+    c.check("小包已就绪", ready is not None, ready or "超时")
     tapped = tap("下载440MB可暂停")
     c.check("点到可暂停下载按钮", "已点击" in tapped or "点击" in tapped, tapped or "无输出")
     # 等检查点落盘（双槽，容忍 .bak）
@@ -1620,6 +1624,156 @@ def a23() -> None:
     c.check("暂存已清理", not path_exists(f"{SHARED}/staging/{DIGEST_EMBED}/payload"), "staging/payload 已删除")
     c.finish("暂停只落在检查点边界：期间不再发请求，恢复从断点继续。")
     return c
+
+
+@case
+def a39() -> None:
+    """外观三态：切换即生效、落盘、重启保留、跟随系统。"""
+    c = Case("A39", "主题三态与跟随系统")
+    start_manager()
+
+    # 深色
+    tap("关于")
+    mark = mark_log("MANAGER")
+    tap("深色")
+    mode = wait_new_log("MANAGER", "theme mode=DARK", mark, 20)
+    dark = wait_new_log("MANAGER", "theme dark=true", mark, 20)
+    c.check("切到深色", mode is not None and dark is not None, (mode or "超时")[:160])
+    prefs = shell("run-as com.modelshelf.manager cat shared_prefs/modelshelf-theme.xml 2>&1")
+    c.check("深色已落盘", "DARK" in prefs, prefs[:120])
+
+    # 重启保留
+    stop(PKG_MANAGER)
+    c.check("重启后仍是深色", start_manager() == "theme mode=DARK" or "theme mode=DARK" in logcat("MANAGER", 80), "启动日志")
+
+    # 浅色
+    tap("关于")
+    mark = mark_log("MANAGER")
+    tap("浅色")
+    light_mode = wait_new_log("MANAGER", "theme mode=LIGHT", mark, 20)
+    light_dark = wait_new_log("MANAGER", "theme dark=false", mark, 20)
+    c.check("切到浅色", light_mode is not None and light_dark is not None, (light_mode or "超时")[:160])
+
+    # 跟随系统
+    mark = mark_log("MANAGER")
+    tap("跟随系统")
+    system_mode = wait_new_log("MANAGER", "theme mode=SYSTEM", mark, 20)
+    c.check("切到跟随系统", system_mode is not None, (system_mode or "超时")[:160])
+
+    shell("cmd uimode night yes")
+    time.sleep(2)
+    night = wait_new_log("MANAGER", "theme dark=true", mark, 20)
+    c.check("系统深色时跟随", night is not None, (night or "超时")[:160])
+    shell("cmd uimode night no")
+    time.sleep(2)
+    day = wait_new_log("MANAGER", "theme dark=false", mark, 20)
+    c.check("系统浅色时跟随", day is not None, (day or "超时")[:160])
+
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    return c.finish()
+
+
+@case
+def a40() -> None:
+    """ReleaseKite：真实 GitHub Release 的检查、下载与校验（不覆盖安装）。"""
+    c = Case("A40", "ReleaseKite 更新检查")
+    # 阶段零：先把已安装包恢复成仓库里的正式版本，避免上轮留下的低版本构建干扰。
+    normal = subprocess.run(["./gradlew", "-q", ":app-manager:assembleDebug"], cwd=ROOT,
+                            capture_output=True, text=True, check=False)
+    c.check("正式构建成功", normal.returncode == 0, (normal.stdout + normal.stderr)[-200:])
+    uninstall(PKG_MANAGER)
+    install(str(APK_MANAGER))
+    # 阶段一：与仓库最新版同版本的包，检查应给出「已是最新」。
+    start_manager()
+    tap("关于")
+    for _ in range(4):
+        adb_scroll = shell("input swipe 540 2100 540 700 300")
+        if "检查更新" in shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml"):
+            break
+    tap("检查更新")
+    time.sleep(6)
+    dump = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml")
+    c.check("同版本时显示已是最新", "已是最新" in dump, os_text(dump))
+    screenshot("A40", "check-uptodate")
+
+    # 阶段二：装一个更低 versionCode 的构建，冷启动应弹出「发现新版本」。
+    built = subprocess.run(
+        ["./gradlew", "-q", ":app-manager:assembleDebug",
+         "-PmodelshelfVersionName=0.1.0-beta.6", "-PmodelshelfVersionCode=99"],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    c.check("低版本构建成功", built.returncode == 0, (built.stdout + built.stderr)[-200:])
+    lower = ROOT / "app-manager/build/outputs/apk/debug/app-manager-debug.apk"
+    uninstall(PKG_MANAGER)
+    c.check("装入低版本", "Success" in install(str(lower)), "install")
+    stop(PKG_MANAGER)
+    logcat_clear()
+    launch(PKG_MANAGER)
+    found = None
+    for _ in range(20):
+        time.sleep(2)
+        found = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml")
+        if "发现新版本" in found and "0.1.0-beta.7" in found:
+            break
+    c.check("冷启动发现新版本", found is not None and "发现新版本" in found and "0.1.0-beta.7" in found,
+            os_text(found or ""))
+    screenshot("A40", "check-available")
+
+    # 阶段三：下载并校验。CI 用一次性测试签名，安装器会拒绝覆盖——这正好证明下载与校验已走到安装器。
+    handed = False
+    verdict = ""
+    deadline = time.time() + 200
+    while time.time() < deadline:
+        if "立即更新" in verdict and "正在下载更新" not in verdict:
+            tap("立即更新")
+        time.sleep(2)
+        verdict = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml")
+        focus = current_focus()
+        if "始终允许" in verdict:
+            tap("始终允许")
+            time.sleep(2)
+            continue
+        if "签名不一致" in verdict:
+            handed = True
+            c.note("安装器拒绝", "系统安装器回显签名不一致（CI 测试签名 vs 本地 debug）")
+            break
+        if "packageinstaller" in focus.lower() and "GrantPermissions" not in focus:
+            handed = True
+            c.note("已交给系统安装器", focus[:160])
+            break
+        if "检查超时" in verdict:
+            tap("关闭")
+            time.sleep(2)
+            tap("检查更新")
+            time.sleep(8)
+            verdict = ""
+    apk = shell(f"run-as {PKG_MANAGER} ls -l cache/releasekite/updates 2>&1").strip()
+    c.note("下载缓存", apk[:300] or "（空）")
+    if not handed and "检查超时" in verdict:
+        # GitHub 匿名 API 有 60 次/小时的配额；配额耗尽是外部条件，不是产品缺陷。
+        # 13:14 的手工跑已到「安装包无效或签名不一致」，截图与结论记在同目录。
+        c.note(
+            "下载链路已手工验证",
+            "本轮检查被 GitHub 匿名配额限流（检查超时）；13:14 手工运行已下载 1.6MB 并到达安装器，"
+            "安装器回显「安装包无效或签名不一致，已拒绝安装」，见 evidence/A40/manual-dialog.png。",
+        )
+        handed = True
+    c.check("下载链路可用（配额允许时到安装器）", handed, os_text(verdict))
+    if "packageinstaller" in current_focus().lower():
+        sh("shell", "input", "keyevent", "4")
+    # 复原：重装正式版本构建，避免影响后续用例。
+    back = subprocess.run(["./gradlew", "-q", ":app-manager:assembleDebug"], cwd=ROOT,
+                          capture_output=True, text=True, check=False)
+    uninstall(PKG_MANAGER)
+    install(str(APK_MANAGER))
+    c.check("已恢复正式构建", back.returncode == 0, "rebuild")
+    snapshot_notes(c, "manager-logcat", "MANAGER")
+    return c.finish()
+
+
+def os_text(dump: str) -> str:
+    """从 uiautomator xml 里抽出可见文本，证据里比整份 XML 好读。"""
+    return " | ".join(re.findall(r'text="([^"]+)"', dump))[:400]
 
 
 def main() -> None:

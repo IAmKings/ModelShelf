@@ -1,0 +1,48 @@
+{
+  "case": "A39",
+  "title": "主题三态与跟随系统",
+  "startedAt": "2026-11-29T13:07:12+0800",
+  "finishedAt": "2026-11-29T13:07:38+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "切到深色",
+      "ok": true,
+      "detail": "11-29 13:07:21.910 26007 26007 I MANAGER : 13:07:21 theme mode=DARK"
+    },
+    {
+      "name": "深色已落盘",
+      "ok": true,
+      "detail": "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"mode\">DARK</string>\n</map>\n"
+    },
+    {
+      "name": "重启后仍是深色",
+      "ok": true,
+      "detail": "启动日志"
+    },
+    {
+      "name": "切到浅色",
+      "ok": true,
+      "detail": "11-29 13:07:30.082 26008 26008 I MANAGER : 13:07:30 theme mode=LIGHT"
+    },
+    {
+      "name": "切到跟随系统",
+      "ok": true,
+      "detail": "11-29 13:07:33.922 26008 26008 I MANAGER : 13:07:33 theme mode=SYSTEM"
+    },
+    {
+      "name": "系统深色时跟随",
+      "ok": true,
+      "detail": "11-29 13:07:34.424 26008 26008 I MANAGER : 13:07:34 theme dark=true"
+    },
+    {
+      "name": "系统浅色时跟随",
+      "ok": true,
+      "detail": "11-29 13:07:36.522 26008 26008 I MANAGER : 13:07:36 theme dark=false"
+    }
+  ],
+  "notes": "",
+  "logs": {
+    "manager-logcat": "--------- beginning of main\n11-29 13:07:22.828 26008 26008 I MANAGER : 13:07:22 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 13:07:22.830 26008 26008 I MANAGER : 13:07:22 theme mode=DARK\n11-29 13:07:23.180 26008 26008 I MANAGER : 13:07:23 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 13:07:23.181 26008 26008 I MANAGER : 13:07:23 theme mode=DARK\n11-29 13:07:23.195 26008 26008 I MANAGER : 13:07:23 theme dark=true\n11-29 13:07:23.361 26008 26008 I MANAGER : 13:07:23 theme dark=true\n11-29 13:07:24.482 26008 27455 I MANAGER : 13:07:24 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 13:07:24.725 26008 27456 I MANAGER : 13:07:24 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 13:07:25.052 26008 27448 I MANAGER : 13:07:25 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ↓ 部分 12.0 MiB / 440.0 MiB\n11-29 13:07:25.302 26008 27455 I MANAGER : 13:07:25 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ↓ 部分 12.0 MiB / 440.0 MiB\n11-29 13:07:30.082 26008 26008 I MANAGER : 13:07:30 theme mode=LIGHT\n11-29 13:07:30.172 26008 26008 I MANAGER : 13:07:30 theme dark=false\n11-29 13:07:33.922 26008 26008 I MANAGER : 13:07:33 theme mode=SYSTEM\n11-29 13:07:34.238 26008 26008 I MANAGER : 13:07:34 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 13:07:34.239 26008 26008 I MANAGER : 13:07:34 theme mode=SYSTEM\n11-29 13:07:34.424 26008 26008 I MANAGER : 13:07:34 theme dark=true\n11-29 13:07:36.357 26008 26008 I MANAGER : 13:07:36 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 13:07:36.358 26008 26008 I MANAGER : 13:07:36 theme mode=SYSTEM\n11-29 13:07:36.522 26008 26008 I MANAGER : 13:07:36 theme dark=false\n11-29 13:07:36.763 26008 27455 I MANAGER : 13:07:36 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-29 13:07:36.764 26008 27455 I MANAGER : 13:07:36 列表：库未打开"
+  }
+}

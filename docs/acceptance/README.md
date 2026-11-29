@@ -49,6 +49,8 @@ python3 scripts/acceptance/run_case.py A02
 | A30 | 运行中撤权（补充） | 通过 | `撤销后自检` 后 `diagnose status=AUTH_REQUIRED findings=ACCESS_LOST`、`query … code=ACCESS_LOST`；进程存活、logcat 无 FATAL |
 | A37 | 真实引擎冷/热加载测量（补充） | 通过 | `vad-silero` fd 36/28ms、cache 26/21ms；`sensevoice` 239MB fd 触发 OOM，fd_stream 1057/961ms，cache 973/955ms；详见 `docs/engine_measurement_v0.1.0.md` |
 | A38 | 缓存默认策略按体积生效（补充） | 通过 | `smoke-tiny`（64 KiB）`defaultCache … result=Disabled`，一个字节不写；`sensevoice`（239 MB）首次 `result=Ready bytes=239233841 reused=false`、第二次 `reused=true`；缓存目录只有 `319459fd…`、没有 `21fcd133…` |
+| A39 | 主题三态与跟随系统（补充） | 通过 | 浅色/深色切换立即生效且 `theme dark=` 日志对应；`SYSTEM` 下 `cmd uimode night yes|no` 界面跟随；杀进程重开保留上次选择；截图见 `evidence/A39/` |
+| A40 | ReleaseKite 应用内更新（补充） | 通过 | 同版本显示「已是最新」；装 `versionCode=99` 构建后冷启动弹出「发现新版本 0.1.0-beta.7 / 1.6 MB」；下载后系统安装器回显「安装包无效或签名不一致，已拒绝安装」（CI 测试签名与本地 debug 不同，属预期）|
 | A36 | 路径引擎兼容缓存（补充） | 通过（debug：首次复制/二次复用；release：文件名断言降级） | 首次 `pathCache … reused=false bytes=157290496 copyMs=332`，缓存 153779 KiB；第二次 `reused=true copyMs=111`；两次按路径读 1 MiB 成功（`readBytes=1048576 digest1M=646509dc…`、`readMs=0~1`）；共享目录前后均为 `619437056` 字节、未被复制改动 |
 | A35 | 匿名遥测（补充） | 通过 | 默认 `files/modelshelf-telemetry` 不存在；自检开启后 `count=1 fields=ensure,12,0.1.0-beta.4,34 clean=true`，样本 `ensure:21fcd133aaa4:OK:66048`（无 URI、包名、模型名、路径）；自检结束清空并关闭 |
 | A34 | 后台传输（补充） | 通过 | 管理 App 退到桌面（`input keyevent 3`）6 秒后 `dumpsys activity services` 仍有 `TransferService`，staging 由 15.7 MB 继续增长到 56.7 MB，最终 `下载完成 embedding-large … bytes=461373440`、`ready.json` 存在、staging 清空 |
@@ -82,3 +84,6 @@ python3 scripts/acceptance/run_case.py A02
 | 15 | A07 用例在 beta.5 补了「清 staging」前置：不清会从上次断点续传，服务端字节数偏低；属测试前置，不是产品行为 | A07 |
 | 16 | A37 只测 1 台设备、2 个真实模型；「冷」是进程内首次而非磁盘冷（drop_caches 需 root）；只测建 session，不含真实推理算子耗时 | A37 |
 | 17 | A38 的默认策略按「可用空间 10%」估算，release 构建下 `run-as` 不可用时只看日志断言；小模型阈值 64 MiB 是测量结论，不是产品需求 | A38 |
+| 18 | ReleaseKite 走 GitHub 匿名 API（60 次/小时），验收期间遇到过「检查超时」限流；下载与安装器拒绝的判定以 13:14 手工证据与 13:45 自动重试为准，A40 遇到限流会写入 note 而不是判失败 | A40 |
+| 19 | CI 发布用一次性测试签名，与本地 debug/正式签名不同；安装器拒绝覆盖是预期行为，A40 只用它证明「已下载并校验、已交给安装器」 | A40 |
+| 20 | 深色主题只在一台设备走查，对比度靠目测与截图；没有自动化对比度检测，新增页面需人工过一遍 | A39 |

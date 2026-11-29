@@ -52,6 +52,18 @@ def sh(*args: str, timeout: int = 120) -> str:
     ).stdout
 
 
+def screenshot(case: str, name: str) -> str:
+    """把当前屏幕存进证据目录；同名文件覆盖，便于复跑后看最新一张。"""
+    target = EVIDENCE / case / f"{name}.png"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with open(target, "wb") as fh:
+        subprocess.run(
+            ["adb", "-s", os.environ.get("ANDROID_SERIAL", REQUIRED), "exec-out", "screencap", "-p"],
+            stdout=fh, check=False,
+        )
+    return str(target)
+
+
 def logcat_clear() -> None:
     sh("logcat", "-c")
 

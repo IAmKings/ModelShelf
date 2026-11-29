@@ -20,6 +20,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // ReleaseKite 走 JitPack（tag 即版本号，形状 v0.1.0）；只此一个依赖来自这里。
+        maven("https://jitpack.io") {
+            content { includeGroupByRegex("com\\.github\\.IAmKings.*") }
+        }
     }
 }
 

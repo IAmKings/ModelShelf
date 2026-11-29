@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import com.modelshelf.design.NativeIcons
 import com.modelshelf.design.NativeSectionLabel
 import com.modelshelf.design.NativeStatTile
 import com.modelshelf.design.NativeTokens
+import com.modelshelf.design.ThemeMode
 import com.modelshelf.design.PanelGap
 import com.modelshelf.design.PanelHeader
 import com.modelshelf.design.nativeColors
@@ -68,6 +70,8 @@ internal fun ManagerApp(
     controller: ManagerController,
     onPickTree: () -> Unit,
     onPickLegacy: () -> Unit,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    onThemeMode: (ThemeMode) -> Unit = {},
 ) {
     var page by remember { mutableStateOf(0) }
     var resetKey by remember { mutableStateOf(0) }
@@ -95,7 +99,7 @@ internal fun ManagerApp(
                 2 -> TransferPage(controller)
                 3 -> ImportPage(controller, onPickLegacy)
                 4 -> DiagnosePage(controller)
-                else -> AboutPage(controller)
+                else -> AboutPage(controller, themeMode, onThemeMode)
             }
             PanelGap()
             LogPanel(controller)
@@ -354,7 +358,36 @@ private fun DiagnosePage(controller: ManagerController) {
 }
 
 @Composable
-private fun AboutPage(controller: ManagerController) {
+private fun AboutPage(
+    controller: ManagerController,
+    themeMode: ThemeMode,
+    onThemeMode: (ThemeMode) -> Unit,
+) {
+    Panel("外观", "跟随系统时随手机深色模式自动切换") {
+        NativeRow(
+            "跟随系统",
+            subtitle = "手机切换深色时自动跟随",
+            current = themeMode == ThemeMode.SYSTEM,
+            chevron = true,
+            onClick = { onThemeMode(ThemeMode.SYSTEM) },
+        )
+        NativeDivider()
+        NativeRow(
+            "浅色",
+            current = themeMode == ThemeMode.LIGHT,
+            chevron = true,
+            onClick = { onThemeMode(ThemeMode.LIGHT) },
+        )
+        NativeDivider()
+        NativeRow(
+            "深色",
+            current = themeMode == ThemeMode.DARK,
+            chevron = true,
+            onClick = { onThemeMode(ThemeMode.DARK) },
+        )
+    }
+    PanelGap()
+
     Panel("关于", ModelLibrarySdk.version) {
         NativeRow("SDK 版本", trailing = ModelLibrarySdk.version)
         NativeDivider()
@@ -368,9 +401,77 @@ private fun AboutPage(controller: ManagerController) {
         )
         Spacer(Modifier.height(10.dp))
         ActionRow("回到 Auto" to { controller.openAuto() })
+        PanelGap()
+        UpdatePanel(controller)
         NativeDivider()
         NativeRow("运行日志", subtitle = "同时写入 logcat 标签 MANAGER")
     }
+}
+
+
+/** 更新入口用 Native 行重画，不把库自带的 Material 控件塞进 Native 页面。 */
+@Composable
+private fun UpdatePanel(controller: ManagerController) {
+    val manager = io.github.releasekite.ReleaseKite.manager
+    val state by manager.state.collectAsState()
+    Panel("更新", updatePhaseLabel(state.phase)) {
+        NativeRow(
+            "检查更新",
+            subtitle = "当前版本 ${state.currentVersionName}",
+            trailing = updatePhaseLabel(state.phase),
+            chevron = true,
+            onClick = {
+                controller.log("检查更新 phase=${state.phase}")
+                manager.checkNow()
+            },
+        )
+        NativeDivider()
+        NativeRow(
+            "自动检查更新",
+            subtitle = "启动时检查（24 小时内不重复）",
+            trailing = if (state.autoCheckEnabled) "开" else "关",
+            onClick = { manager.setAutoCheckEnabled(!state.autoCheckEnabled) },
+        )
+        NativeDivider()
+        NativeRow(
+            "接收预发布版本（Beta）",
+            subtitle = "可提前体验新功能，但可能不稳定",
+            trailing = if (state.betaChannelEnabled) "开" else "关",
+            onClick = {
+                val target = if (state.channel == io.github.releasekite.core.UpdateChannel.BETA) {
+                    io.github.releasekite.core.UpdateChannel.STABLE
+                } else {
+                    io.github.releasekite.core.UpdateChannel.BETA
+                }
+                manager.setChannel(target)
+            },
+        )
+        NativeDivider()
+        NativeRow(
+            "更新线路",
+            subtitle = "直连 GitHub",
+            trailing = "重置",
+            onClick = {
+                manager.resetRouteHealth()
+                controller.log("更新线路已重置")
+            },
+        )
+    }
+    PanelGap()
+}
+
+private fun updatePhaseLabel(phase: io.github.releasekite.core.UpdatePhase): String = when (phase) {
+    is io.github.releasekite.core.UpdatePhase.Idle -> "未检查"
+    is io.github.releasekite.core.UpdatePhase.Checking -> "检查中"
+    is io.github.releasekite.core.UpdatePhase.Available -> "发现新版本"
+    is io.github.releasekite.core.UpdatePhase.UpToDate -> "已是最新"
+    is io.github.releasekite.core.UpdatePhase.CheckFailed -> "检查失败"
+    is io.github.releasekite.core.UpdatePhase.Downloading -> "下载中"
+    is io.github.releasekite.core.UpdatePhase.Verifying -> "校验中"
+    is io.github.releasekite.core.UpdatePhase.DownloadFailed -> "下载失败"
+    is io.github.releasekite.core.UpdatePhase.NeedInstallPermission -> "需要安装权限"
+    is io.github.releasekite.core.UpdatePhase.RolloutPending -> "分批推送中"
+    else -> phase.javaClass.simpleName
 }
 
 // --------------------------------------------------------------------- 基础件

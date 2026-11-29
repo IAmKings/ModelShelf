@@ -1,0 +1,50 @@
+# 更新与外观
+
+## 应用内更新（ReleaseKite）
+
+管理 App 用 [ReleaseKite](https://github.com/IAmKings/ReleaseKite) `v0.1.0` 做应用内更新，
+版本源就是本仓库的 GitHub Release，没有自建更新服务。
+
+- 初始化：`app-manager/src/main/kotlin/com/modelshelf/manager/ModelShelfApp.kt`
+  （`repository = "IAmKings/ModelShelf"`，`apkAssetPattern = Regex("modelshelf-manager-.*\\.apk$")`，
+  首版 `metadataAssetSuffix = null`，即不启用灰度/强制）。
+- UI：根布局挂 `ReleaseKiteHost()`，「关于」页放检查更新行与设置区。
+- 依赖：JitPack 坐标 `com.github.IAmKings.ReleaseKite:releasekite-compose:v0.1.0`，
+  仓库声明在 `settings.gradle.kts`，只放行 `com.github.IAmKings.*` 这一组。
+
+### 发布侧约定
+
+| 项 | 要求 |
+| --- | --- |
+| tag | `v<versionName>`，例如 `v0.1.0-beta.7` |
+| APK 资产 | 文件名 `modelshelf-manager-<versionName>.apk`，且同一个 Release 里只能匹配到一个 |
+| 完整性 | GitHub 给资产自动算 `digest`（ReleaseKite 直接读），无需额外上传 `.sha256` |
+| 版本 | APK 的 `versionCode` 必须大于已安装版本 |
+| 签名 | 必须与已安装包一致；CI 用一次性测试签名，只用于验证链路，不能覆盖正式安装 |
+
+发布流水线 `.github/workflows/release.yml` 已经按这个形状产出资产；本地
+`scripts/package_release.sh <tag>` 生成同样的文件名。**夹具 APK 不进发布资产**，
+`release.yml` 里有一道 `modelshelf-fixture-*` 守卫。
+
+### 局限
+
+- 首次安装未知来源需要用户授权；Android 12+ 会跳系统设置页。
+- 未启用灰度/强制与 Beta 通道；需要时先补 `-update.json` 资产，再把
+  `metadataAssetSuffix` 打开，并在「关于」页暴露通道开关。
+- 通知权限被拒时下载仍继续，回到前台会自动校验并拉起安装器。
+
+## 外观（Light / Dark / 跟随系统）
+
+- Token：`design/src/main/kotlin/com/modelshelf/design/NativeTokens.kt`（`Light` / `Dark` 两套色板）。
+- 注入：`design/src/main/kotlin/com/modelshelf/design/NativeTheme.kt` 的 `NativeTheme(mode)`，
+  通过 `LocalNativeColors` 提供当前色板，组件统一从 `nativeColors()` 取色。
+- 三态：`ThemeMode { SYSTEM, LIGHT, DARK }`，默认 `SYSTEM`，存
+  `SharedPreferences("modelshelf-theme")`；入口在「关于 → 外观」。
+- 系统栏：切主题时同步 `isAppearanceLightStatusBars/NavigationBars` 与两条栏底色，避免深色内容
+  配白色状态栏。
+- 验收：A39（三态、落盘、重启保留、系统深色跟随）；截图在 `docs/design/shots/`。
+
+## 验收编号
+
+- A39：主题三态与跟随系统，见 `docs/acceptance/evidence/A39`。
+- A40：ReleaseKite 检查、下载与安装器拒绝，见 `docs/acceptance/evidence/A40`。

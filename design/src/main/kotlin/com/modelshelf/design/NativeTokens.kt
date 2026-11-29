@@ -1,7 +1,5 @@
 package com.modelshelf.design
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -182,30 +180,6 @@ object NativeTokens {
         lineHeight = 12.sp,
     )
 }
-
-/**
- * 当前生效的色板。现在只有浅色；接暗色时把这里换成组合局部即可，调用方不用改。
- */
-@Composable
-@ReadOnlyComposable
-fun nativeColors(): NativeColors = NativeColors(
-    canvas = NativeTokens.Light.canvas,
-    well = NativeTokens.Light.well,
-    hairline = NativeTokens.Light.hairline,
-    ink = NativeTokens.Light.ink,
-    ink2 = NativeTokens.Light.ink2,
-    ink3 = NativeTokens.Light.ink3,
-    tint = NativeTokens.Light.tint,
-    glow = NativeTokens.Light.glow,
-    mist = NativeTokens.Light.mist,
-    glass = NativeTokens.Light.glass,
-    glassClear = NativeTokens.Light.glassClear,
-    rimTop = NativeTokens.Light.rimTop,
-    rimBottom = NativeTokens.Light.rimBottom,
-    shadow = NativeTokens.Light.shadow,
-    error = NativeTokens.Light.error,
-    success = NativeTokens.Light.success,
-)
 
 data class NativeColors(
     val canvas: Color,
