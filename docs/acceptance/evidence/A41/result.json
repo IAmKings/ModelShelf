@@ -1,8 +1,8 @@
 {
   "case": "A41",
   "title": "issue #1：原生加载器需要的 fd 与偏移契约",
-  "startedAt": "2026-11-30T01:20:10+0800",
-  "finishedAt": "2026-11-30T01:20:15+0800",
+  "startedAt": "2026-11-30T02:37:38+0800",
+  "finishedAt": "2026-11-30T02:37:44+0800",
   "passed": true,
   "checks": [
     {
@@ -28,7 +28,7 @@
   ],
   "notes": "",
   "logs": {
-    "日志": "11-30 01:20:15.095  5516  7054 I FIXTURE : 夹具 A 01:20:15 nativePath numeric=true fdRead1=65536 fdRead2=65536 sizeBytes=65536 pathReopen=false path=- pathError=IO_ERROR: 该存储不允许重开 /proc/self/fd（open failed: EACCES (Permission denied)），请改用 nativeFd()",
+    "日志": "11-30 02:37:43.874 11168 20936 I FIXTURE : 夹具 A 02:37:43 nativePath numeric=true fdRead1=65536 fdRead2=65536 sizeBytes=65536 pathReopen=false path=- pathError=IO_ERROR: 该存储不允许重开 /proc/self/fd（open failed: EACCES (Permission denied)），请改用 nativeFd()",
     "已知限制": "SAF/FUSE 上不允许重开 /proc/self/fd，nativePath() 抛 IO_ERROR 并指向 nativeFd()；原生 loader 应使用 fd（符合 PRD 的 FD 直读口径）"
   }
 }

@@ -1,4 +1,4 @@
-# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.9）
+# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.10）
 
 对照文档：`docs/Android_Shared_Model_Library_PRD_v1.0.md`。
 
@@ -52,9 +52,9 @@
 | §9 阶段 3 接入与试点 | **未开始** | 需 §9.1 输入；真实业务 App 接入与真实模型上的 A02/A06/A07/A16/A17 未跑 |
 | §9 阶段 4 推广 | **未开始** | 需业务正式签名上的 A20 回归 |
 | §9.1 五项待定输入 | **1/5 已给（缺口 4/5）** | 已给：第五项缓存预算的本机基线（`docs/engine_measurement_v0.1.0.md`，业务机型表待补）；缺：① 四个业务包名/最低版本/签名 ② 真实模型清单与 SHA-256 ③ 支持 Range/ETag 的 HTTPS 端点 ④ 默认目录品牌名与网络默认策略 |
-| 界面边缘与品牌（PRD 未单列） | 完成 | 管理 App edge-to-edge + 品牌图标（beta.9） |
+| 界面边缘与品牌（PRD 未单列） | 完成 | 管理 App edge-to-edge + 品牌图标（beta.10） |
 | 应用内更新与主题（PRD 未单列） | 完成 | 管理 App 接入 ReleaseKite 做版本更新；界面支持 Light/Dark/跟随系统（A39/A40） |
-| 工程化（PRD 未单列） | 完成 | `.github/workflows/ci.yml`（check + API 基线 + 冒烟）与 `release.yml`（`v*` tag → Release 资产 + `SHA256SUMS`）；`v0.1.0-beta.7` 与 `v0.1.0-beta.9` 已自动发布 |
+| 工程化（PRD 未单列） | 完成 | `.github/workflows/ci.yml`（check + API 基线 + 冒烟）与 `release.yml`（`v*` tag → Release 资产 + `SHA256SUMS`）；`v0.1.0-beta.7` 与 `v0.1.0-beta.10` 已自动发布 |
 
 ## 二、替代口径（必须知道）
 

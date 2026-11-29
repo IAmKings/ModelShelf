@@ -1,3 +1,5 @@
+> 已被 beta.10 取代，见 [release_notes_v0.1.0-beta.10.md](release_notes_v0.1.0-beta.10.md)。
+
 # ModelShelf v0.1.0-beta.9
 
 内测版。这一版改界面边缘与品牌，不涉及 SDK 契约（`modelshelf-sdk` 版本号随包升到 beta.9，
