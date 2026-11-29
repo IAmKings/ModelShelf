@@ -1,6 +1,6 @@
 {
   "title": "接入 ReleaseKite 更新并支持主题切换",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
