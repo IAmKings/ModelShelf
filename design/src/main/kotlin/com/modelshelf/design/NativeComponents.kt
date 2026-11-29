@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -69,7 +71,9 @@ fun NativeBackdrop(
                 .background(
                     Brush.verticalGradient(
                         0f to c.mist.copy(alpha = 0.90f),
-                        if (scenic) 0.56f to Color(0xFFF3EFE8) else 0.62f to c.mist.copy(alpha = 0.25f),
+                        // 浅色用一点暖白提亮；深色必须回到 well，否则会横着一条亮带。
+                        if (scenic) 0.56f to if (nativeDark()) c.well else Color(0xFFF3EFE8)
+                        else 0.62f to c.mist.copy(alpha = 0.25f),
                         1f to c.mist.copy(alpha = 0f),
                     ),
                 ),
@@ -451,7 +455,7 @@ fun NativeScreen(
                     .padding(
                         start = NativeTokens.Space.pageList,
                         end = NativeTokens.Space.pageList,
-                        top = 24.dp,
+                        top = 8.dp,
                         bottom = NativeTokens.Space.contentBottom,
                     )
             } else {
@@ -460,11 +464,19 @@ fun NativeScreen(
                     .padding(
                         start = NativeTokens.Space.pageList,
                         end = NativeTokens.Space.pageList,
-                        top = 24.dp,
+                        top = 10.dp,
                         bottom = 108.dp,
                     )
             }
-            Column(inner) { content(Modifier.fillMaxWidth()) }
+            // 视口整体避开状态栏：背景继续铺到屏幕边缘，但正文不会滚到时钟底下。
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .clipToBounds(),
+            ) {
+                Column(inner) { content(Modifier.fillMaxWidth()) }
+            }
             // 底部白色渐隐：胶囊页签浮在内容之上，不要让正文从它背后直接穿出来。
             Box(
                 Modifier

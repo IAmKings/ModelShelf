@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 内容画到状态栏/导航栏底下：顶部冷雾要连续，不能留一条系统白条。
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         controller = ManagerController(applicationContext)
         controller.attach(applicationContext)
         themeMode = ThemePrefs.read(this)
@@ -104,11 +106,15 @@ class MainActivity : ComponentActivity() {
                 isAppearanceLightStatusBars = !dark
                 isAppearanceLightNavigationBars = !dark
             }
-            // 系统栏底色跟随画布，避免深色内容配一条白色状态栏。
+            // 系统栏透明，让顶部的冷雾渐变真正延伸到屏幕边缘。
             @Suppress("DEPRECATION")
-            window.statusBarColor = if (dark) 0xFF0B0B0D.toInt() else 0xFFF6F6F4.toInt()
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
             @Suppress("DEPRECATION")
-            window.navigationBarColor = if (dark) 0xFF0B0B0D.toInt() else 0xFFF6F6F4.toInt()
+            window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                window.isStatusBarContrastEnforced = false
+                window.isNavigationBarContrastEnforced = false
+            }
         }
     }
 
