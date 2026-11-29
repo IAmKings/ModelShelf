@@ -1,10 +1,10 @@
 {
   "title": "整理 SDK 接入就绪包",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "prd",
+    "stage": "check",
     "execution_lane": "standard"
   },
   "description": "把「业务方接入 SDK」这件事产品化：可运行 consumer 示例、一页接入指南、兼容矩阵与自检脚本、安全审计材料清单，并把 consumer 编译冒烟接进 CI。"
