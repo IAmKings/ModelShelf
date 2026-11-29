@@ -114,3 +114,9 @@ python3 scripts/gen_models.py && python3 scripts/gen_real_models.py   # 几秒�
 - [安全评审材料包](docs/security_review_package.md)：签名、数据落点、校验链与不做什么。
 - [接入示例](samples/consumer/)：只引用发布坐标的最小工程，`scripts/check_consumer.sh` 一条命令构建。
 - [品牌标志](docs/brand.md)：图标源文件、颜色与使用规则。
+
+## 许可
+
+- 本项目以 **MIT** 发布，版权归 `IAmKings`：见 [LICENSE](LICENSE)。
+- 第三方组件与资产许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 测试模型（`models/`）与验收用的真实模型不入库、不随发布资产分发。
