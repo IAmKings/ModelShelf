@@ -1,6 +1,6 @@
 {
   "title": "处理接入方三个 SDK 契约 issue",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
