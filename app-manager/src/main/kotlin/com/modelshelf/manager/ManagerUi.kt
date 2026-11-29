@@ -1,5 +1,6 @@
 package com.modelshelf.manager
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,12 +26,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.size
 import com.modelshelf.design.GlassPanel
 import com.modelshelf.design.NativeDivider
 import com.modelshelf.design.NativeProgressRibbon
@@ -363,6 +367,31 @@ private fun AboutPage(
     themeMode: ThemeMode,
     onThemeMode: (ThemeMode) -> Unit,
 ) {
+    // 品牌区：与启动器图标同一标志（icons/android/res/drawable/ic_modelshelf_mark.xml）。
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_modelshelf_mark),
+            contentDescription = "ModelShelf 标志",
+            modifier = Modifier.size(34.dp),
+            colorFilter = ColorFilter.tint(nativeColors().ink),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(
+                text = "ModelShelf",
+                style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Medium, color = nativeColors().ink),
+            )
+            Text(
+                text = "一份模型，多个应用共用",
+                style = TextStyle(fontSize = 13.sp, color = nativeColors().ink3),
+            )
+        }
+    }
+    PanelGap()
+
     Panel("外观", "跟随系统时随手机深色模式自动切换") {
         NativeRow(
             "跟随系统",

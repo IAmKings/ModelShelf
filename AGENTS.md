@@ -43,6 +43,12 @@ Android 共享模型库：一个 Kotlin SDK（`:sdk`，AAR）+ 一个中心管�
 - **不做静默降级**：任何「本以为共享、其实私有」「本以为校验过、其实没校验」的路径，
   必须返回稳定错误码或在诊断报告里明确标注，不允许静默成功。
 
+## 品牌
+
+应用图标与 App 内标志都来自 `icons/`（源文件在仓库根，落地资源在
+`app-manager/src/main/res/mipmap-*` 与 `drawable/ic_modelshelf_mark.xml`）。改图标只改 `icons/`
+再整目录合并，不要在应用里另画一版；规则见 `docs/brand.md`。
+
 ## 代码约定
 
 - 存储契约以 `docs/Android_Shared_Model_Library_PRD_v1.0.md` 为准，尤其是 §4 数据模型、
@@ -55,5 +61,5 @@ Android 共享模型库：一个 Kotlin SDK（`:sdk`，AAR）+ 一个中心管�
 
 ## 验收证据
 
-`docs/acceptance/` 保存 A01–A38 的证据索引，每条含：执行命令、结果摘要、日志摘录、
+`docs/acceptance/` 保存 A01–A40 的证据索引，每条含：执行命令、结果摘要、日志摘录、
 已知限制。没有证据的验收项不得标记通过。

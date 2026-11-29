@@ -103,3 +103,4 @@ python3 scripts/verify_public_api.py              # 公开 API 与基线比对
 - [兼容矩阵](docs/compat_matrix.md)：AGP/Kotlin/compileSdk/JDK 版本要求与已知坑。
 - [安全评审材料包](docs/security_review_package.md)：签名、数据落点、校验链与不做什么。
 - [接入示例](samples/consumer/)：只引用发布坐标的最小工程，`scripts/check_consumer.sh` 一条命令构建。
+- [品牌标志](docs/brand.md)：图标源文件、颜色与使用规则。

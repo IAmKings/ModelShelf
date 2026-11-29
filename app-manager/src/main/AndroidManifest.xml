@@ -8,6 +8,8 @@
     <application
         android:name=".ModelShelfApp"
         android:allowBackup="false"
+        android:icon="@mipmap/ic_modelshelf"
+        android:roundIcon="@mipmap/ic_modelshelf"
         android:label="ModelShelf"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
