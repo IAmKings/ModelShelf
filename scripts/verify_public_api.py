@@ -5,6 +5,10 @@
     python3 scripts/verify_public_api.py                 # 与冻结基线比对
     python3 scripts/verify_public_api.py --update        # 重新冻结（只应在确认新增是有意之后）
     python3 scripts/verify_public_api.py --aar path/to.aar
+    python3 scripts/verify_public_api.py --core-jar path/to/core.jar
+
+基线同时覆盖 `:sdk`（AAR 内 classes.jar）与 `:core`（独立 jar，随 Maven 坐标分发），
+因为 ModelHandle、CacheResult 这类类型定义在 core，只查 AAR 会漏掉它们。
 
 为什么用 javap 而不是抓源码：签名是发布物的真实形态，Kotlin 的默认参数、内部类、
 `internal` 修饰都会在这里体现成字节码；源码扫描对 `@JvmOverloads`、类型别名、
@@ -28,6 +32,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "docs" / "api" / "public_api.txt"
 DEFAULT_AAR = ROOT / "sdk" / "build" / "outputs" / "aar" / "sdk-release.aar"
+
+
+def default_core_jar() -> Path:
+    libs = sorted((ROOT / "core" / "build" / "libs").glob("core-*.jar"))
+    concrete = [jar for jar in libs if not jar.name.endswith("-sources.jar")]
+    return concrete[-1] if concrete else ROOT / "core" / "build" / "libs" / "core.jar"
 
 # 这些类不算契约面：R 文件、BuildConfig、内部实现包、合成类
 SKIP_PATTERNS = (
@@ -85,6 +95,10 @@ def dump(jar: Path, classes: list[str]) -> list[str]:
     return sorted(lines)
 
 
+def surface_jar(jar: Path) -> list[str]:
+    return dump(jar, class_names(jar))
+
+
 def surface(aar: Path) -> list[str]:
     if not aar.exists():
         sys.exit(f"找不到 AAR：{aar}\n先执行 ./gradlew :sdk:assembleRelease")
@@ -96,17 +110,23 @@ def surface(aar: Path) -> list[str]:
             except KeyError:
                 sys.exit("AAR 里没有 classes.jar，检查构建产物")
         jar.write_bytes(data)
-        return dump(jar, class_names(jar))
+        return surface_jar(jar)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--aar", type=Path, default=DEFAULT_AAR)
+    parser.add_argument("--core-jar", type=Path, default=None)
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--baseline", type=Path, default=BASELINE)
     args = parser.parse_args()
 
     current = surface(args.aar)
+    core_jar = args.core_jar or default_core_jar()
+    if core_jar.exists():
+        current = sorted(current + surface_jar(core_jar))
+    else:
+        print(f"警告：找不到 core jar（{core_jar}），本次只校验 AAR；先跑 ./gradlew :core:jar")
 
     if args.update:
         args.baseline.parent.mkdir(parents=True, exist_ok=True)

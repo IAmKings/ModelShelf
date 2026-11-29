@@ -3,6 +3,7 @@ package com.modelshelf.sdk.internal
 import android.content.Context
 import com.modelshelf.core.EnsureResult
 import com.modelshelf.core.ErrorCode
+import com.modelshelf.core.FileSources
 import com.modelshelf.core.LibraryError
 import com.modelshelf.core.LibraryException
 import com.modelshelf.core.LibraryLayout
@@ -15,6 +16,7 @@ import com.modelshelf.core.PackageManifest
 import com.modelshelf.core.RetryPolicy
 import com.modelshelf.core.SdkContract
 import com.modelshelf.core.TransferPolicy
+import com.modelshelf.core.TransferProgress
 import com.modelshelf.sdk.TransferControl
 import com.modelshelf.sdk.internal.store.PathStore
 import org.json.JSONObject
@@ -42,6 +44,7 @@ internal class TransferEngine(
         source: ModelSource,
         policy: TransferPolicy,
         control: TransferControl? = null,
+        onProgress: ((TransferProgress) -> Unit)? = null,
     ): EnsureResult {
         if (policy.requireChargingOnly && !BatteryGate.isCharging(context)) {
             return EnsureResult.Failed(ref, LibraryError.of(ErrorCode.NETWORK_DISALLOWED, "策略要求充电时才允许传输"))
@@ -55,7 +58,9 @@ internal class TransferEngine(
         var exclusive: LockHandle? = null
         while (exclusive == null) {
             if (queryReady(ref)) {
-                return EnsureResult.Ready(ref, bytesOf(ref), networkBytes = 0, resumedFromBytes = 0)
+                val readyBytes = bytesOf(ref)
+                onProgress?.invoke(TransferProgress(ref, readyBytes, readyBytes, System.currentTimeMillis()))
+                return EnsureResult.Ready(ref, readyBytes, networkBytes = 0, resumedFromBytes = 0)
             }
             exclusive = locks.tryExclusive(ref.packageDigest)
             if (exclusive == null) {
@@ -72,9 +77,11 @@ internal class TransferEngine(
         try {
             // 拿到锁后再查一次：持锁者可能刚刚提交完成
             if (queryReady(ref)) {
-                return EnsureResult.Ready(ref, bytesOf(ref), networkBytes = 0, resumedFromBytes = 0)
+                val readyBytes = bytesOf(ref)
+                onProgress?.invoke(TransferProgress(ref, readyBytes, readyBytes, System.currentTimeMillis()))
+                return EnsureResult.Ready(ref, readyBytes, networkBytes = 0, resumedFromBytes = 0)
             }
-            return download(ref, source, policy, control)
+            return download(ref, source, policy, control, onProgress)
         } catch (error: LibraryException) {
             return EnsureResult.Failed(ref, error.error)
         } catch (error: Exception) {
@@ -92,10 +99,12 @@ internal class TransferEngine(
         source: ModelSource,
         policy: TransferPolicy,
         control: TransferControl?,
+        onProgress: ((TransferProgress) -> Unit)?,
     ): EnsureResult {
         client.requireNetwork(policy.allowMeteredNetwork)
 
-        val manifest = fetchManifest(source)
+        val urlOverrides = java.util.concurrent.ConcurrentHashMap<String, String>()
+        val manifest = fetchManifest(source, urlOverrides)
         val expected = source.expectedDigest
         if (expected != null && expected != manifest.contentId()) {
             throw LibraryException(
@@ -127,6 +136,9 @@ internal class TransferEngine(
 
         store.ensureDir(LibraryLayout.stagingPayload(ref.packageDigest))
         val files = manifest.files.sortedBy { it.path }
+        fun emitProgress(written: Long) {
+            onProgress?.invoke(TransferProgress(ref, written, manifest.totalBytes, System.currentTimeMillis()))
+        }
         var startIndex = checkpoint?.completedFiles ?: 0
         var generation = (checkpoint?.generation ?: 0L)
         // 已完成文件的字节合计：写进检查点后，其它进程不必读清单也能显示进度
@@ -143,6 +155,14 @@ internal class TransferEngine(
             generation = generation,
             completedBytes = finishedBytes,
         )
+        onProgress?.invoke(
+            TransferProgress(
+                ref = ref,
+                bytesWritten = finishedBytes + current.currentFileBytes,
+                totalBytes = manifest.totalBytes,
+                updatedAtMillis = System.currentTimeMillis(),
+            ),
+        )
 
         for (index in startIndex until files.size) {
             val file = files[index]
@@ -154,12 +174,13 @@ internal class TransferEngine(
 
             while (true) {
                 if (control?.isPaused == true) {
+                    emitProgress(finishedBytes + position)
                     return paused(ref, manifest, current, files, file.path, position)
                 }
                 attempt++
                 var pausedMidFile = false
                 try {
-                    val response = client.openStream(fileUrl(source, file), position, current.etag)
+                    val response = client.openStream(fileUrl(source, file, urlOverrides), position, current.etag)
                     var writePosition = position
                     if (!response.resumed) {
                         // 服务端没接受 Range：必须重写，不能把整包追加到已下载字节后面
@@ -189,6 +210,14 @@ internal class TransferEngine(
                                         generation = generation,
                                     )
                                     current.write(store)
+                                    onProgress?.invoke(
+                                        TransferProgress(
+                                            ref = ref,
+                                            bytesWritten = finishedBytes + writePosition,
+                                            totalBytes = manifest.totalBytes,
+                                            updatedAtMillis = System.currentTimeMillis(),
+                                        ),
+                                    )
                                 }
                             }
                             output.flush()
@@ -204,6 +233,7 @@ internal class TransferEngine(
                             generation = generation,
                         )
                         current.write(store)
+                        emitProgress(finishedBytes + position)
                         return paused(ref, manifest, current, files, file.path, position)
                     }
                 } catch (error: LibraryException) {
@@ -215,6 +245,7 @@ internal class TransferEngine(
                         current = current.copy(currentFileBytes = 0, etag = null)
                         if (!policy.retry.allowsAttempt(attempt)) throw error
                         if (!sleepBeforeRetry(attempt, policy.retry, control)) {
+                            emitProgress(finishedBytes + position)
                             return paused(ref, manifest, current, files, file.path, position)
                         }
                         continue
@@ -292,6 +323,7 @@ internal class TransferEngine(
         }
 
         commit(ref, manifest)
+        onProgress?.invoke(TransferProgress(ref, manifest.totalBytes, manifest.totalBytes, System.currentTimeMillis()))
         return EnsureResult.Ready(
             ref = ref,
             bytes = manifest.totalBytes,
@@ -350,7 +382,10 @@ internal class TransferEngine(
         return EnsureResult.Paused(ref, bytesWritten = written, totalBytes = total)
     }
 
-    private fun fetchManifest(source: ModelSource): PackageManifest {
+    private fun fetchManifest(
+        source: ModelSource,
+        urlOverrides: MutableMap<String, String>,
+    ): PackageManifest {
         val text = client.fetchText(source.manifestUrl)
         val json = try {
             JSONObject(text)
@@ -358,6 +393,25 @@ internal class TransferEngine(
             throw LibraryException(
                 LibraryError.of(ErrorCode.TRANSFER_FAILED, "清单不是合法 JSON：${error.message}", error),
             )
+        }
+        // files[] 里可选的 url（issue #3）：把权重留在上游 CDN，清单只做索引。
+        // 解析与校验放在这里，而不是改内容标识的输入——path/size/sha256 仍是摘要来源。
+        json.optJSONArray("files")?.let { array ->
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val path = item.optString("path")
+                val url = item.optString("url").takeIf { it.isNotBlank() } ?: continue
+                when (val resolution = FileSources.resolve(source.manifestUrl, path, url)) {
+                    is FileSources.Resolution.Ok -> urlOverrides[path] = resolution.url
+                    is FileSources.Resolution.Rejected -> throw LibraryException(
+                        LibraryError(
+                            code = ErrorCode.TRANSFER_FAILED,
+                            message = "清单里 ${path} 的 url 不合法：${resolution.reason}",
+                            retryable = false,
+                        ),
+                    )
+                }
+            }
         }
         return try {
             ManifestCodec.parse(json)
@@ -421,8 +475,12 @@ internal class TransferEngine(
         runCatching { store.deleteTree(LibraryLayout.stagingDir(ref.packageDigest)) }
     }
 
-    private fun fileUrl(source: ModelSource, file: ModelFile): String =
-        source.manifestUrl.substringBeforeLast('/') + "/" + file.path
+    private fun fileUrl(
+        source: ModelSource,
+        file: ModelFile,
+        urlOverrides: Map<String, String>,
+    ): String = urlOverrides[file.path]
+        ?: source.manifestUrl.substringBeforeLast('/') + "/" + file.path
 
     private fun queryReady(ref: ModelRef): Boolean {
         val digest = ref.packageDigest

@@ -48,6 +48,7 @@ STATE = {
     "fault_arg": None,
     "log": None,
     "models": None,
+    "rewrite": None,
     "lock": threading.Lock(),
 }
 
@@ -95,6 +96,14 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/__models":
             self.respond_json(self.model_index())
             return
+        if parsed.path == "/__rewrite":
+            query = parse_qs(parsed.query)
+            mode = (query.get("mode") or ["off"])[0]
+            directory = (query.get("dir") or ["smoke-tiny/1"])[0]
+            STATE["rewrite"] = None if mode == "off" else {"dir": directory, "mode": mode}
+            log_event({"kind": "control", "rewrite": STATE["rewrite"]})
+            self.respond_json({"rewrite": STATE["rewrite"]})
+            return
         self.serve(parsed.path)
 
     def do_HEAD(self):
@@ -118,6 +127,7 @@ class Handler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------------ 数据面
     def serve(self, path: str, head_only: bool = False) -> None:
         relative = path.lstrip("/")
+
         # 客户端按 /models/<dir>/... 取文件，而 --models 指向的就是 models 目录本身
         if relative.startswith("models/"):
             relative = relative[len("models/"):]
@@ -126,6 +136,24 @@ class Handler(BaseHTTPRequestHandler):
             target.relative_to(STATE["models"].resolve())
         except ValueError:
             self.fail(400, "路径越界")
+            return
+        rewrite = STATE.get("rewrite")
+        if rewrite and relative == rewrite["dir"] + "/manifest.json" and target.is_file():
+            manifest = json.loads(target.read_text())
+            port = self.server.server_address[1]
+            for item in manifest.get("files", []):
+                if rewrite["mode"] == "absolute":
+                    item["url"] = f'http://127.0.0.1:{port}/models/{rewrite["dir"]}/{item["path"]}'
+                elif rewrite["mode"] == "bad":
+                    item["url"] = "http://example.com/" + item["path"]
+            body = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if not head_only:
+                self.wfile.write(body)
             return
         if not target.is_file():
             log_event({"kind": "404", "path": path})

@@ -63,10 +63,20 @@ sealed interface CacheResult {
     data object Disabled : CacheResult
 
     data class Ready(
+        /** 缓存包目录（不是模型文件）。取文件用 [file]。 */
         val path: String,
         val bytes: Long,
         val reused: Boolean,
-    ) : CacheResult
+    ) : CacheResult {
+
+        /**
+         * 缓存目录下的具体文件（issue #2）：`payload/<relativePath>`。
+         *
+         * 保留 [path] 为目录，是因为调用方可能还要读 `state.json`；
+         * 但直接把目录喂给引擎会失败，所以这里给出明确的取文件入口。
+         */
+        fun file(relativePath: String): java.io.File = java.io.File(path, "payload/$relativePath")
+    }
 
     data class Failed(val error: LibraryError) : CacheResult
 }

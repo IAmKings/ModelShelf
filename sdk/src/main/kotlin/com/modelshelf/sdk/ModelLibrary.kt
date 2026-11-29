@@ -57,6 +57,20 @@ interface ModelLibrary {
         control: TransferControl? = null,
     ): EnsureResult
 
+    /**
+     * 与四参数版本相同，但会在传输过程中回报进度（issue #2：不要再让调用方 500ms 轮询）。
+     *
+     * [onProgress] 在 IO 线程被调用，按「每 1 MiB 或切换文件」节流；开始、暂停、完成各回报一次。
+     * 默认实现忽略回调、退化为四参数版本，老实现与老调用方都不受影响。
+     */
+    suspend fun ensure(
+        ref: ModelRef,
+        source: ModelSource,
+        policy: TransferPolicy,
+        control: TransferControl?,
+        onProgress: ((TransferProgress) -> Unit)?,
+    ): EnsureResult = ensure(ref, source, policy, control)
+
     /** 从旧版本私有目录导入（三态见 [ImportResult]）。 */
     /**
      * 给「只能读文件路径」的引擎准备一份私有缓存。
@@ -86,6 +100,20 @@ interface ModelLibrary {
      * 不匹配抛 `ENGINE_INCOMPATIBLE`，不会返回一个「打开了但引擎吃不下」的句柄。
      */
     fun openModel(ref: ModelRef, requirements: EngineInfo?): ModelHandle = openModel(ref)
+
+    /**
+     * 打开包内任意一个已声明文件（issue #2）：`relativePath` 必须是清单 `files[].path` 之一，
+     * 返回的句柄与 [openModel] 一样持共享锁、支持 `nativeFd()`。
+     *
+     * 包里的 `entry` 只是默认入口，不是唯一可访问的文件（多文件模型需要 `tokens.txt` 之类）。
+     */
+    fun openFile(ref: ModelRef, relativePath: String): ModelHandle =
+        throw com.modelshelf.core.LibraryException(
+            com.modelshelf.core.LibraryError.of(
+                com.modelshelf.core.ErrorCode.MODEL_MISSING,
+                "当前实现不支持按文件打开：$relativePath",
+            ),
+        )
 
     /** 列出当前库内所有包状态。 */
     fun list(): List<PackageState>

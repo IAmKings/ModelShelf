@@ -98,3 +98,50 @@ library.openModel(ref).use { handle ->
 ```
 
 示例只通过发布坐标构建，演示打开库、查状态、读 1 MiB 与可选下载。
+
+## 原生引擎怎么接（issue #1/#2）
+
+只接受 fd 的引擎用 `nativeFd()`；需要「每轮都从头读」时再调一次即可（每次返回偏移 0 的新描述符）：
+
+```kotlin
+library.openModel(ref).use { handle ->
+    val fd = handle.nativeFd()
+    nativeEngine.loadFromFd(fd)          // 句柄关闭前有效
+}
+```
+
+兼容缓存里的文件同样不要再拼字符串：`CacheResult.Ready.file("model.int8.onnx")` 直接给出文件
+（`path` 仍是包目录，保留给需要读 `state.json` 的场景）。
+
+原生 loader 只接受路径时用 `nativePath()`。**SAF/FUSE 上该路径可能不可重开**（Android 会拒绝
+`/proc/self/fd/<fd>`），此时 SDK 抛 `IO_ERROR` 并提示改用 `nativeFd()`，而不是把一个打不开的
+路径交出去；这是实测过的平台限制，不是静默降级。
+
+多文件包（`model.int8.onnx` + `tokens.txt`）用 `openFile`：
+
+```kotlin
+library.openFile(ref, "tokens.txt").use { tokens -> /* 读 FD 或流 */ }
+```
+
+下载进度不要再轮询 `progresses()`：
+
+```kotlin
+library.ensure(ref, source, TransferPolicy(), control = null) { progress ->
+    onUi(progress.fraction)
+}
+```
+
+## 权重放外部 CDN（issue #3）
+
+清单里给文件加可选 `url`，`path` 保持相对路径不变：
+
+```json
+{ "files": [
+  { "path": "model.int8.onnx", "size": 239233841, "sha256": "c71f0ce0…",
+    "url": "https://huggingface.co/csukuangfj/…/model.int8.onnx" }
+] }
+```
+
+约束：必须是绝对 `https`（本机 mock 可用 `http://127.0.0.1`/`localhost`），不允许带用户名密码或
+fragment。`packageDigest` 不含 URL，因此换 CDN/多镜像不需要改 `ModelRef`；校验仍按清单里的
+`sha256`。

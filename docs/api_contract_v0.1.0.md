@@ -77,3 +77,18 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
   模型 > 64 MiB 且可用空间十分之一装得下一个模型时开启，上限 `min(2 × 模型字节, 可用空间 × 10%)`，TTL 7 天；
   否则返回 `CacheResult.Disabled`，一个字节都不写。原 `cache(ref, policy)` 行为不变，显式策略优先。
 - 依据：`docs/engine_measurement_v0.1.0.md`（ONNX Runtime 1.29.0，silero-vad 1.8MB 与 sensevoice 239MB 的冷/热实测）。
+
+## beta.10 增量（只增不改）
+
+接入方 issue #1–#3 的落地，均为新增方法/可选字段，老调用方无需改动：
+
+| API | 语义 |
+| --- | --- |
+| `ModelHandle.nativeFd(): Int` | 新开一个只读描述符并把偏移归零；生命周期跟句柄，`close()` 时一并关闭 |
+| `ModelHandle.nativePath(): String` | `/proc/self/fd/<fd>`；**不可重开时抛 `IO_ERROR`**（SAF/FUSE 常见），提示改用 `nativeFd()` |
+| `ModelHandle.nativeStream(): InputStream` | 从 0 开始的一份新流，由调用方关闭 |
+| `ModelLibrary.openFile(ref, relativePath)` | 打开清单里任意已声明文件（多文件模型取 `tokens.txt` 等），路径必须精确匹配 |
+| `ModelLibrary.ensure(ref, source, policy, control, onProgress)` | 新增 5 参重载；`onProgress` 在 IO 线程按 1 MiB/切换文件节流回报 |
+| 清单 `files[].url` | 可选绝对地址；`path` 仍是相对路径与内容标识输入。仅 `https`，`http` 只允许回环主机；拒 userinfo/fragment |
+
+`packageDigest` 的输入仍是 `path + size + sha256`，URL 不参与摘要，因此换 CDN 不需要重建引用。

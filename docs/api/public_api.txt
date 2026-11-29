@@ -1,3 +1,121 @@
+== com.modelshelf.core.CacheEntry
+== com.modelshelf.core.CachePlan
+== com.modelshelf.core.CachePolicy
+== com.modelshelf.core.CachePolicy$Companion
+== com.modelshelf.core.CacheResult
+== com.modelshelf.core.CacheResult$Disabled
+== com.modelshelf.core.CacheResult$Failed
+== com.modelshelf.core.CacheResult$Ready
+== com.modelshelf.core.CanonicalJson
+== com.modelshelf.core.CleanupResult
+== com.modelshelf.core.CleanupResult$Companion
+== com.modelshelf.core.DeleteResult
+== com.modelshelf.core.DeleteResult$Busy
+== com.modelshelf.core.DeleteResult$Deleted
+== com.modelshelf.core.DeleteResult$Failed
+== com.modelshelf.core.DiagnosticReport
+== com.modelshelf.core.DiagnosticReport$Finding
+== com.modelshelf.core.DiagnosticReport$Finding$Severity
+== com.modelshelf.core.DownloadQueue
+== com.modelshelf.core.EngineCompatibility
+== com.modelshelf.core.EngineInfo
+== com.modelshelf.core.EngineVerdict
+== com.modelshelf.core.EngineVerdict$Compatible
+== com.modelshelf.core.EngineVerdict$Incompatible
+== com.modelshelf.core.EnsureResult
+== com.modelshelf.core.EnsureResult$Failed
+== com.modelshelf.core.EnsureResult$Paused
+== com.modelshelf.core.EnsureResult$Ready
+== com.modelshelf.core.ErrorCode
+== com.modelshelf.core.ErrorCode$Companion
+== com.modelshelf.core.ErrorCode$WhenMappings
+== com.modelshelf.core.FileSources
+== com.modelshelf.core.FileSources$Resolution
+== com.modelshelf.core.FileSources$Resolution$Ok
+== com.modelshelf.core.FileSources$Resolution$Rejected
+== com.modelshelf.core.FileStamp
+== com.modelshelf.core.FilesFingerprint
+== com.modelshelf.core.ImportResult
+== com.modelshelf.core.ImportResult$AlreadyCurrent
+== com.modelshelf.core.ImportResult$Imported
+== com.modelshelf.core.ImportResult$Rejected
+== com.modelshelf.core.JsonValue
+== com.modelshelf.core.JsonValue$Arr
+== com.modelshelf.core.JsonValue$Bool
+== com.modelshelf.core.JsonValue$Null
+== com.modelshelf.core.JsonValue$Num
+== com.modelshelf.core.JsonValue$Num$Companion
+== com.modelshelf.core.JsonValue$Obj
+== com.modelshelf.core.JsonValue$Obj$Companion
+== com.modelshelf.core.JsonValue$Str
+== com.modelshelf.core.LibraryError
+== com.modelshelf.core.LibraryError$Companion
+== com.modelshelf.core.LibraryException
+== com.modelshelf.core.LibraryLayout
+== com.modelshelf.core.ModelFile
+== com.modelshelf.core.ModelFile$Companion
+== com.modelshelf.core.ModelHandle
+== com.modelshelf.core.ModelHandle$DefaultImpls
+== com.modelshelf.core.ModelRef
+== com.modelshelf.core.ModelSource
+== com.modelshelf.core.PackageContentId
+== com.modelshelf.core.PackageDetails
+== com.modelshelf.core.PackageManifest
+== com.modelshelf.core.PackageState
+== com.modelshelf.core.PackageState$Broken
+== com.modelshelf.core.PackageState$DefaultImpls
+== com.modelshelf.core.PackageState$Deleting
+== com.modelshelf.core.PackageState$Missing
+== com.modelshelf.core.PackageState$Partial
+== com.modelshelf.core.PackageState$Ready
+== com.modelshelf.core.ProbeInfo
+== com.modelshelf.core.QueuedDownload
+== com.modelshelf.core.RetryPolicy
+== com.modelshelf.core.SdkContract
+== com.modelshelf.core.Sha256
+== com.modelshelf.core.SpacePlan
+== com.modelshelf.core.StorageKind
+== com.modelshelf.core.StorageLocation
+== com.modelshelf.core.StorageLocation$Companion
+== com.modelshelf.core.StorageSelection
+== com.modelshelf.core.StorageSelection$AppPrivate
+== com.modelshelf.core.StorageSelection$Auto
+== com.modelshelf.core.StorageSelection$SharedTree
+== com.modelshelf.core.StorageStatus
+== com.modelshelf.core.TaskState
+== com.modelshelf.core.TaskState$AccessLost
+== com.modelshelf.core.TaskState$AccessLost$Companion
+== com.modelshelf.core.TaskState$Broken
+== com.modelshelf.core.TaskState$Broken$Companion
+== com.modelshelf.core.TaskState$Companion
+== com.modelshelf.core.TaskState$Deleting
+== com.modelshelf.core.TaskState$Deleting$Companion
+== com.modelshelf.core.TaskState$Downloading
+== com.modelshelf.core.TaskState$Downloading$Companion
+== com.modelshelf.core.TaskState$Failed
+== com.modelshelf.core.TaskState$Failed$Companion
+== com.modelshelf.core.TaskState$Incompatible
+== com.modelshelf.core.TaskState$Incompatible$Companion
+== com.modelshelf.core.TaskState$Missing
+== com.modelshelf.core.TaskState$Missing$Companion
+== com.modelshelf.core.TaskState$Paused
+== com.modelshelf.core.TaskState$Paused$Companion
+== com.modelshelf.core.TaskState$Queued
+== com.modelshelf.core.TaskState$Queued$Companion
+== com.modelshelf.core.TaskState$Ready
+== com.modelshelf.core.TaskState$Ready$Companion
+== com.modelshelf.core.TaskState$Verifying
+== com.modelshelf.core.TaskState$Verifying$Companion
+== com.modelshelf.core.TaskStateKt
+== com.modelshelf.core.TelemetryEvent
+== com.modelshelf.core.TelemetryEvent$Companion
+== com.modelshelf.core.TelemetryPolicy
+== com.modelshelf.core.TelemetryPolicy$Companion
+== com.modelshelf.core.TransferPolicy
+== com.modelshelf.core.TransferProgress
+== com.modelshelf.core.VerifyResult
+== com.modelshelf.core.VerifyResult$Invalid
+== com.modelshelf.core.VerifyResult$Valid
 == com.modelshelf.sdk.LegacySource
 == com.modelshelf.sdk.LegacySource$AppPrivate
 == com.modelshelf.sdk.LegacySource$SharedTree
@@ -12,21 +130,239 @@
 == com.modelshelf.sdk.TransferControl
 public abstract com.modelshelf.core.DeleteResult delete(com.modelshelf.core.ModelRef);
 public abstract com.modelshelf.core.DiagnosticReport diagnose();
+public abstract com.modelshelf.core.JsonValue toJson();
 public abstract com.modelshelf.core.ModelHandle openModel(com.modelshelf.core.ModelRef);
+public abstract com.modelshelf.core.ModelRef getRef();
+public abstract com.modelshelf.core.ModelRef getRef();
+public abstract com.modelshelf.core.ModelRef getRef();
+public abstract com.modelshelf.core.ModelRef getRef();
+public abstract com.modelshelf.core.ModelRef getRef();
+public abstract com.modelshelf.core.ModelRef getRef();
+public abstract com.modelshelf.core.ModelRef getRef();
 public abstract com.modelshelf.core.PackageState query(com.modelshelf.core.ModelRef);
 public abstract com.modelshelf.core.StorageLocation getLocation();
 public abstract com.modelshelf.core.StorageStatus getStatus();
 public abstract com.modelshelf.core.VerifyResult verify(com.modelshelf.core.ModelRef);
+public abstract java.io.FileDescriptor getFileDescriptor();
 public abstract java.lang.Object ensure(com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
 public abstract java.lang.Object import(com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, boolean, kotlin.coroutines.Continuation<? super com.modelshelf.core.ImportResult>);
+public abstract java.lang.String getCode();
+public abstract java.lang.String getEntry();
+public abstract java.lang.String getSha256();
 public abstract java.util.List<com.modelshelf.core.PackageState> list();
 public abstract kotlinx.coroutines.flow.Flow<com.modelshelf.core.PackageState> observe(com.modelshelf.core.ModelRef);
+public abstract long getSizeBytes();
+public abstract void close();
 public abstract void close();
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean isReady();
+public boolean isReady();
+public boolean isReady();
+public boolean isReady();
+public boolean isReady();
+public com.modelshelf.core.CacheEntry(java.lang.String, long, long);
+public com.modelshelf.core.CachePolicy$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.CachePolicy();
+public com.modelshelf.core.CachePolicy(boolean, long, long);
+public com.modelshelf.core.CachePolicy(boolean, long, long, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.CacheResult$Failed(com.modelshelf.core.LibraryError);
+public com.modelshelf.core.CacheResult$Ready(java.lang.String, long, boolean);
+public com.modelshelf.core.CleanupResult$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.CleanupResult(long, int, int, java.util.List<java.lang.String>);
+public com.modelshelf.core.DeleteResult$Busy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public com.modelshelf.core.DeleteResult$Deleted(com.modelshelf.core.ModelRef);
+public com.modelshelf.core.DeleteResult$Failed(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public com.modelshelf.core.DiagnosticReport$Finding(com.modelshelf.core.DiagnosticReport$Finding$Severity, java.lang.String, java.lang.String);
+public com.modelshelf.core.DiagnosticReport(java.lang.String, int, com.modelshelf.core.StorageStatus, com.modelshelf.core.StorageLocation, java.lang.Long, java.util.List, java.util.List, java.util.List, com.modelshelf.core.ProbeInfo, long, long, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.DiagnosticReport(java.lang.String, int, com.modelshelf.core.StorageStatus, com.modelshelf.core.StorageLocation, java.lang.Long, java.util.List<? extends com.modelshelf.core.PackageState>, java.util.List<com.modelshelf.core.DiagnosticReport$Finding>, java.util.List<? extends com.modelshelf.core.TaskState>, com.modelshelf.core.ProbeInfo, long, long);
+public com.modelshelf.core.EngineInfo(java.lang.String, java.lang.String, java.util.List, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.EngineInfo(java.lang.String, java.lang.String, java.util.List<java.lang.String>);
+public com.modelshelf.core.EngineVerdict$Incompatible(java.lang.String);
+public com.modelshelf.core.EnsureResult$Failed(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public com.modelshelf.core.EnsureResult$Paused(com.modelshelf.core.ModelRef, long, long);
+public com.modelshelf.core.EnsureResult$Ready(com.modelshelf.core.ModelRef, long, long, long);
+public com.modelshelf.core.ErrorCode$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.FileSources$Resolution$Ok(java.lang.String);
+public com.modelshelf.core.FileSources$Resolution$Rejected(java.lang.String, java.lang.String);
+public com.modelshelf.core.FileStamp(java.lang.String, long, long);
+public com.modelshelf.core.ImportResult$AlreadyCurrent(com.modelshelf.core.ModelRef);
+public com.modelshelf.core.ImportResult$Imported(com.modelshelf.core.ModelRef, long);
+public com.modelshelf.core.ImportResult$Rejected(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue toJson();
+public com.modelshelf.core.JsonValue$Arr(java.util.List<? extends com.modelshelf.core.JsonValue>);
+public com.modelshelf.core.JsonValue$Bool(boolean);
+public com.modelshelf.core.JsonValue$Num$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.JsonValue$Num(long);
+public com.modelshelf.core.JsonValue$Obj$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.JsonValue$Obj(java.util.Map<java.lang.String, ? extends com.modelshelf.core.JsonValue>);
+public com.modelshelf.core.JsonValue$Str(java.lang.String);
+public com.modelshelf.core.LibraryError$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.LibraryError(com.modelshelf.core.ErrorCode, java.lang.String, boolean, java.lang.Throwable);
+public com.modelshelf.core.LibraryError(com.modelshelf.core.ErrorCode, java.lang.String, boolean, java.lang.Throwable, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.LibraryException(com.modelshelf.core.LibraryError);
+public com.modelshelf.core.ModelFile$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.ModelFile(java.lang.String, long, java.lang.String);
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef getRef();
+public com.modelshelf.core.ModelRef(java.lang.String, int, java.lang.String);
+public com.modelshelf.core.ModelSource(java.lang.String, java.lang.String);
+public com.modelshelf.core.ModelSource(java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.PackageDetails(com.modelshelf.core.ModelRef, com.modelshelf.core.PackageState, com.modelshelf.core.TaskState, com.modelshelf.core.PackageManifest, java.lang.Long, java.lang.Long, java.lang.String, long, java.lang.Long);
+public com.modelshelf.core.PackageManifest(java.lang.String, int, java.lang.String, java.util.List, com.modelshelf.core.EngineInfo, int, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.PackageManifest(java.lang.String, int, java.lang.String, java.util.List<com.modelshelf.core.ModelFile>, com.modelshelf.core.EngineInfo, int);
+public com.modelshelf.core.PackageState$Broken(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public com.modelshelf.core.PackageState$Deleting(com.modelshelf.core.ModelRef);
+public com.modelshelf.core.PackageState$Missing(com.modelshelf.core.ModelRef);
+public com.modelshelf.core.PackageState$Partial(com.modelshelf.core.ModelRef, long, long);
+public com.modelshelf.core.PackageState$Ready(com.modelshelf.core.ModelRef, long, long);
+public com.modelshelf.core.ProbeInfo(java.lang.String, long, java.lang.String, int, java.util.List, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, java.lang.Long, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.ProbeInfo(java.lang.String, long, java.lang.String, int, java.util.List<java.lang.String>, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, java.lang.Long, java.lang.String);
+public com.modelshelf.core.QueuedDownload(com.modelshelf.core.ModelRef, java.lang.String, long, long);
+public com.modelshelf.core.QueuedDownload(com.modelshelf.core.ModelRef, java.lang.String, long, long, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.RetryPolicy();
+public com.modelshelf.core.RetryPolicy(long, double, long, int);
+public com.modelshelf.core.RetryPolicy(long, double, long, int, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.StorageLocation$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.StorageLocation(com.modelshelf.core.StorageKind, java.lang.String, java.lang.String);
+public com.modelshelf.core.StorageSelection$SharedTree(java.lang.String);
+public com.modelshelf.core.TaskState$AccessLost$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$AccessLost(com.modelshelf.core.ModelRef);
+public com.modelshelf.core.TaskState$Broken$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Broken(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public com.modelshelf.core.TaskState$Deleting$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Deleting(com.modelshelf.core.ModelRef);
+public com.modelshelf.core.TaskState$Downloading$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Downloading(com.modelshelf.core.ModelRef, long, long);
+public com.modelshelf.core.TaskState$Failed$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Failed(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public com.modelshelf.core.TaskState$Incompatible$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Incompatible(com.modelshelf.core.ModelRef, java.lang.String);
+public com.modelshelf.core.TaskState$Missing$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Missing(com.modelshelf.core.ModelRef);
+public com.modelshelf.core.TaskState$Paused$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Paused(com.modelshelf.core.ModelRef, long, long);
+public com.modelshelf.core.TaskState$Queued$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Queued(com.modelshelf.core.ModelRef, int);
+public com.modelshelf.core.TaskState$Queued(com.modelshelf.core.ModelRef, int, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Ready$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Ready(com.modelshelf.core.ModelRef, long);
+public com.modelshelf.core.TaskState$Verifying$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TaskState$Verifying(com.modelshelf.core.ModelRef, long, long);
+public com.modelshelf.core.TelemetryEvent$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TelemetryEvent(java.lang.String, java.lang.String, java.lang.String, long, long, java.lang.String, java.lang.String, java.lang.String, int, long);
+public com.modelshelf.core.TelemetryPolicy$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TelemetryPolicy();
+public com.modelshelf.core.TelemetryPolicy(boolean, int);
+public com.modelshelf.core.TelemetryPolicy(boolean, int, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TransferPolicy();
+public com.modelshelf.core.TransferPolicy(boolean, boolean, java.lang.Long, com.modelshelf.core.RetryPolicy);
+public com.modelshelf.core.TransferPolicy(boolean, boolean, java.lang.Long, com.modelshelf.core.RetryPolicy, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.TransferProgress(com.modelshelf.core.ModelRef, long, long, long);
+public com.modelshelf.core.TransferProgress(com.modelshelf.core.ModelRef, long, long, long, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.VerifyResult$Invalid(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public com.modelshelf.core.VerifyResult$Valid(com.modelshelf.core.ModelRef, long, int);
 public com.modelshelf.sdk.LegacySource$AppPrivate(java.lang.String);
 public com.modelshelf.sdk.LegacySource$SharedTree(java.lang.String);
 public com.modelshelf.sdk.LibraryOpen$Ready(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus);
@@ -35,15 +371,153 @@ public com.modelshelf.sdk.LibraryOpen$RequiresConfirmation(com.modelshelf.core.S
 public com.modelshelf.sdk.TransferControl();
 public default boolean clearTelemetry();
 public default boolean configureTelemetry(com.modelshelf.core.TelemetryPolicy);
+public default boolean isReady();
 public default com.modelshelf.core.CacheResult cache(com.modelshelf.core.ModelRef);
 public default com.modelshelf.core.CacheResult cache(com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy);
 public default com.modelshelf.core.CleanupResult cleanup();
+public default com.modelshelf.core.ModelHandle openFile(com.modelshelf.core.ModelRef, java.lang.String);
 public default com.modelshelf.core.ModelHandle openModel(com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
 public default com.modelshelf.core.PackageDetails details(com.modelshelf.core.ModelRef);
+public default int nativeFd();
+public default java.io.InputStream nativeStream();
+public default java.lang.Object ensure(com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1<? super com.modelshelf.core.TransferProgress, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
+public default java.lang.String nativePath();
 public default java.util.List<com.modelshelf.core.ProbeInfo> probes();
 public default java.util.List<com.modelshelf.core.TelemetryEvent> telemetry();
 public default java.util.List<com.modelshelf.core.TransferProgress> progresses();
+public final boolean allowsAttempt(int);
+public final boolean component1();
+public final boolean component1();
+public final boolean component1();
+public final boolean component1();
+public final boolean component10();
+public final boolean component11();
+public final boolean component2();
+public final boolean component3();
+public final boolean component3();
+public final boolean component9();
+public final boolean getAllowMeteredNetwork();
+public final boolean getDidSomething();
+public final boolean getEnabled();
+public final boolean getEnabled();
+public final boolean getLockSupported();
+public final boolean getRequireChargingOnly();
+public final boolean getRetryable();
+public final boolean getRetryableByDefault();
+public final boolean getReused();
+public final boolean getSeekable();
+public final boolean getValue();
+public final boolean getWritable();
+public final boolean isFresh(long, long);
+public final boolean isLowerHex64(java.lang.String);
 public final boolean isPaused();
+public final boolean isSafeRelativePath(java.lang.String);
+public final class com.modelshelf.core.CacheEntry {
+public final class com.modelshelf.core.CachePlan {
+public final class com.modelshelf.core.CachePolicy {
+public final class com.modelshelf.core.CachePolicy$Companion {
+public final class com.modelshelf.core.CacheResult$Disabled implements com.modelshelf.core.CacheResult {
+public final class com.modelshelf.core.CacheResult$Failed implements com.modelshelf.core.CacheResult {
+public final class com.modelshelf.core.CacheResult$Ready implements com.modelshelf.core.CacheResult {
+public final class com.modelshelf.core.CanonicalJson {
+public final class com.modelshelf.core.CleanupResult {
+public final class com.modelshelf.core.CleanupResult$Companion {
+public final class com.modelshelf.core.DeleteResult$Busy implements com.modelshelf.core.DeleteResult {
+public final class com.modelshelf.core.DeleteResult$Deleted implements com.modelshelf.core.DeleteResult {
+public final class com.modelshelf.core.DeleteResult$Failed implements com.modelshelf.core.DeleteResult {
+public final class com.modelshelf.core.DiagnosticReport {
+public final class com.modelshelf.core.DiagnosticReport$Finding {
+public final class com.modelshelf.core.DiagnosticReport$Finding$Severity extends java.lang.Enum<com.modelshelf.core.DiagnosticReport$Finding$Severity> {
+public final class com.modelshelf.core.DownloadQueue {
+public final class com.modelshelf.core.EngineCompatibility {
+public final class com.modelshelf.core.EngineInfo {
+public final class com.modelshelf.core.EngineVerdict$Compatible implements com.modelshelf.core.EngineVerdict {
+public final class com.modelshelf.core.EngineVerdict$Incompatible implements com.modelshelf.core.EngineVerdict {
+public final class com.modelshelf.core.EnsureResult$Failed implements com.modelshelf.core.EnsureResult {
+public final class com.modelshelf.core.EnsureResult$Paused implements com.modelshelf.core.EnsureResult {
+public final class com.modelshelf.core.EnsureResult$Ready implements com.modelshelf.core.EnsureResult {
+public final class com.modelshelf.core.ErrorCode extends java.lang.Enum<com.modelshelf.core.ErrorCode> {
+public final class com.modelshelf.core.ErrorCode$Companion {
+public final class com.modelshelf.core.ErrorCode$WhenMappings {
+public final class com.modelshelf.core.FileSources {
+public final class com.modelshelf.core.FileSources$Resolution$Ok implements com.modelshelf.core.FileSources$Resolution {
+public final class com.modelshelf.core.FileSources$Resolution$Rejected implements com.modelshelf.core.FileSources$Resolution {
+public final class com.modelshelf.core.FileStamp {
+public final class com.modelshelf.core.FilesFingerprint {
+public final class com.modelshelf.core.ImportResult$AlreadyCurrent implements com.modelshelf.core.ImportResult {
+public final class com.modelshelf.core.ImportResult$Imported implements com.modelshelf.core.ImportResult {
+public final class com.modelshelf.core.ImportResult$Rejected implements com.modelshelf.core.ImportResult {
+public final class com.modelshelf.core.JsonValue$Arr implements com.modelshelf.core.JsonValue {
+public final class com.modelshelf.core.JsonValue$Bool implements com.modelshelf.core.JsonValue {
+public final class com.modelshelf.core.JsonValue$Null implements com.modelshelf.core.JsonValue {
+public final class com.modelshelf.core.JsonValue$Num implements com.modelshelf.core.JsonValue {
+public final class com.modelshelf.core.JsonValue$Num$Companion {
+public final class com.modelshelf.core.JsonValue$Obj implements com.modelshelf.core.JsonValue {
+public final class com.modelshelf.core.JsonValue$Obj$Companion {
+public final class com.modelshelf.core.JsonValue$Str implements com.modelshelf.core.JsonValue {
+public final class com.modelshelf.core.LibraryError {
+public final class com.modelshelf.core.LibraryError$Companion {
+public final class com.modelshelf.core.LibraryException extends java.lang.Exception {
+public final class com.modelshelf.core.LibraryLayout {
+public final class com.modelshelf.core.ModelFile {
+public final class com.modelshelf.core.ModelFile$Companion {
+public final class com.modelshelf.core.ModelHandle$DefaultImpls {
+public final class com.modelshelf.core.ModelRef {
+public final class com.modelshelf.core.ModelSource {
+public final class com.modelshelf.core.PackageContentId {
+public final class com.modelshelf.core.PackageDetails {
+public final class com.modelshelf.core.PackageManifest {
+public final class com.modelshelf.core.PackageState$Broken implements com.modelshelf.core.PackageState {
+public final class com.modelshelf.core.PackageState$DefaultImpls {
+public final class com.modelshelf.core.PackageState$Deleting implements com.modelshelf.core.PackageState {
+public final class com.modelshelf.core.PackageState$Missing implements com.modelshelf.core.PackageState {
+public final class com.modelshelf.core.PackageState$Partial implements com.modelshelf.core.PackageState {
+public final class com.modelshelf.core.PackageState$Ready implements com.modelshelf.core.PackageState {
+public final class com.modelshelf.core.ProbeInfo {
+public final class com.modelshelf.core.QueuedDownload {
+public final class com.modelshelf.core.RetryPolicy {
+public final class com.modelshelf.core.SdkContract {
+public final class com.modelshelf.core.Sha256 {
+public final class com.modelshelf.core.SpacePlan {
+public final class com.modelshelf.core.StorageKind extends java.lang.Enum<com.modelshelf.core.StorageKind> {
+public final class com.modelshelf.core.StorageLocation {
+public final class com.modelshelf.core.StorageLocation$Companion {
+public final class com.modelshelf.core.StorageSelection$AppPrivate implements com.modelshelf.core.StorageSelection {
+public final class com.modelshelf.core.StorageSelection$Auto implements com.modelshelf.core.StorageSelection {
+public final class com.modelshelf.core.StorageSelection$SharedTree implements com.modelshelf.core.StorageSelection {
+public final class com.modelshelf.core.StorageStatus extends java.lang.Enum<com.modelshelf.core.StorageStatus> {
+public final class com.modelshelf.core.TaskState$AccessLost implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$AccessLost$Companion {
+public final class com.modelshelf.core.TaskState$Broken implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Broken$Companion {
+public final class com.modelshelf.core.TaskState$Companion {
+public final class com.modelshelf.core.TaskState$Deleting implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Deleting$Companion {
+public final class com.modelshelf.core.TaskState$Downloading implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Downloading$Companion {
+public final class com.modelshelf.core.TaskState$Failed implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Failed$Companion {
+public final class com.modelshelf.core.TaskState$Incompatible implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Incompatible$Companion {
+public final class com.modelshelf.core.TaskState$Missing implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Missing$Companion {
+public final class com.modelshelf.core.TaskState$Paused implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Paused$Companion {
+public final class com.modelshelf.core.TaskState$Queued implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Queued$Companion {
+public final class com.modelshelf.core.TaskState$Ready implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Ready$Companion {
+public final class com.modelshelf.core.TaskState$Verifying implements com.modelshelf.core.TaskState {
+public final class com.modelshelf.core.TaskState$Verifying$Companion {
+public final class com.modelshelf.core.TaskStateKt {
+public final class com.modelshelf.core.TelemetryEvent {
+public final class com.modelshelf.core.TelemetryEvent$Companion {
+public final class com.modelshelf.core.TelemetryPolicy {
+public final class com.modelshelf.core.TelemetryPolicy$Companion {
+public final class com.modelshelf.core.TransferPolicy {
+public final class com.modelshelf.core.TransferProgress {
+public final class com.modelshelf.core.VerifyResult$Invalid implements com.modelshelf.core.VerifyResult {
+public final class com.modelshelf.core.VerifyResult$Valid implements com.modelshelf.core.VerifyResult {
 public final class com.modelshelf.sdk.LegacySource$AppPrivate implements com.modelshelf.sdk.LegacySource {
 public final class com.modelshelf.sdk.LegacySource$SharedTree implements com.modelshelf.sdk.LegacySource {
 public final class com.modelshelf.sdk.LibraryOpen$Ready implements com.modelshelf.sdk.LibraryOpen {
@@ -53,16 +527,166 @@ public final class com.modelshelf.sdk.ModelLibrary$DefaultImpls {
 public final class com.modelshelf.sdk.ModelLibrarySdk {
 public final class com.modelshelf.sdk.QueueCodec {
 public final class com.modelshelf.sdk.TransferControl {
+public final com.modelshelf.core.CacheEntry copy(java.lang.String, long, long);
+public final com.modelshelf.core.CachePolicy copy(boolean, long, long);
+public final com.modelshelf.core.CachePolicy forModel(long, long, long);
+public final com.modelshelf.core.CachePolicy getDisabled();
+public final com.modelshelf.core.CacheResult$Failed copy(com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.CacheResult$Ready copy(java.lang.String, long, boolean);
+public final com.modelshelf.core.CleanupResult copy(long, int, int, java.util.List<java.lang.String>);
+public final com.modelshelf.core.CleanupResult getNone();
+public final com.modelshelf.core.DeleteResult$Busy copy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.DeleteResult$Deleted copy(com.modelshelf.core.ModelRef);
+public final com.modelshelf.core.DeleteResult$Failed copy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.DiagnosticReport copy(java.lang.String, int, com.modelshelf.core.StorageStatus, com.modelshelf.core.StorageLocation, java.lang.Long, java.util.List<? extends com.modelshelf.core.PackageState>, java.util.List<com.modelshelf.core.DiagnosticReport$Finding>, java.util.List<? extends com.modelshelf.core.TaskState>, com.modelshelf.core.ProbeInfo, long, long);
+public final com.modelshelf.core.DiagnosticReport$Finding copy(com.modelshelf.core.DiagnosticReport$Finding$Severity, java.lang.String, java.lang.String);
+public final com.modelshelf.core.DiagnosticReport$Finding$Severity component1();
+public final com.modelshelf.core.DiagnosticReport$Finding$Severity getSeverity();
+public final com.modelshelf.core.EngineInfo component5();
+public final com.modelshelf.core.EngineInfo copy(java.lang.String, java.lang.String, java.util.List<java.lang.String>);
+public final com.modelshelf.core.EngineInfo getEngine();
+public final com.modelshelf.core.EngineVerdict check(com.modelshelf.core.EngineInfo, java.util.List<java.lang.String>, com.modelshelf.core.EngineInfo);
+public final com.modelshelf.core.EngineVerdict$Incompatible copy(java.lang.String);
+public final com.modelshelf.core.EnsureResult$Failed copy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.EnsureResult$Paused copy(com.modelshelf.core.ModelRef, long, long);
+public final com.modelshelf.core.EnsureResult$Ready copy(com.modelshelf.core.ModelRef, long, long, long);
+public final com.modelshelf.core.ErrorCode component1();
+public final com.modelshelf.core.ErrorCode fromCode(java.lang.String);
+public final com.modelshelf.core.ErrorCode getCode();
+public final com.modelshelf.core.FileSources$Resolution resolve(java.lang.String, java.lang.String, java.lang.String);
+public final com.modelshelf.core.FileSources$Resolution$Ok copy(java.lang.String);
+public final com.modelshelf.core.FileSources$Resolution$Rejected copy(java.lang.String, java.lang.String);
+public final com.modelshelf.core.FileStamp copy(java.lang.String, long, long);
+public final com.modelshelf.core.ImportResult$AlreadyCurrent copy(com.modelshelf.core.ModelRef);
+public final com.modelshelf.core.ImportResult$Imported copy(com.modelshelf.core.ModelRef, long);
+public final com.modelshelf.core.ImportResult$Rejected copy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.JsonValue toJson();
+public final com.modelshelf.core.JsonValue toJson();
+public final com.modelshelf.core.JsonValue toJson();
+public final com.modelshelf.core.JsonValue toJson();
+public final com.modelshelf.core.JsonValue$Arr copy(java.util.List<? extends com.modelshelf.core.JsonValue>);
+public final com.modelshelf.core.JsonValue$Bool copy(boolean);
+public final com.modelshelf.core.JsonValue$Num copy(long);
+public final com.modelshelf.core.JsonValue$Obj copy(java.util.Map<java.lang.String, ? extends com.modelshelf.core.JsonValue>);
+public final com.modelshelf.core.JsonValue$Obj of(kotlin.Pair<java.lang.String, ? extends com.modelshelf.core.JsonValue>...);
+public final com.modelshelf.core.JsonValue$Str copy(java.lang.String);
+public final com.modelshelf.core.LibraryError component1();
 public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError component2();
+public final com.modelshelf.core.LibraryError copy(com.modelshelf.core.ErrorCode, java.lang.String, boolean, java.lang.Throwable);
+public final com.modelshelf.core.LibraryError errorOrNull(com.modelshelf.core.EngineVerdict, boolean);
+public final com.modelshelf.core.LibraryError errorOrNull(long, long);
 public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError getError();
+public final com.modelshelf.core.LibraryError of(com.modelshelf.core.ErrorCode, java.lang.String, java.lang.Throwable);
+public final com.modelshelf.core.ModelFile copy(java.lang.String, long, java.lang.String);
+public final com.modelshelf.core.ModelFile getEntryFile();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef component1();
+public final com.modelshelf.core.ModelRef copy(java.lang.String, int, java.lang.String);
+public final com.modelshelf.core.ModelRef getRef();
+public final com.modelshelf.core.ModelRef getRef();
+public final com.modelshelf.core.ModelRef getRef();
+public final com.modelshelf.core.ModelRef ref();
+public final com.modelshelf.core.ModelSource copy(java.lang.String, java.lang.String);
+public final com.modelshelf.core.PackageDetails copy(com.modelshelf.core.ModelRef, com.modelshelf.core.PackageState, com.modelshelf.core.TaskState, com.modelshelf.core.PackageManifest, java.lang.Long, java.lang.Long, java.lang.String, long, java.lang.Long);
+public final com.modelshelf.core.PackageManifest component4();
+public final com.modelshelf.core.PackageManifest copy(java.lang.String, int, java.lang.String, java.util.List<com.modelshelf.core.ModelFile>, com.modelshelf.core.EngineInfo, int);
+public final com.modelshelf.core.PackageManifest getManifest();
+public final com.modelshelf.core.PackageState component2();
+public final com.modelshelf.core.PackageState getState();
+public final com.modelshelf.core.PackageState$Broken copy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.PackageState$Deleting copy(com.modelshelf.core.ModelRef);
+public final com.modelshelf.core.PackageState$Missing copy(com.modelshelf.core.ModelRef);
+public final com.modelshelf.core.PackageState$Partial copy(com.modelshelf.core.ModelRef, long, long);
+public final com.modelshelf.core.PackageState$Ready copy(com.modelshelf.core.ModelRef, long, long);
+public final com.modelshelf.core.ProbeInfo component9();
+public final com.modelshelf.core.ProbeInfo copy(java.lang.String, long, java.lang.String, int, java.util.List<java.lang.String>, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, java.lang.Long, java.lang.String);
+public final com.modelshelf.core.ProbeInfo getProbe();
+public final com.modelshelf.core.QueuedDownload copy(com.modelshelf.core.ModelRef, java.lang.String, long, long);
+public final com.modelshelf.core.QueuedDownload next(java.util.List<com.modelshelf.core.QueuedDownload>);
+public final com.modelshelf.core.RetryPolicy component4();
+public final com.modelshelf.core.RetryPolicy copy(long, double, long, int);
+public final com.modelshelf.core.RetryPolicy getRetry();
+public final com.modelshelf.core.StorageKind component1();
+public final com.modelshelf.core.StorageKind getKind();
 public final com.modelshelf.core.StorageLocation component1();
 public final com.modelshelf.core.StorageLocation component2();
+public final com.modelshelf.core.StorageLocation component4();
+public final com.modelshelf.core.StorageLocation copy(com.modelshelf.core.StorageKind, java.lang.String, java.lang.String);
 public final com.modelshelf.core.StorageLocation getLocation();
 public final com.modelshelf.core.StorageLocation getLocation();
+public final com.modelshelf.core.StorageLocation getLocation();
+public final com.modelshelf.core.StorageSelection$SharedTree copy(java.lang.String);
 public final com.modelshelf.core.StorageStatus component1();
+public final com.modelshelf.core.StorageStatus component3();
 public final com.modelshelf.core.StorageStatus component3();
 public final com.modelshelf.core.StorageStatus getStatus();
 public final com.modelshelf.core.StorageStatus getStatus();
+public final com.modelshelf.core.StorageStatus getStatus();
+public final com.modelshelf.core.TaskState component3();
+public final com.modelshelf.core.TaskState getTaskState();
+public final com.modelshelf.core.TaskState$AccessLost copy(com.modelshelf.core.ModelRef);
+public final com.modelshelf.core.TaskState$Broken copy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.TaskState$Deleting copy(com.modelshelf.core.ModelRef);
+public final com.modelshelf.core.TaskState$Downloading copy(com.modelshelf.core.ModelRef, long, long);
+public final com.modelshelf.core.TaskState$Failed copy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.TaskState$Incompatible copy(com.modelshelf.core.ModelRef, java.lang.String);
+public final com.modelshelf.core.TaskState$Missing copy(com.modelshelf.core.ModelRef);
+public final com.modelshelf.core.TaskState$Paused copy(com.modelshelf.core.ModelRef, long, long);
+public final com.modelshelf.core.TaskState$Queued copy(com.modelshelf.core.ModelRef, int);
+public final com.modelshelf.core.TaskState$Ready copy(com.modelshelf.core.ModelRef, long);
+public final com.modelshelf.core.TaskState$Verifying copy(com.modelshelf.core.ModelRef, long, long);
+public final com.modelshelf.core.TelemetryEvent copy(java.lang.String, java.lang.String, java.lang.String, long, long, java.lang.String, java.lang.String, java.lang.String, int, long);
+public final com.modelshelf.core.TelemetryPolicy copy(boolean, int);
+public final com.modelshelf.core.TransferPolicy copy(boolean, boolean, java.lang.Long, com.modelshelf.core.RetryPolicy);
+public final com.modelshelf.core.TransferProgress copy(com.modelshelf.core.ModelRef, long, long, long);
+public final com.modelshelf.core.VerifyResult$Invalid copy(com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError);
+public final com.modelshelf.core.VerifyResult$Valid copy(com.modelshelf.core.ModelRef, long, int);
 public final com.modelshelf.sdk.LegacySource$AppPrivate copy(java.lang.String);
 public final com.modelshelf.sdk.LegacySource$SharedTree copy(java.lang.String);
 public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean);
@@ -71,25 +695,434 @@ public final com.modelshelf.sdk.LibraryOpen$Rejected copy(com.modelshelf.core.St
 public final com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
 public final com.modelshelf.sdk.ModelLibrary component1();
 public final com.modelshelf.sdk.ModelLibrary getLibrary();
+public final double component2();
+public final double getMultiplier();
+public final float getFraction();
+public final int component2();
+public final int component2();
+public final int component2();
+public final int component2();
+public final int component2();
+public final int component2();
+public final int component3();
+public final int component3();
+public final int component4();
+public final int component4();
+public final int component6();
+public final int component9();
+public final int getApiLevel();
+public final int getApiLevel();
+public final int getCompatVersion();
+public final int getCompatVersion();
+public final int getCompletedDeletions();
+public final int getFilesChecked();
+public final int getLibrarySchemaVersion();
+public final int getMaxAttempts();
+public final int getMaxEvents();
+public final int getPosition();
+public final int getRemovedStaging();
+public final int getSchemaVersion();
+public final java.io.File file(java.lang.String);
+public final java.lang.Long component12();
+public final java.lang.Long component3();
+public final java.lang.Long component5();
+public final java.lang.Long component5();
+public final java.lang.Long component6();
+public final java.lang.Long component9();
+public final java.lang.Long getAvailableBytes();
+public final java.lang.Long getAvailableBytes();
+public final java.lang.Long getMaxNetworkBytes();
+public final java.lang.Long getReadyAtMillis();
+public final java.lang.Long getTotalBytes();
+public final java.lang.Long getVerifiedAtMillis();
 public final java.lang.String component1();
 public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component13();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component3();
+public final java.lang.String component3();
+public final java.lang.String component3();
+public final java.lang.String component3();
+public final java.lang.String component3();
+public final java.lang.String component3();
+public final java.lang.String component3();
+public final java.lang.String component6();
+public final java.lang.String component6();
+public final java.lang.String component7();
+public final java.lang.String component7();
+public final java.lang.String component7();
+public final java.lang.String component8();
+public final java.lang.String component8();
+public final java.lang.String contentId();
+public final java.lang.String encode(com.modelshelf.core.JsonValue);
 public final java.lang.String encode(java.util.List<com.modelshelf.core.QueuedDownload>);
+public final java.lang.String getCode();
+public final java.lang.String getCode();
+public final java.lang.String getDigestPrefix();
+public final java.lang.String getDisplayName();
+public final java.lang.String getDisplayName();
+public final java.lang.String getEntry();
+public final java.lang.String getEntry();
+public final java.lang.String getExpectedDigest();
+public final java.lang.String getFilesFingerprint();
+public final java.lang.String getManifestUrl();
+public final java.lang.String getManifestUrl();
+public final java.lang.String getMessage();
+public final java.lang.String getMessage();
+public final java.lang.String getModelId();
+public final java.lang.String getModelId();
+public final java.lang.String getName();
+public final java.lang.String getOp();
+public final java.lang.String getOpaqueRootId();
+public final java.lang.String getOpaqueRootId();
+public final java.lang.String getPackageDigest();
+public final java.lang.String getPackageDigest();
+public final java.lang.String getPath();
+public final java.lang.String getPath();
+public final java.lang.String getPath();
+public final java.lang.String getPhase();
+public final java.lang.String getProbeId();
+public final java.lang.String getReason();
+public final java.lang.String getReason();
+public final java.lang.String getReason();
 public final java.lang.String getRelativePath();
+public final java.lang.String getSdkVersion();
+public final java.lang.String getSdkVersion();
+public final java.lang.String getSdkVersion();
+public final java.lang.String getSha256();
+public final java.lang.String getStorageKind();
+public final java.lang.String getTaskId();
 public final java.lang.String getTreeUri();
+public final java.lang.String getTreeUri();
+public final java.lang.String getUrl();
+public final java.lang.String getUrl();
+public final java.lang.String getValue();
 public final java.lang.String getVersion();
+public final java.lang.String getVersion();
+public final java.lang.String getWriter();
+public final java.lang.String lockFile(java.lang.String);
+public final java.lang.String of(byte[]);
+public final java.lang.String of(java.util.List<com.modelshelf.core.FileStamp>);
+public final java.lang.String of(java.util.List<com.modelshelf.core.ModelFile>);
+public final java.lang.String ofFiles(java.util.List<com.modelshelf.core.ModelFile>, java.util.Map<java.lang.String, java.lang.Long>);
+public final java.lang.String ofUtf8(java.lang.String);
+public final java.lang.String opaqueId(java.lang.String);
+public final java.lang.String packageDeletePending(java.lang.String);
+public final java.lang.String packageDir(java.lang.String);
+public final java.lang.String packageEntry(java.lang.String, java.lang.String);
+public final java.lang.String packageManifest(java.lang.String);
+public final java.lang.String packagePayload(java.lang.String);
+public final java.lang.String packageReady(java.lang.String);
+public final java.lang.String probeFile(java.lang.String, java.lang.String);
+public final java.lang.String stagingDir(java.lang.String);
+public final java.lang.String stagingDownload(java.lang.String);
+public final java.lang.String stagingEntry(java.lang.String, java.lang.String);
+public final java.lang.String stagingPayload(java.lang.String);
+public final java.lang.String validate(java.lang.String);
+public final java.lang.Throwable component4();
+public final java.lang.Throwable getCause();
+public final java.util.List<com.modelshelf.core.CacheEntry> evictions(java.util.List<com.modelshelf.core.CacheEntry>, long);
+public final java.util.List<com.modelshelf.core.DiagnosticReport$Finding> component7();
+public final java.util.List<com.modelshelf.core.DiagnosticReport$Finding> getFindings();
+public final java.util.List<com.modelshelf.core.JsonValue> component1();
+public final java.util.List<com.modelshelf.core.JsonValue> getItems();
+public final java.util.List<com.modelshelf.core.ModelFile> component4();
+public final java.util.List<com.modelshelf.core.ModelFile> getFiles();
+public final java.util.List<com.modelshelf.core.ModelFile> getFiles();
+public final java.util.List<com.modelshelf.core.PackageState> component6();
+public final java.util.List<com.modelshelf.core.PackageState> getPackages();
+public final java.util.List<com.modelshelf.core.QueuedDownload> add(java.util.List<com.modelshelf.core.QueuedDownload>, com.modelshelf.core.QueuedDownload);
 public final java.util.List<com.modelshelf.core.QueuedDownload> decode(java.lang.String);
+public final java.util.List<com.modelshelf.core.QueuedDownload> remove(java.util.List<com.modelshelf.core.QueuedDownload>, java.lang.String);
+public final java.util.List<com.modelshelf.core.TaskState> component8();
+public final java.util.List<com.modelshelf.core.TaskState> getTaskStates();
 public final java.util.List<java.lang.String> component2();
+public final java.util.List<java.lang.String> component3();
+public final java.util.List<java.lang.String> component4();
+public final java.util.List<java.lang.String> component5();
+public final java.util.List<java.lang.String> getCodes();
+public final java.util.List<java.lang.String> getErrorCodes();
 public final java.util.List<java.lang.String> getForeignEntries();
+public final java.util.List<java.lang.String> getRequiredAbis();
+public final java.util.List<java.lang.String> getSkipped();
+public final java.util.List<java.lang.String> getSupportedAbis();
+public final java.util.Map<java.lang.String, com.modelshelf.core.JsonValue> component1();
+public final java.util.Map<java.lang.String, com.modelshelf.core.JsonValue> getEntries();
+public final java.util.Map<java.lang.String, java.lang.Object> toJsonMap();
+public final java.util.Map<java.lang.String, java.lang.Object> toJsonMap();
+public final java.util.Set<java.lang.String> getRootEntries();
+public final long component1();
+public final long component1();
+public final long component1();
+public final long component10();
+public final long component10();
+public final long component11();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component2();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component3();
+public final long component4();
+public final long component4();
+public final long component4();
+public final long component4();
+public final long component5();
+public final long component8();
+public final long delayAfterFailure(int);
+public final long getBytes();
+public final long getBytes();
+public final long getBytes();
+public final long getBytes();
+public final long getBytes();
+public final long getBytes();
+public final long getBytes();
+public final long getBytes();
+public final long getBytes();
+public final long getBytesChecked();
+public final long getBytesWritten();
+public final long getBytesWritten();
+public final long getBytesWritten();
+public final long getBytesWritten();
+public final long getBytesWritten();
+public final long getCacheBytes();
+public final long getCapturedAtMillis();
+public final long getContentVerifiedAtMillis();
+public final long getDurationMs();
+public final long getEnqueuedAtMillis();
+public final long getFreedBytes();
+public final long getInitialDelayMillis();
+public final long getLastModifiedMillis();
+public final long getLastUsedAtMillis();
+public final long getMaxBytes();
+public final long getMaxDelayMillis();
+public final long getNetworkBytes();
+public final long getOccurredAtMillis();
+public final long getResumedFromBytes();
+public final long getSharedBytes();
+public final long getSize();
+public final long getSizeBytes();
+public final long getStagingBytes();
+public final long getTotalBytes();
+public final long getTotalBytes();
+public final long getTotalBytes();
+public final long getTotalBytes();
+public final long getTotalBytes();
+public final long getTotalBytes();
+public final long getTotalBytes();
+public final long getTtlMillis();
+public final long getUpdatedAtMillis();
+public final long getValue();
+public final long peakBytes(long, long, long);
+public final long peakFor(com.modelshelf.core.PackageManifest);
 public final void pause();
+public final void requireNoLoneSurrogate(java.lang.String, java.lang.String);
 public final void resume();
 public int hashCode();
 public int hashCode();
 public int hashCode();
 public int hashCode();
 public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public interface com.modelshelf.core.CacheResult {
+public interface com.modelshelf.core.DeleteResult {
+public interface com.modelshelf.core.EngineVerdict {
+public interface com.modelshelf.core.EnsureResult {
+public interface com.modelshelf.core.FileSources$Resolution {
+public interface com.modelshelf.core.ImportResult {
+public interface com.modelshelf.core.JsonValue {
+public interface com.modelshelf.core.ModelHandle extends java.lang.AutoCloseable {
+public interface com.modelshelf.core.PackageState {
+public interface com.modelshelf.core.StorageSelection {
+public interface com.modelshelf.core.TaskState {
+public interface com.modelshelf.core.VerifyResult {
 public interface com.modelshelf.sdk.LegacySource {
 public interface com.modelshelf.sdk.LibraryOpen {
 public interface com.modelshelf.sdk.ModelLibrary {
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String getCode();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
@@ -97,38 +1130,349 @@ public java.lang.String toString();
 public java.lang.String toString();
 public static boolean access$clearTelemetry$jd(com.modelshelf.sdk.ModelLibrary);
 public static boolean access$configureTelemetry$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.TelemetryPolicy);
+public static boolean access$isReady$jd(com.modelshelf.core.PackageState);
 public static boolean clearTelemetry(com.modelshelf.sdk.ModelLibrary);
 public static boolean configureTelemetry(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.TelemetryPolicy);
+public static boolean isReady(com.modelshelf.core.PackageState);
+public static com.modelshelf.core.CacheEntry copy$default(com.modelshelf.core.CacheEntry, java.lang.String, long, long, int, java.lang.Object);
+public static com.modelshelf.core.CachePolicy copy$default(com.modelshelf.core.CachePolicy, boolean, long, long, int, java.lang.Object);
+public static com.modelshelf.core.CachePolicy forModel$default(com.modelshelf.core.CachePolicy$Companion, long, long, long, int, java.lang.Object);
 public static com.modelshelf.core.CacheResult access$cache$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef);
 public static com.modelshelf.core.CacheResult access$cache$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy);
 public static com.modelshelf.core.CacheResult cache$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy, int, java.lang.Object);
 public static com.modelshelf.core.CacheResult cache$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy, int, java.lang.Object);
 public static com.modelshelf.core.CacheResult cache(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef);
 public static com.modelshelf.core.CacheResult cache(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.CachePolicy);
+public static com.modelshelf.core.CacheResult$Failed copy$default(com.modelshelf.core.CacheResult$Failed, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.CacheResult$Ready copy$default(com.modelshelf.core.CacheResult$Ready, java.lang.String, long, boolean, int, java.lang.Object);
 public static com.modelshelf.core.CleanupResult access$cleanup$jd(com.modelshelf.sdk.ModelLibrary);
 public static com.modelshelf.core.CleanupResult cleanup(com.modelshelf.sdk.ModelLibrary);
+public static com.modelshelf.core.CleanupResult copy$default(com.modelshelf.core.CleanupResult, long, int, int, java.util.List, int, java.lang.Object);
+public static com.modelshelf.core.DeleteResult$Busy copy$default(com.modelshelf.core.DeleteResult$Busy, com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.DeleteResult$Deleted copy$default(com.modelshelf.core.DeleteResult$Deleted, com.modelshelf.core.ModelRef, int, java.lang.Object);
+public static com.modelshelf.core.DeleteResult$Failed copy$default(com.modelshelf.core.DeleteResult$Failed, com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.DiagnosticReport copy$default(com.modelshelf.core.DiagnosticReport, java.lang.String, int, com.modelshelf.core.StorageStatus, com.modelshelf.core.StorageLocation, java.lang.Long, java.util.List, java.util.List, java.util.List, com.modelshelf.core.ProbeInfo, long, long, int, java.lang.Object);
+public static com.modelshelf.core.DiagnosticReport$Finding copy$default(com.modelshelf.core.DiagnosticReport$Finding, com.modelshelf.core.DiagnosticReport$Finding$Severity, java.lang.String, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.DiagnosticReport$Finding$Severity valueOf(java.lang.String);
+public static com.modelshelf.core.DiagnosticReport$Finding$Severity[] values();
+public static com.modelshelf.core.EngineInfo copy$default(com.modelshelf.core.EngineInfo, java.lang.String, java.lang.String, java.util.List, int, java.lang.Object);
+public static com.modelshelf.core.EngineVerdict check$default(com.modelshelf.core.EngineCompatibility, com.modelshelf.core.EngineInfo, java.util.List, com.modelshelf.core.EngineInfo, int, java.lang.Object);
+public static com.modelshelf.core.EngineVerdict$Incompatible copy$default(com.modelshelf.core.EngineVerdict$Incompatible, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.EnsureResult$Failed copy$default(com.modelshelf.core.EnsureResult$Failed, com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.EnsureResult$Paused copy$default(com.modelshelf.core.EnsureResult$Paused, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
+public static com.modelshelf.core.EnsureResult$Ready copy$default(com.modelshelf.core.EnsureResult$Ready, com.modelshelf.core.ModelRef, long, long, long, int, java.lang.Object);
+public static com.modelshelf.core.ErrorCode valueOf(java.lang.String);
+public static com.modelshelf.core.ErrorCode[] values();
+public static com.modelshelf.core.FileSources$Resolution$Ok copy$default(com.modelshelf.core.FileSources$Resolution$Ok, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.FileSources$Resolution$Rejected copy$default(com.modelshelf.core.FileSources$Resolution$Rejected, java.lang.String, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.FileStamp copy$default(com.modelshelf.core.FileStamp, java.lang.String, long, long, int, java.lang.Object);
+public static com.modelshelf.core.ImportResult$AlreadyCurrent copy$default(com.modelshelf.core.ImportResult$AlreadyCurrent, com.modelshelf.core.ModelRef, int, java.lang.Object);
+public static com.modelshelf.core.ImportResult$Imported copy$default(com.modelshelf.core.ImportResult$Imported, com.modelshelf.core.ModelRef, long, int, java.lang.Object);
+public static com.modelshelf.core.ImportResult$Rejected copy$default(com.modelshelf.core.ImportResult$Rejected, com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.JsonValue$Arr copy$default(com.modelshelf.core.JsonValue$Arr, java.util.List, int, java.lang.Object);
+public static com.modelshelf.core.JsonValue$Bool copy$default(com.modelshelf.core.JsonValue$Bool, boolean, int, java.lang.Object);
+public static com.modelshelf.core.JsonValue$Num copy$default(com.modelshelf.core.JsonValue$Num, long, int, java.lang.Object);
+public static com.modelshelf.core.JsonValue$Obj copy$default(com.modelshelf.core.JsonValue$Obj, java.util.Map, int, java.lang.Object);
+public static com.modelshelf.core.JsonValue$Str copy$default(com.modelshelf.core.JsonValue$Str, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.LibraryError copy$default(com.modelshelf.core.LibraryError, com.modelshelf.core.ErrorCode, java.lang.String, boolean, java.lang.Throwable, int, java.lang.Object);
+public static com.modelshelf.core.LibraryError errorOrNull$default(com.modelshelf.core.EngineCompatibility, com.modelshelf.core.EngineVerdict, boolean, int, java.lang.Object);
+public static com.modelshelf.core.LibraryError of$default(com.modelshelf.core.LibraryError$Companion, com.modelshelf.core.ErrorCode, java.lang.String, java.lang.Throwable, int, java.lang.Object);
+public static com.modelshelf.core.ModelFile copy$default(com.modelshelf.core.ModelFile, java.lang.String, long, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.ModelHandle access$openFile$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.lang.String);
 public static com.modelshelf.core.ModelHandle access$openModel$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
+public static com.modelshelf.core.ModelHandle openFile(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.lang.String);
 public static com.modelshelf.core.ModelHandle openModel(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
+public static com.modelshelf.core.ModelRef copy$default(com.modelshelf.core.ModelRef, java.lang.String, int, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.ModelSource copy$default(com.modelshelf.core.ModelSource, java.lang.String, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.core.PackageDetails access$details$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef);
+public static com.modelshelf.core.PackageDetails copy$default(com.modelshelf.core.PackageDetails, com.modelshelf.core.ModelRef, com.modelshelf.core.PackageState, com.modelshelf.core.TaskState, com.modelshelf.core.PackageManifest, java.lang.Long, java.lang.Long, java.lang.String, long, java.lang.Long, int, java.lang.Object);
 public static com.modelshelf.core.PackageDetails details(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef);
+public static com.modelshelf.core.PackageManifest copy$default(com.modelshelf.core.PackageManifest, java.lang.String, int, java.lang.String, java.util.List, com.modelshelf.core.EngineInfo, int, int, java.lang.Object);
+public static com.modelshelf.core.PackageState$Broken copy$default(com.modelshelf.core.PackageState$Broken, com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.PackageState$Deleting copy$default(com.modelshelf.core.PackageState$Deleting, com.modelshelf.core.ModelRef, int, java.lang.Object);
+public static com.modelshelf.core.PackageState$Missing copy$default(com.modelshelf.core.PackageState$Missing, com.modelshelf.core.ModelRef, int, java.lang.Object);
+public static com.modelshelf.core.PackageState$Partial copy$default(com.modelshelf.core.PackageState$Partial, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
+public static com.modelshelf.core.PackageState$Ready copy$default(com.modelshelf.core.PackageState$Ready, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
+public static com.modelshelf.core.ProbeInfo copy$default(com.modelshelf.core.ProbeInfo, java.lang.String, long, java.lang.String, int, java.util.List, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, java.lang.Long, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.QueuedDownload copy$default(com.modelshelf.core.QueuedDownload, com.modelshelf.core.ModelRef, java.lang.String, long, long, int, java.lang.Object);
+public static com.modelshelf.core.RetryPolicy copy$default(com.modelshelf.core.RetryPolicy, long, double, long, int, int, java.lang.Object);
+public static com.modelshelf.core.StorageKind valueOf(java.lang.String);
+public static com.modelshelf.core.StorageKind[] values();
+public static com.modelshelf.core.StorageLocation copy$default(com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageKind, java.lang.String, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.StorageSelection$SharedTree copy$default(com.modelshelf.core.StorageSelection$SharedTree, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.StorageStatus valueOf(java.lang.String);
+public static com.modelshelf.core.StorageStatus[] values();
+public static com.modelshelf.core.TaskState$AccessLost copy$default(com.modelshelf.core.TaskState$AccessLost, com.modelshelf.core.ModelRef, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Broken copy$default(com.modelshelf.core.TaskState$Broken, com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Deleting copy$default(com.modelshelf.core.TaskState$Deleting, com.modelshelf.core.ModelRef, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Downloading copy$default(com.modelshelf.core.TaskState$Downloading, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Failed copy$default(com.modelshelf.core.TaskState$Failed, com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Incompatible copy$default(com.modelshelf.core.TaskState$Incompatible, com.modelshelf.core.ModelRef, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Missing copy$default(com.modelshelf.core.TaskState$Missing, com.modelshelf.core.ModelRef, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Paused copy$default(com.modelshelf.core.TaskState$Paused, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Queued copy$default(com.modelshelf.core.TaskState$Queued, com.modelshelf.core.ModelRef, int, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Ready copy$default(com.modelshelf.core.TaskState$Ready, com.modelshelf.core.ModelRef, long, int, java.lang.Object);
+public static com.modelshelf.core.TaskState$Verifying copy$default(com.modelshelf.core.TaskState$Verifying, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
+public static com.modelshelf.core.TelemetryEvent copy$default(com.modelshelf.core.TelemetryEvent, java.lang.String, java.lang.String, java.lang.String, long, long, java.lang.String, java.lang.String, java.lang.String, int, long, int, java.lang.Object);
+public static com.modelshelf.core.TelemetryPolicy copy$default(com.modelshelf.core.TelemetryPolicy, boolean, int, int, java.lang.Object);
+public static com.modelshelf.core.TransferPolicy copy$default(com.modelshelf.core.TransferPolicy, boolean, boolean, java.lang.Long, com.modelshelf.core.RetryPolicy, int, java.lang.Object);
+public static com.modelshelf.core.TransferProgress copy$default(com.modelshelf.core.TransferProgress, com.modelshelf.core.ModelRef, long, long, long, int, java.lang.Object);
+public static com.modelshelf.core.VerifyResult$Invalid copy$default(com.modelshelf.core.VerifyResult$Invalid, com.modelshelf.core.ModelRef, com.modelshelf.core.LibraryError, int, java.lang.Object);
+public static com.modelshelf.core.VerifyResult$Valid copy$default(com.modelshelf.core.VerifyResult$Valid, com.modelshelf.core.ModelRef, long, int, int, java.lang.Object);
 public static com.modelshelf.sdk.LegacySource$AppPrivate copy$default(com.modelshelf.sdk.LegacySource$AppPrivate, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.sdk.LegacySource$SharedTree copy$default(com.modelshelf.sdk.LegacySource$SharedTree, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen open$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Ready copy$default(com.modelshelf.sdk.LibraryOpen$Ready, com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Rejected copy$default(com.modelshelf.sdk.LibraryOpen$Rejected, com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy$default(com.modelshelf.sdk.LibraryOpen$RequiresConfirmation, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);
+public static final com.modelshelf.core.CachePlan INSTANCE;
+public static final com.modelshelf.core.CachePolicy access$getDisabled$cp();
+public static final com.modelshelf.core.CachePolicy$Companion Companion;
+public static final com.modelshelf.core.CacheResult$Disabled INSTANCE;
+public static final com.modelshelf.core.CanonicalJson INSTANCE;
+public static final com.modelshelf.core.CleanupResult access$getNone$cp();
+public static final com.modelshelf.core.CleanupResult$Companion Companion;
+public static final com.modelshelf.core.DiagnosticReport$Finding$Severity ERROR;
+public static final com.modelshelf.core.DiagnosticReport$Finding$Severity INFO;
+public static final com.modelshelf.core.DiagnosticReport$Finding$Severity WARN;
+public static final com.modelshelf.core.DownloadQueue INSTANCE;
+public static final com.modelshelf.core.EngineCompatibility INSTANCE;
+public static final com.modelshelf.core.EngineVerdict$Compatible INSTANCE;
+public static final com.modelshelf.core.ErrorCode BUSY;
+public static final com.modelshelf.core.ErrorCode CLEANUP_PENDING;
+public static final com.modelshelf.core.ErrorCode DIRECTORY_AUTH_REQUIRED;
+public static final com.modelshelf.core.ErrorCode DIRECTORY_UNAVAILABLE;
+public static final com.modelshelf.core.ErrorCode ENGINE_INCOMPATIBLE;
+public static final com.modelshelf.core.ErrorCode HASH_MISMATCH;
+public static final com.modelshelf.core.ErrorCode INSUFFICIENT_SPACE;
+public static final com.modelshelf.core.ErrorCode IO_ERROR;
+public static final com.modelshelf.core.ErrorCode MODEL_MISSING;
+public static final com.modelshelf.core.ErrorCode NETWORK_DISALLOWED;
+public static final com.modelshelf.core.ErrorCode NON_SEEKABLE;
+public static final com.modelshelf.core.ErrorCode READ_ONLY_DIRECTORY;
+public static final com.modelshelf.core.ErrorCode SCHEMA_UNSUPPORTED;
+public static final com.modelshelf.core.ErrorCode TRANSFER_FAILED;
+public static final com.modelshelf.core.ErrorCode UNSUPPORTED_STORAGE;
+public static final com.modelshelf.core.ErrorCode$Companion Companion;
+public static final com.modelshelf.core.FileSources INSTANCE;
+public static final com.modelshelf.core.FilesFingerprint INSTANCE;
+public static final com.modelshelf.core.JsonValue$Null INSTANCE;
+public static final com.modelshelf.core.JsonValue$Num$Companion Companion;
+public static final com.modelshelf.core.JsonValue$Obj$Companion Companion;
+public static final com.modelshelf.core.LibraryError$Companion Companion;
+public static final com.modelshelf.core.LibraryLayout INSTANCE;
+public static final com.modelshelf.core.ModelFile$Companion Companion;
+public static final com.modelshelf.core.PackageContentId INSTANCE;
+public static final com.modelshelf.core.SdkContract INSTANCE;
+public static final com.modelshelf.core.Sha256 INSTANCE;
+public static final com.modelshelf.core.SpacePlan INSTANCE;
+public static final com.modelshelf.core.StorageKind APP_PRIVATE;
+public static final com.modelshelf.core.StorageKind SHARED_TREE;
+public static final com.modelshelf.core.StorageLocation$Companion Companion;
+public static final com.modelshelf.core.StorageSelection$AppPrivate INSTANCE;
+public static final com.modelshelf.core.StorageSelection$Auto INSTANCE;
+public static final com.modelshelf.core.StorageStatus AUTH_REQUIRED;
+public static final com.modelshelf.core.StorageStatus AVAILABLE;
+public static final com.modelshelf.core.StorageStatus UNAVAILABLE;
+public static final com.modelshelf.core.StorageStatus UNCONFIGURED;
+public static final com.modelshelf.core.StorageStatus UNSUPPORTED;
+public static final com.modelshelf.core.TaskState toTaskState(com.modelshelf.core.EnsureResult);
+public static final com.modelshelf.core.TaskState toTaskState(com.modelshelf.core.PackageState);
+public static final com.modelshelf.core.TaskState$AccessLost$Companion Companion;
+public static final com.modelshelf.core.TaskState$Broken$Companion Companion;
+public static final com.modelshelf.core.TaskState$Companion Companion;
+public static final com.modelshelf.core.TaskState$Deleting$Companion Companion;
+public static final com.modelshelf.core.TaskState$Downloading$Companion Companion;
+public static final com.modelshelf.core.TaskState$Failed$Companion Companion;
+public static final com.modelshelf.core.TaskState$Incompatible$Companion Companion;
+public static final com.modelshelf.core.TaskState$Missing$Companion Companion;
+public static final com.modelshelf.core.TaskState$Paused$Companion Companion;
+public static final com.modelshelf.core.TaskState$Queued$Companion Companion;
+public static final com.modelshelf.core.TaskState$Ready$Companion Companion;
+public static final com.modelshelf.core.TaskState$Verifying$Companion Companion;
+public static final com.modelshelf.core.TelemetryEvent$Companion Companion;
+public static final com.modelshelf.core.TelemetryPolicy Disabled;
+public static final com.modelshelf.core.TelemetryPolicy$Companion Companion;
 public static final com.modelshelf.sdk.ModelLibrarySdk INSTANCE;
 public static final com.modelshelf.sdk.QueueCodec INSTANCE;
+public static final double DEFAULT_AVAILABLE_SHARE;
+public static final int DOWNLOAD_SCHEMA_VERSION;
+public static final int HEX_LENGTH;
+public static final int LIBRARY_SCHEMA_VERSION;
+public static final int MAX_ITEMS;
+public static final int PACKAGE_SCHEMA_VERSION;
+public static final int PREVIEW_CHARS;
+public static final int[] $EnumSwitchMapping$0;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String CODE;
+public static final java.lang.String DEFAULT_BRAND_DIR;
+public static final java.lang.String DELETE_PENDING;
+public static final java.lang.String DOWNLOAD_JSON;
+public static final java.lang.String LIBRARY_JSON;
+public static final java.lang.String LIBRARY_LOCK;
+public static final java.lang.String LOCKS_DIR;
+public static final java.lang.String MANIFEST_JSON;
+public static final java.lang.String PACKAGES_DIR;
+public static final java.lang.String PAYLOAD_DIR;
+public static final java.lang.String PROBES_DIR;
+public static final java.lang.String READY_JSON;
+public static final java.lang.String SDK_VERSION;
+public static final java.lang.String STAGING_DIR;
+public static final long DEFAULT_MAX_BYTES;
+public static final long DEFAULT_MIN_CACHEABLE_BYTES;
+public static final long DEFAULT_TTL_MILLIS;
+public static final long MAX_SAFE_INTEGER;
+public static int access$nativeFd$jd(com.modelshelf.core.ModelHandle);
+public static int nativeFd(com.modelshelf.core.ModelHandle);
+public static java.io.InputStream access$nativeStream$jd(com.modelshelf.core.ModelHandle);
+public static java.io.InputStream nativeStream(com.modelshelf.core.ModelHandle);
+public static java.lang.Object access$ensure$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation);
 public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
+public static java.lang.Object ensure$suspendImpl(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1<? super com.modelshelf.core.TransferProgress, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
+public static java.lang.Object ensure(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1<? super com.modelshelf.core.TransferProgress, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
 public static java.lang.Object import$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, boolean, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.Object import$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, boolean, kotlin.coroutines.Continuation, int, java.lang.Object);
+public static java.lang.String access$nativePath$jd(com.modelshelf.core.ModelHandle);
+public static java.lang.String nativePath(com.modelshelf.core.ModelHandle);
 public static java.util.List access$probes$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$progresses$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$telemetry$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.ProbeInfo> probes(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.TelemetryEvent> telemetry(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.TransferProgress> progresses(com.modelshelf.sdk.ModelLibrary);
+public static kotlin.enums.EnumEntries<com.modelshelf.core.DiagnosticReport$Finding$Severity> getEntries();
+public static kotlin.enums.EnumEntries<com.modelshelf.core.ErrorCode> getEntries();
+public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageKind> getEntries();
+public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageStatus> getEntries();
+public static long peakBytes$default(com.modelshelf.core.SpacePlan, long, long, long, int, java.lang.Object);
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
 }
 }
 }

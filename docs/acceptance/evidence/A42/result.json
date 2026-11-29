@@ -1,0 +1,33 @@
+{
+  "case": "A42",
+  "title": "issue #2：多文件模型按相对路径打开",
+  "startedAt": "2026-11-30T01:16:46+0800",
+  "finishedAt": "2026-11-30T01:16:52+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "夹具已启动",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "拿到 openFile 日志",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "读到的字节数等于清单声明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "entry 字段为 tokens.txt",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notes": "",
+  "logs": {
+    "日志": "11-30 01:16:51.312 29967  5044 I FIXTURE : 夹具 A 01:16:51 openFile path=tokens.txt entry=tokens.txt sizeBytes=4096 readBytes=4096"
+  }
+}

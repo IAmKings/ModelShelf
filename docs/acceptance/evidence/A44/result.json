@@ -1,0 +1,26 @@
+{
+  "case": "A44",
+  "title": "issue #3 负向：公网 http 不得静默降级",
+  "startedAt": "2026-11-30T01:25:31+0800",
+  "finishedAt": "2026-11-30T01:25:40+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "下载被拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "错误码为 TRANSFER_FAILED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "原因指向 url",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notes": "",
+  "logs": {}
+}

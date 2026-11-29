@@ -109,6 +109,23 @@ interface ModelHandle : AutoCloseable {
     /** 可直接交给推理引擎的只读描述符。调用方不得关闭它。 */
     val fileDescriptor: java.io.FileDescriptor
 
+    /**
+     * 给「只接受 fd / 路径」的原生加载器一个可直接用的描述符。
+     *
+     * 每次调用都新开一个只读描述符并把偏移归零（与 [fileDescriptor] 不共享偏移），
+     * 生命周期跟本句柄一致：`close()` 时一并关闭，不要在外面关它。
+     * 原生库只接受路径时用 [nativePath]。
+     */
+    fun nativeFd(): Int =
+        throw LibraryException(LibraryError.of(ErrorCode.MODEL_MISSING, "该句柄实现不提供原生 fd"))
+
+    /** `/proc/self/fd/<nativeFd>`：原生 loader 打开它读到的是文件开头，失效时间不晚于 [close]。 */
+    fun nativePath(): String = "/proc/self/fd/${nativeFd()}"
+
+    /** 从文件开头读的一份新流（不受 [fileDescriptor] 偏移影响）；由调用方关闭。 */
+    fun nativeStream(): java.io.InputStream =
+        throw LibraryException(LibraryError.of(ErrorCode.IO_ERROR, "该句柄实现不提供原生读取流"))
+
     override fun close()
 }
 

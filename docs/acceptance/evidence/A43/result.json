@@ -1,0 +1,31 @@
+{
+  "case": "A43",
+  "title": "issue #3：files[].url 指向绝对地址",
+  "startedAt": "2026-11-30T01:28:05+0800",
+  "finishedAt": "2026-11-30T01:28:16+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "服务端已切到绝对 URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "下载完成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "确实从绝对 URL 取到文件",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "没有 404",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notes": "",
+  "logs": {}
+}

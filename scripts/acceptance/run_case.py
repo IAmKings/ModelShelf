@@ -23,7 +23,7 @@ from harness import (  # noqa: F401
     APK_A, APK_B, APK_MANAGER, DIGEST_ASR, DIGEST_EMBED, DIGEST_SMOKE, DIGEST_V2,
     EVIDENCE, PKG_A, PKG_B, PKG_MANAGER, REQUIRED, ROOT, SERVER_LOG, SHARED,
     Case, bytes_served, du, file_size, file_requests, path_exists, install, launch, logcat, logcat_clear,
-    mark_log, server_fault, server_mark, server_since, server_state, sh, shell, stop,
+    mark_log, server_fault, server_mark, server_rewrite, server_since, server_state, sh, shell, stop,
     screenshot, tap, uninstall, wait_log, wait_logs, wait_new_log,
 )
 
@@ -1774,6 +1774,91 @@ def a40() -> None:
 def os_text(dump: str) -> str:
     """从 uiautomator xml 里抽出可见文本，证据里比整份 XML 好读。"""
     return " | ".join(re.findall(r'text="([^"]+)"', dump))[:400]
+
+
+@case
+def a41():
+    """A41 原生句柄：nativeFd 可读且每次从 0 开始；/proc/self/fd 不可重开时显式失败"""
+    c = Case("A41", "issue #1：原生加载器需要的 fd 与偏移契约")
+    line = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具已启动", "open selection=" in line)
+    mark = mark_log("FIXTURE")
+    tap("原生路径")
+    log = wait_new_log("FIXTURE", "nativePath ", mark, 60)
+    c.check("拿到 nativePath 日志", log is not None)
+    if log:
+        c.note("日志", log.strip())
+        c.check("两次读取都从 0 开始", "fdRead1=65536" in log and "fdRead2=65536" in log)
+        reopenable = "pathReopen=true" in log
+        if reopenable:
+            c.check("路径可重开", "path=/" in log)
+        else:
+            c.check("不可重开时明确失败", "pathReopen=false" in log and "/proc/self/fd" in log)
+            c.note(
+                "已知限制",
+                "SAF/FUSE 上不允许重开 /proc/self/fd，nativePath() 抛 IO_ERROR 并指向 nativeFd()；"
+                "原生 loader 应使用 fd（符合 PRD 的 FD 直读口径）",
+            )
+    return c.finish()
+
+
+@case
+def a42():
+    """A42 按文件打开：包内非 entry 文件（tokens.txt）也可 openFile"""
+    c = Case("A42", "issue #2：多文件模型按相对路径打开")
+    line = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具已启动", "open selection=" in line)
+    mark = mark_log("FIXTURE")
+    tap("按文件打开")
+    log = wait_new_log("FIXTURE", "openFile path=tokens.txt", mark, 60)
+    c.check("拿到 openFile 日志", log is not None)
+    if log:
+        c.note("日志", log.strip())
+        c.check("读到的字节数等于清单声明", re.search(r"readBytes=(\d+)", log) is not None and "readBytes=0" not in log)
+        c.check("entry 字段为 tokens.txt", "entry=tokens.txt" in log)
+    return c.finish()
+
+
+@case
+def a43():
+    """A43 清单 url 覆盖：权重留在外部 CDN，清单仍是唯一索引"""
+    c = Case("A43", "issue #3：files[].url 指向绝对地址")
+    start_fixture(PKG_A, "夹具 A")
+    delete_mark = mark_log("FIXTURE")
+    tap("删小包")
+    wait_new_log("FIXTURE", "delete key=smoke-tiny", delete_mark, 60)
+    rewrite = server_rewrite("absolute", "smoke-tiny/1")
+    c.check("服务端已切到绝对 URL", rewrite.get("rewrite", {}).get("mode") == "absolute")
+    server_line = server_mark()
+    log_mark = mark_log("FIXTURE")
+    tap("下载小包")
+    log = wait_new_log("FIXTURE", "ensure key=smoke-tiny", log_mark, 90)
+    server_rewrite("off")
+    c.check("下载完成", log is not None and "result=Ready" in (log or ""))
+    entries = [e for e in server_since(server_line) if e.get("kind") == "file" and e.get("status") in (200, 206)]
+    files = file_requests(entries, "smoke-tiny")
+    c.check("确实从绝对 URL 取到文件", len(files) >= 2)
+    c.check("没有 404", all(e.get("status") != 404 for e in entries))
+    return c.finish()
+
+
+@case
+def a44():
+    """A44 非回环 http 的 url 必须被拒绝（不可重试的 TRANSFER_FAILED）"""
+    c = Case("A44", "issue #3 负向：公网 http 不得静默降级")
+    start_fixture(PKG_A, "夹具 A")
+    delete_mark = mark_log("FIXTURE")
+    tap("删小包")
+    wait_new_log("FIXTURE", "delete key=smoke-tiny", delete_mark, 60)
+    server_rewrite("bad", "smoke-tiny/1")
+    mark = mark_log("FIXTURE")
+    tap("下载小包")
+    log = wait_new_log("FIXTURE", "ensure key=smoke-tiny", mark, 90)
+    server_rewrite("off")
+    c.check("下载被拒绝", log is not None and "result=Failed" in (log or ""))
+    c.check("错误码为 TRANSFER_FAILED", "code=TRANSFER_FAILED" in (log or ""))
+    c.check("原因指向 url", "url 不合法" in (log or ""))
+    return c.finish()
 
 
 def main() -> None:

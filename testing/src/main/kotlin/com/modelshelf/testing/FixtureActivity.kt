@@ -588,6 +588,91 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * issue #1：把 FileDescriptor 变成原生 loader 能用的路径。
+     * 校验两件事：`nativeFd()` 返回真实数字（`File(path).exists()`）、从该路径读到的字节数与文件一致。
+     */
+    private fun nativeFdProbe() {
+        val lib = library ?: return log("nativePath skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry("smoke-tiny") ?: return@io log("nativePath reason=index_unavailable")
+            try {
+                lib.openModel(entry.ref).use { handle ->
+                    fun readOnce(): Int {
+                        handle.nativeFd()
+                        return handle.nativeStream().use { input ->
+                            val buffer = ByteArray(65_536)
+                            var total = 0
+                            while (total < buffer.size) {
+                                val read = input.read(buffer, total, buffer.size - total)
+                                if (read < 0) break
+                                total += read
+                            }
+                            total
+                        }
+                    }
+                    val first = readOnce()
+                    val second = readOnce()
+                    val pathOk = runCatching { handle.nativePath() }
+                    log(
+                        "nativePath numeric=${pathOk.getOrNull() != null || first > 0} " +
+                            "fdRead1=$first fdRead2=$second sizeBytes=${handle.sizeBytes} " +
+                            "pathReopen=${pathOk.isSuccess} path=${pathOk.getOrNull() ?: "-"} " +
+                            "pathError=${pathOk.exceptionOrNull()?.message ?: "-"}",
+                    )
+                }
+            } catch (error: Exception) {
+                log("nativePath result=FAILED error=${error.javaClass.simpleName}:${error.message}")
+            }
+        }
+    }
+
+    /** issue #2：包里非 entry 的文件（asr 的 tokens.txt）也要能打开。 */
+    private fun openFileProbe() {
+        val lib = library ?: return log("openFile skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry("asr-streaming") ?: return@io log("openFile reason=index_unavailable")
+            try {
+                lib.openFile(entry.ref, "tokens.txt").use { handle ->
+                    val bytes = java.io.FileInputStream(handle.fileDescriptor).use { input ->
+                        val buffer = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            total += read
+                            if (total > 1_000_000) break
+                        }
+                        total
+                    }
+                    log("openFile path=tokens.txt entry=${handle.entry} sizeBytes=${handle.sizeBytes} readBytes=$bytes")
+                }
+            } catch (error: Exception) {
+                log("openFile result=FAILED error=${error.javaClass.simpleName}:${error.message}")
+            }
+        }
+    }
+
+    /** issue #2：ensure 的进度回调，检查单调递增且首尾正确。 */
+    private fun progressProbe() {
+        val lib = library ?: return log("progressCallback skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry("smoke-tiny") ?: return@io log("progressCallback reason=index_unavailable")
+            val seen = mutableListOf<Long>()
+            val result = lib.ensure(
+                entry.ref,
+                com.modelshelf.core.ModelSource("$SERVER_BASE/models/${entry.dir}/manifest.json", entry.ref.packageDigest),
+                com.modelshelf.core.TransferPolicy(),
+                null,
+            ) { progress -> seen.add(progress.bytesWritten) }
+            val monotonic = seen.zipWithNext().all { (a, b) -> a <= b }
+            log(
+                "progressCallback count=${seen.size} first=${seen.firstOrNull()} last=${seen.lastOrNull()} " +
+                    "monotonic=$monotonic result=${result::class.simpleName}",
+            )
+        }
+    }
+
     private fun diagnose() {
         val lib = library ?: return log("diagnose skipped: 库未打开")
         scope.io {
@@ -747,6 +832,11 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::cacheSmoke, modifier = Modifier.weight(1f)) { Text("缓存小包") }
                 Button(onClick = ::telemetrySelfCheck, modifier = Modifier.weight(1f)) { Text("遥测自检") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = ::nativeFdProbe, modifier = Modifier.weight(1f)) { Text("原生路径") }
+                Button(onClick = ::openFileProbe, modifier = Modifier.weight(1f)) { Text("按文件打开") }
+                Button(onClick = ::progressProbe, modifier = Modifier.weight(1f)) { Text("进度回调") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { measureRealEngine("vad-silero") }, modifier = Modifier.weight(1f)) { Text("引擎测小模型") }

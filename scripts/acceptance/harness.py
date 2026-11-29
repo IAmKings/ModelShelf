@@ -176,6 +176,13 @@ def server_fault(mode: str, arg: str | None = None) -> dict:
         return json.loads(response.read())
 
 
+def server_rewrite(mode: str = "off", directory: str = "smoke-tiny/1") -> dict:
+    """让 mock 服务端改写指定 manifest 的 files[].url（issue #3 验收用）。"""
+    url = f"{SERVER_BASE}/__rewrite?mode={mode}&dir={directory}"
+    with urllib.request.urlopen(url, timeout=5) as response:
+        return json.loads(response.read())
+
+
 def server_state() -> dict:
     with urllib.request.urlopen(f"{SERVER_BASE}/__state", timeout=5) as response:
         return json.loads(response.read())
