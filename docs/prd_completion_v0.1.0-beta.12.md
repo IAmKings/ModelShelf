@@ -1,4 +1,4 @@
-# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.11）
+# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.12）
 
 对照文档：`docs/Android_Shared_Model_Library_PRD_v1.0.md`。
 

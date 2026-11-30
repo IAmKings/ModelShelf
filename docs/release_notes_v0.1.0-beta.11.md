@@ -1,3 +1,5 @@
+> 已被 [v0.1.0-beta.12](release_notes_v0.1.0-beta.12.md) 取代（Auto 语义变更）。
+
 # ModelShelf v0.1.0-beta.11
 
 > 取代 `v0.1.0-beta.10`。只改清单与传输，不动存储布局、锁协议与已发布包的 `packageDigest`。
