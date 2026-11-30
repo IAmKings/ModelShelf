@@ -12,12 +12,12 @@
   `packageDigest` 与 beta.10 相同）。
 - 管理 App 版本号、`SdkContract.SDK_VERSION`、示例工程默认坐标同步到 `0.1.0-beta.11`。
 
-## 产物（本地构建；CI 重签后 manager 哈希会不同）
+## 产物（GitHub Release 实际文件；CI 重签，哈希与本地构建不同）
 
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `modelshelf-core-0.1.0-beta.11.jar` | 204260 | `061b783980bea1a8f3cc6a8ed42799873f8e0d90fe95e63ce647ea2d8444a057` |
-| `modelshelf-manager-0.1.0-beta.11.apk` | 2011107 | `945d45921199cf09d50c8d319e8c95c07fdeb16b8588ba53f33260fb9df30757` |
+| `modelshelf-core-0.1.0-beta.11.jar` | 204260 | `223494ec923bceb0ccf7da4e0d3c86133d2d822df527a7deaec81ae832a1cfe7` |
+| `modelshelf-manager-0.1.0-beta.11.apk` | 2011107 | `5142d6e8cca7d55939272cc63ef8164970a9ede23a60466fe8388be031ed4752` |
 | `modelshelf-sdk-0.1.0-beta.11.aar` | 181310 | `ec78a6d0a364b862e7872b81ccf34468cfda852ba298945154f0a2c7d068059f` |
 
 签名：Manager `CN=ModelShelf Manager` / `6d80e5e4…a4f7`（本地正式钥匙）。
