@@ -100,3 +100,7 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 | `ModelFile` | 新增 `urls: List<String> = emptyList()`（`url` 保留） | 只增；`contentId()` 不含地址 |
 | `FileSources` | 新增 `candidates(...)`；`resolve(...)` 保留 | 只增 |
 | `TransferProgress` | 新增 `sourceIndex`/`sourceCount`（默认 1/1） | 只增 |
+
+> 说明：给 Kotlin data class 增参数会改变编译器生成的 `copy$default` 描述符，预编译的旧调用方
+> 需要重新编译；源码级兼容（位置参数仍可用、命名参数不受影响）。0.x 阶段接受这一处基线更新，
+> 1.0 之后同类改动必须走主版本 +1。
