@@ -79,3 +79,12 @@
 - ✅ 重新授权后恢复可用
 
 已知限制：真机仅有 external storage 提供方，无法演练『不支持的提供方』；拔卡/同名目录场景留待接入试点设备覆盖。
+
+## A15 授权丢失时状态可区分 · 通过
+
+- ✅ 初始可用 — 11-30 16:21:57.496 29282  2038 I FIXTURE : 夹具 A 16:21:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 本 App 授权已撤销 — 11-30 16:22:01.244 29282 29282 I FIXTURE : 夹具 A 16:22:01 revoke result=OK count=1 saved=true
+- ✅ 显式打开返回 AUTH_REQUIRED — 11-30 16:22:04.695 29282  2038 I FIXTURE : 夹具 A 16:22:04 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效
+- ✅ 重新授权后恢复可用
+
+已知限制：真机仅有 external storage 提供方，无法演练『不支持的提供方』；拔卡/同名目录场景留待接入试点设备覆盖。

@@ -1,0 +1,11 @@
+{
+  "title": "Auto 无授权时改为明确报错",
+  "status": "in_progress",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "impl",
+    "execution_lane": "standard"
+  },
+  "description": "Auto 在无持久授权时不再回落 App 私有目录，返回 AUTH_REQUIRED 并给出可操作提示；私有目录需显式 AppPrivate；补 A48 与文档。"
+}

@@ -56,6 +56,7 @@ python3 scripts/acceptance/run_case.py A02
 | A43 | 清单 `files[].url` 绝对地址：权重从外部 URL 拉取且无 404 | `python3 scripts/acceptance/run_case.py A43` |
 | A45 | 多源：主源 404 → 备用源成功 |
 | A46 | 多源：主源摘要不符 → 备用源成功 |
+| A48 | `Auto` 无持久授权 → `AUTH_REQUIRED` + 可操作提示；只有显式 `AppPrivate` 才进私有目录 | `run_case.py A48` | ✅ |
 | A47 | 多源：全失败时错误信息保留每源原因 |
 | A44 | 负向：公网 `http` 的 `url` 被拒绝为不可重试的 `TRANSFER_FAILED` | `python3 scripts/acceptance/run_case.py A44` |
 | A45 | 主源 404 → 备源成功；切源后 `network=66048`，包 READY | `python3 scripts/acceptance/run_case.py A45` |

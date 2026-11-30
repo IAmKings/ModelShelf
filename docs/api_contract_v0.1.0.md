@@ -104,3 +104,11 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 > 说明：给 Kotlin data class 增参数会改变编译器生成的 `copy$default` 描述符，预编译的旧调用方
 > 需要重新编译；源码级兼容（位置参数仍可用、命名参数不受影响）。0.x 阶段接受这一处基线更新，
 > 1.0 之后同类改动必须走主版本 +1。
+
+## beta.11 之后的行为变更（不涉及签名）
+
+- `StorageSelection.Auto`：只恢复已持久化的共享目录授权；没有授权时 `ModelLibrarySdk.open` 返回
+  `LibraryOpen.Rejected(status = AUTH_REQUIRED, error.code = DIRECTORY_AUTH_REQUIRED)`，
+  message 明确提示「选择目录并 takePersistableUriPermission，或显式使用 AppPrivate」。
+  此前 Auto 会静默回落到 `filesDir/ModelLibrary`，这是行为破坏（调用方若依赖回落需改成显式 `AppPrivate`）。
+- 公开方法签名、错误码集合与 `packageDigest` 算法均未变化。

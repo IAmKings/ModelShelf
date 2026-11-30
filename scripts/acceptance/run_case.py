@@ -1993,5 +1993,39 @@ def a47() -> None:
     return c
 
 
+# --------------------------------------------------------------------- A48
+
+@case
+def a48() -> None:
+    """Auto 没有持久授权时必须报 AUTH_REQUIRED，只有显式 AppPrivate 才进私有目录。"""
+    c = Case("A48", "Auto 无授权不静默落私有目录")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具 A 可打开共享库", "status=AVAILABLE" in opened and "kind=SHARED_TREE" in opened, opened)
+
+    tap("撤销授权")
+    revoked = wait_log("FIXTURE", "revoke result=OK", 30)
+    c.check("撤销本 App 授权", revoked is not None, revoked or "超时")
+
+    mark = mark_log("FIXTURE")
+    tap("重开库(Auto)")
+    rejected = wait_new_log("FIXTURE", "open selection=Auto rejected", mark, 30)
+    c.check("Auto 返回 AUTH_REQUIRED", rejected is not None and "status=AUTH_REQUIRED" in (rejected or "")
+            and "code=DIRECTORY_AUTH_REQUIRED" in (rejected or ""), rejected or "超时")
+    c.check("原因说明可操作", "takePersistableUriPermission" in (rejected or ""), rejected or "")
+
+    mark = mark_log("FIXTURE")
+    tap("用私有目录")
+    private = wait_new_log("FIXTURE", "open selection=AppPrivate status=AVAILABLE", mark, 30)
+    c.check("显式 AppPrivate 才进私有目录", private is not None and "kind=APP_PRIVATE" in (private or ""),
+            private or "超时")
+
+    # 恢复共享授权，避免影响后续用例
+    restored = grant_shared()
+    c.check("恢复共享授权", "status=AVAILABLE kind=SHARED_TREE" in (restored or ""), restored or "超时")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("Auto = 恢复已保存共享授权；没有授权就报错，私有目录只能显式进入。")
+    return c
+
+
 if __name__ == "__main__":
     main()

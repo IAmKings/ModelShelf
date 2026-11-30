@@ -240,7 +240,10 @@ open class FixtureActivity : ComponentActivity() {
                 is LibraryOpen.Rejected -> {
                     library = null
                     statusLine = result.status.name
-                    log("open selection=$selection rejected status=${result.status} code=${result.error.code}")
+                    log(
+                        "open selection=$selection rejected status=${result.status} code=${result.error.code} " +
+                            "message=${result.error.message}",
+                    )
                 }
                 is LibraryOpen.RequiresConfirmation -> {
                     library = null

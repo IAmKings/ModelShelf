@@ -33,7 +33,7 @@ val library: ModelLibrary = when (val result = ModelLibrarySdk.open(context, Sto
 }
 ```
 
-- `Auto`：有持久授权用共享目录，否则落 App 私有目录（不会假装共享）。
+- `Auto`：恢复本 App 已保存的**共享目录授权**；没有授权时返回 `DIRECTORY_AUTH_REQUIRED`，不会再静默落到私有目录。私有目录必须显式传 `StorageSelection.AppPrivate`。
 - `StorageSelection.SharedTree(uri)`：显式要求共享目录；没授权会返回 `AUTH_REQUIRED`。
 - 首次引导：`ACTION_OPEN_DOCUMENT_TREE` + `takePersistableUriPermission(READ|WRITE)`。
 

@@ -75,8 +75,21 @@ internal object LibraryOpener {
         }
 
         StorageSelection.Auto -> {
+            // PRD §2.2：Auto = 恢复已保存的共享授权；没有授权时要提示用户授权，
+            // 不能静默落到 App 私有目录——那会让「共享」变成一句谎话（AGENTS「不做静默降级」）。
             val granted = context.contentResolver.persistedUriPermissions.firstOrNull { it.isWritePermission }
-            if (granted != null) SafPathStore(context, granted.uri) else privateStore(context)
+            if (granted != null) {
+                SafPathStore(context, granted.uri)
+            } else {
+                throw Rejection(
+                    StorageStatus.AUTH_REQUIRED,
+                    LibraryError.of(
+                        ErrorCode.DIRECTORY_AUTH_REQUIRED,
+                        "Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，" +
+                            "或显式使用 StorageSelection.AppPrivate",
+                    ),
+                )
+            }
         }
     }
 
