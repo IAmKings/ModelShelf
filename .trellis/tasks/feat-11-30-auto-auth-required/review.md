@@ -1,19 +1,25 @@
-# Feature Code Review
+# 评审：Auto 不静默降级
 
-status: missing   # missing | passed | blocking
+## 契约一致性
 
-## Diff 范围
--
+| 契约 | 结论 |
+| --- | --- |
+| PRD §2.2「Auto 恢复已保存授权；尚未选择时提示授权」 | 现在一致；此前实现静默回落私有目录，属偏差 |
+| AGENTS「不做静默降级」 | 修复 |
+| 错误码集合（15 个） | 未变，复用 `DIRECTORY_AUTH_REQUIRED` |
+| 公开方法签名 / API 基线 | 未变，`verify_public_api.py` 一致 |
+| `packageDigest` 算法 | 未触及 |
 
-## 发现
-| 级别 | 问题 | 文件 | 建议 |
-|------|------|------|------|
-| | | | |
+## 空指针与边界
 
-## 验证证据
-- `trellis-check`：
-- 项目质量门（编译/测试/运行验证，按项目配置的规范文件（`.trellis/doc.json` 的 files；无配置时使用 root 默认目录））：
+- `persistedUriPermissions` 为空、只有读权限、只有别的 App 授权：都走 `AUTH_REQUIRED`，符合预期。
+- `AppPrivate` 分支保持原样，是进入私有目录的唯一入口。
 
-## 结论
-- [ ] 通过（含 `trellis-check` 与任务要求的验证）
-- [ ] 需修复后重审
+## 回归覆盖
+
+A48 新增；A03/A04/A15 复跑通过（A04 首轮失败是 adb reverse 丢失导致 index 不可用，恢复后通过）。
+
+## 有意不做
+
+- 不提供 `openWithPicker(activity)`：把 ActivityResult 契约塞进 SDK 会把生命周期问题带进库。
+- 不保留 `fellBackToPrivate` 标志：会继续允许「以为共享、其实私有」的运行。
