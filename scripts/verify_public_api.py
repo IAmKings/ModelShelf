@@ -37,7 +37,10 @@ DEFAULT_AAR = ROOT / "sdk" / "build" / "outputs" / "aar" / "sdk-release.aar"
 def default_core_jar() -> Path:
     libs = sorted((ROOT / "core" / "build" / "libs").glob("core-*.jar"))
     concrete = [jar for jar in libs if not jar.name.endswith("-sources.jar")]
-    return concrete[-1] if concrete else ROOT / "core" / "build" / "libs" / "core.jar"
+    # 不要按文件名排序：beta.10 会排在 beta.9 前面，可能拿到上一次构建的旧 jar
+    if not concrete:
+        return ROOT / "core" / "build" / "libs" / "core.jar"
+    return max(concrete, key=lambda jar: jar.stat().st_mtime)
 
 # 这些类不算契约面：R 文件、BuildConfig、内部实现包、合成类
 SKIP_PATTERNS = (
