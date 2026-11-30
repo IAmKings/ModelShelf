@@ -40,12 +40,12 @@ ModelLibrarySdk.open(context, StorageSelection.AppPrivate)
 | `./gradlew check` | 绿 |
 | 公开 API 基线 | 一致（1497 行） |
 
-## 产物（本地构建；CI 重签后哈希不同）
+## 产物（GitHub Release 实际文件；CI 重签，core/manager 与本地构建不同）
 
 | 文件 | SHA-256 |
 | --- | --- |
-| `modelshelf-core-0.1.0-beta.12.jar` | `061b783980bea1a8f3cc6a8ed42799873f8e0d90fe95e63ce647ea2d8444a057` |
-| `modelshelf-manager-0.1.0-beta.12.apk` | `0854cd246c10307aacf7928146bed6a1ec2816c0a6f6296d06be24757210c268` |
+| `modelshelf-core-0.1.0-beta.12.jar` | `d303c1de214e94d692e87a6c522409c1ed068e5ae157d707837b99d965e4aeaa` |
+| `modelshelf-manager-0.1.0-beta.12.apk` | `8fd96a476cfebbf60d1b6b46e79bc30945476bc0ec3fba574e930ac122d1098f` |
 | `modelshelf-sdk-0.1.0-beta.12.aar` | `549120c025ba94645a7e5694004618a784e8d72b2753f3c8b41f00c1787cff29` |
 
 ## 已知限制
