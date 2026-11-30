@@ -1,6 +1,6 @@
 {
   "title": "Auto 无授权时改为明确报错",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
