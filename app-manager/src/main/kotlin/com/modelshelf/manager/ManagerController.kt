@@ -58,6 +58,14 @@ internal class ManagerController(private val appContext: Context) {
         private set
     var locationText by mutableStateOf("—")
         private set
+
+    /** 最近一次打开失败的错误码与可操作提示；成功打开时清空。 */
+    var openErrorCode by mutableStateOf<String?>(null)
+        private set
+    var openErrorHint by mutableStateOf<String?>(null)
+        private set
+    var grantCount by mutableStateOf(0)
+        private set
     var serverBase by mutableStateOf("http://127.0.0.1:8080")
     var selectedModel by mutableStateOf("embedding-large")
     var progressText by mutableStateOf("—")
@@ -120,6 +128,19 @@ internal class ManagerController(private val appContext: Context) {
 
     fun openPrivate() = open(StorageSelection.AppPrivate)
 
+    private fun hintFor(code: String): String = when (code) {
+        "DIRECTORY_AUTH_REQUIRED" ->
+            "共享目录未授权：模型还在目录里，点「选择共享目录」重新选一次 Documents/ModelLibrary 即可，不会重新下载"
+        "DIRECTORY_UNAVAILABLE" ->
+            "共享目录当前不可达：确认存储卡/云盘已挂载，或改选本机 Documents 下的目录"
+        "UNSUPPORTED_STORAGE" ->
+            "该目录所在的存储提供方不支持共享库所需能力，请换本机内部存储的目录"
+        "SCHEMA_UNSUPPORTED" ->
+            "目录里的库格式比当前 App 新：请升级 ModelShelf 后再打开"
+        "BUSY" -> "另一个 App 正在初始化这个目录，稍后重试"
+        else -> "打开失败：$code"
+    }
+
     fun onTreeGranted(treeUri: String) {
         // 记住授权以便下次启动直接复用；原始 URI 只留在 App 私有偏好里，不进日志与诊断报告。
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -134,10 +155,13 @@ internal class ManagerController(private val appContext: Context) {
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TREE, null)
 
     private fun open(selection: StorageSelection, confirmForeign: Boolean = false) {
+        grantCount = appContext.contentResolver.persistedUriPermissions.size
         io {
             when (val result = ModelLibrarySdk.open(appContext, selection, confirmForeign)) {
                 is LibraryOpen.Ready -> {
                     library = result.library
+                    openErrorCode = null
+                    openErrorHint = null
                     statusText = result.status.name
                     locationText = buildString {
                         append(result.location.kind.name)
@@ -155,12 +179,24 @@ internal class ManagerController(private val appContext: Context) {
                 }
                 is LibraryOpen.Rejected -> {
                     library = null
+                    openErrorCode = result.error.code.name
+                    openErrorHint = hintFor(result.error.code.name)
                     statusText = result.status.name
-                    locationText = "打开失败：${result.error.code}"
-                    log("open rejected status=${result.status} code=${result.error.code} message=${result.error.message}")
+                    locationText = buildString {
+                        append(openErrorHint)
+                        append("（")
+                        append(result.error.code.name)
+                        append("）")
+                    }
+                    log(
+                        "open rejected status=${result.status} code=${result.error.code} " +
+                            "grants=$grantCount message=${result.error.message}",
+                    )
                 }
                 is LibraryOpen.RequiresConfirmation -> {
                     library = null
+                    openErrorCode = null
+                    openErrorHint = null
                     lastSelection = selection
                     statusText = "UNCONFIGURED"
                     foreignEntries = result.foreignEntries
@@ -201,7 +237,19 @@ internal class ManagerController(private val appContext: Context) {
                 return@io
             }
             models.clear()
-            if (states.isEmpty()) models.add("（暂无模型包）")
+            if (states.isEmpty()) {
+                if (openErrorCode != null) {
+                    models.add("（库未打开：$openErrorCode）")
+                    openErrorHint?.let { models.add("提示：$it") }
+                } else {
+                    models.add("（当前目录没有模型包）")
+                    if (grantCount == 0) {
+                        models.add("提示：本 App 没有共享目录授权，点「存储位置 → 选择共享目录」重新绑定")
+                    } else {
+                        models.add("提示：确认绑定的是 Documents/ModelLibrary；模型在前面的目录里不会自动出现")
+                    }
+                }
+            }
             states.forEach { models.add(describe(it)) }
             log("列表 ${states.size} 项：" + states.joinToString(" | ") { describe(it) })
         }

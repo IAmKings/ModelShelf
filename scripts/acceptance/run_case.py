@@ -2027,5 +2027,100 @@ def a48() -> None:
     return c
 
 
+
+def page_xml() -> str:
+    """当前页面的 uiautomator XML，用来断言界面上真出现了某段文案。"""
+    sh("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1")
+    return sh("cat /sdcard/ui.xml")
+
+
+def grant_shared_to_manager(wait: float = 40) -> str:
+    """给管理 App 走一遍系统选择器，绑定 Documents/ModelLibrary。"""
+    mark = mark_log("MANAGER")
+    tap("存储位置")
+    tap("选择共享目录")
+    tap("使用此文件夹", timeout=25)
+    tap("允许", timeout=25)
+    return wait_new_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", mark, wait) or ""
+
+
+@case
+def a49() -> None:
+    """共享实体 + 各 App 一份复制：卸载只删自己那份，重装零网络重新复制。"""
+    c = Case("A49", "共享实体与各 App 复制互不影响")
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具 A 绑定共享目录", "status=AVAILABLE kind=SHARED_TREE" in opened, opened)
+
+    tap("下载小包")
+    ready = wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90)
+    c.check("共享实体就绪", ready is not None, ready or "超时")
+
+    before = du(SHARED + "/packages")
+    mark = mark_log("FIXTURE")
+    tap("缓存小包")
+    cached = wait_new_log("FIXTURE", "cache key=smoke-tiny", mark, 120)
+    c.check("按路径复制到沙箱", cached is not None and "result=Ready" in (cached or ""), cached or "超时")
+
+    size_kb = shell(f"run-as {PKG_A} du -sk files/model-cache 2>/dev/null | cut -f1").strip()
+    c.check("沙箱里确实多了一份", size_kb.isdigit() and int(size_kb) >= 60, f"cacheKb={size_kb}")
+    after = du(SHARED + "/packages")
+    c.check("共享实体未被二次复制", before == after, f"before={before} after={after}")
+
+    stop(PKG_A)
+    uninstall(PKG_A)
+    kept = shell(f"test -f {SHARED}/packages/{DIGEST_SMOKE}/ready.json && echo yes").strip()
+    c.check("卸载 App 后共享实体仍在", kept == "yes", kept or "ready.json 不见了")
+
+    install(APK_A)
+    opened = start_fixture(PKG_A, "夹具 A")
+    c.check("重装后可重新绑定", "status=AVAILABLE kind=SHARED_TREE" in opened, opened)
+    mark = mark_log("FIXTURE")
+    tap("下载小包")
+    reuse = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", mark, 90)
+    network = re.search(r"network=(\d+)", reuse or "")
+    c.check("重装后零网络命中", bool(network) and network.group(1) == "0",
+            reuse or "超时")
+    mark = mark_log("FIXTURE")
+    tap("缓存小包")
+    recopy = wait_new_log("FIXTURE", "cache key=smoke-tiny", mark, 120)
+    c.check("重装后重新复制（不再下载）", "reused=false" in (recopy or ""), recopy or "超时")
+    c.finish("共享实体只存一份；需要路径的 App 各复制一份；卸载只删自己那份。")
+    return c
+
+
+@case
+def a50() -> None:
+    """管理 App 没授权或绑错目录时，要给出可操作提示而不是空列表。"""
+    c = Case("A50", "Manager 未授权/空目录提示可操作")
+    opened = start_manager()
+    if "kind=SHARED_TREE" not in opened:
+        opened = grant_shared_to_manager()
+    c.check("管理 App 绑定共享目录", "status=AVAILABLE kind=SHARED_TREE" in opened, opened)
+
+    tap("撤销本 App 授权")
+    revoked = wait_log("MANAGER", "已撤销", 30)
+    c.check("撤销本 App 授权", revoked is not None, revoked or "超时")
+
+    mark = mark_log("MANAGER")
+    tap("重新打开(Auto)")
+    rejected = wait_new_log("MANAGER", "open rejected status=AUTH_REQUIRED", mark, 30)
+    c.check("Auto 返回 AUTH_REQUIRED", rejected is not None
+            and "code=DIRECTORY_AUTH_REQUIRED" in (rejected or ""), rejected or "超时")
+    c.check("日志里带授权数量", "grants=0" in (rejected or ""), rejected or "")
+
+    tree = page_xml()
+    c.check("页面提示重新绑定且说明不会重下", "不会重新下载" in tree, "页面未出现提示")
+    c.check("页面显示 0 项授权", "0 项" in tree, "未显示授权数量")
+
+    restored = grant_shared_to_manager()
+    c.check("重新绑定后恢复", "status=AVAILABLE kind=SHARED_TREE" in restored, restored or "超时")
+    mark = mark_log("MANAGER")
+    tap("刷新列表")
+    listed = wait_new_log("MANAGER", "列表 ", mark, 40)
+    c.check("列表能看到已有模型", listed is not None and "缺失" not in (listed or ""), listed or "超时")
+    c.finish("未授权时给出可操作提示；重新绑定后模型仍在、无需重新下载。")
+    return c
+
+
 if __name__ == "__main__":
     main()

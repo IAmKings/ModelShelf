@@ -159,3 +159,94 @@ fragment。`packageDigest` 不含 URL，因此换 CDN/多镜像不需要改 `Mod
 - 下载完整但摘要不符也会切源（镜像污染保护），切源从头下，不复用分片；
 - `urls` 不改变 `packageDigest`，已装好的设备不会因为换镜像重下；
 - 进度回调里 `sourceIndex/sourceCount` 可显示「正在尝试源 2/3」。
+
+## 11. 磁盘与权限模型：共享解决「重复下载」，不解决「重复占用」
+
+这是接入时最容易误解的一条，先看结论：
+
+| 问题 | 答案 |
+| --- | --- |
+| 多个 App 能否共享同一份已发布模型 | ✅ 能，`packages/<digest>/` 只有一份 |
+| 多 App 能否只占一份磁盘 | ❌ 不能。需要「文件路径」的引擎必须在自己的沙箱里复制一份 |
+| 复制之后还要重新下载吗 | ❌ 不用，复制来源就是共享实体，`ensure` 命中 `network=0` |
+| 能否给其它 App 一个公共文件路径 | ❌ 分区存储下没有这种路径；`MANAGE_EXTERNAL_STORAGE` 需商店特批，不建议 |
+
+原因：`ACTION_OPEN_DOCUMENT_TREE` 给的是 `content://` 的**访问权**，不是文件系统路径权。
+`content://` 不能传给 native 引擎当路径；`/sdcard/...` 对别的 App 的 native 代码不可写。
+所以「下载 + 校验通过」与「引擎能加载」是两件事。
+
+### 三种取数方式怎么选
+
+| 引擎能力 | 用法 | 额外磁盘 |
+| --- | --- | --- |
+| 能吃 fd | `openModel(ref).use { it.nativeFd() }` | 0 |
+| 能吃流 / 小模型 | `nativeStream()`，直接喂内存 | 0（模型小时可行；239MB 级别会 OOM） |
+| 只吃路径 / 大模型 | `cache(ref)` 或 `nativeStream()` 复制到沙箱 | 每 App 一份模型体积 |
+
+### 推荐的复制写法
+
+```kotlin
+// 让 SDK 管理目录、LRU、TTL、空间上限（推荐）
+when (val cached = library.cache(ref)) {
+    is CacheResult.Ready -> engine.load(cached.file("model.int8.onnx").absolutePath)
+    is CacheResult.Disabled -> copyManually(ref)
+    is CacheResult.Failed -> report(cached.error)
+}
+
+// 自己控制目录时：流式复制，边写边校验，最后写完成标记
+val handle = library.openModel(ref)
+val target = File(filesDir, "model/model.int8.onnx")
+target.parentFile?.mkdirs()
+val digest = MessageDigest.getInstance("SHA-256")
+handle.nativeStream().use { input ->
+    FileOutputStream(target).use { output ->
+        val buffer = ByteArray(128 * 1024)
+        while (true) {
+            val read = input.read(buffer)
+            if (read <= 0) break
+            digest.update(buffer, 0, read)
+            output.write(buffer, 0, read)
+        }
+    }
+}
+check(digest.digest().joinToString("") { "%02x".format(it) } == handle.sha256)
+```
+
+### 期望的磁盘模型
+
+```
+/sdcard/Documents/ModelLibrary/packages/<digest>/   共享实体，1 份（下载一次，多 App 复用）
+/data/data/<appA>/files/model/…                      App A 为引擎复制，1 份
+/data/data/<appB>/files/model-cache/<digest>/…        App B 用 cache()，1 份
+```
+
+卸载某个 App 只会删掉它自己那份；共享实体仍在，重装后重新复制即可，不需要重新下载。
+
+### 权限模型
+
+- 共享目录读取只需要**本 App 自己的** `takePersistableUriPermission`，不需要「所有文件访问」。
+- 持久授权属于 App：卸载、清除数据、换签名重装都会丢；丢了以后 `Auto`/`SharedTree` 返回
+  `AUTH_REQUIRED`（beta.12 起不再静默回落到私有目录）。
+- 丢了授权不等于丢数据：重新选同一个目录即可，`ensure` 会 `network=0` 命中。
+
+## 12. 排障：Manager 看不到共享目录里的模型？
+
+按顺序查三件事，**与 `MANAGE_EXTERNAL_STORAGE` 无关**：
+
+```bash
+# 1) 这个 App 还有没有持久授权（空 = 没了，需要重新选目录）
+adb shell dumpsys package com.modelshelf.manager | grep -A6 -i UriPermissions
+
+# 2) Manager 当前绑的是哪个目录（opaqueRoot 84aa6d149c333945 = ModelsLibrary）
+adb logcat -d -s MANAGER | grep "open status=" | tail -3
+
+# 3) 共享目录里到底有没有包
+adb shell ls /sdcard/Documents/ModelLibrary/packages/*/ready.json
+
+# 4) 如果 Manager 绑到了别的目录（例如测试留下的 ModelLibraryAlt）
+adb logcat -d -s MANAGER | grep "opaque=" | tail -3
+```
+
+常见原因：重装/清数据导致授权丢失；或者上次切过别的目录，prefs 里记的是旧目录，
+`openSavedOrAuto()` 会优先用它。两种情况的修法都是「存储位置 → 选择共享目录 → 重新选一次
+`Documents/ModelLibrary`」，数据不会重下。

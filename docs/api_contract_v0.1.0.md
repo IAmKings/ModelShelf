@@ -112,3 +112,13 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
   message 明确提示「选择目录并 takePersistableUriPermission，或显式使用 AppPrivate」。
   此前 Auto 会静默回落到 `filesDir/ModelLibrary`，这是行为破坏（调用方若依赖回落需改成显式 `AppPrivate`）。
 - 公开方法签名、错误码集合与 `packageDigest` 算法均未变化。
+
+## 能力边界（beta.12 之后，属于契约的前提，不是可选项）
+
+- **共享的是实体，不是进程地址空间**：`packages/<digest>/` 跨 App 共享一份；任何需要文件路径的
+  引擎都要在自己的沙箱里物化一份，SDK 不承诺「多 App 只占一份磁盘」。
+- `nativeFd()`/`nativeStream()` 提供的是 `content://` 之上的访问能力；`nativePath()` 只在存储
+  提供方允许重开 `/proc/self/fd` 时可用，SAF/FUSE 上会显式抛 `IO_ERROR`（A41 证据）。
+- 跨 App 的公共文件路径在分区存储下不存在；`MANAGE_EXTERNAL_STORAGE` 不在支持范围内。
+- 持久授权归属调用方 App：丢失后 `Auto`/`SharedTree` 返回 `AUTH_REQUIRED`，数据仍在共享目录，
+  重新授权即可零网络复用。SDK 无法替调用方代持授权。

@@ -126,6 +126,11 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
             subtitle = controller.openSharedFromPrefs()?.let { "已记住（不显示原文）" } ?: "无",
         )
         NativeDivider()
+        NativeRow(
+            "本 App 持久授权",
+            subtitle = if (controller.grantCount == 0) "0 项 · 重新选一次目录即可恢复，不需要重新下载" else "${controller.grantCount} 项",
+        )
+        NativeDivider()
         ActionRow(
             "选择共享目录" to onPickTree,
             "重新打开(Auto)" to { controller.openAuto() },
