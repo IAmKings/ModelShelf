@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "impl",
+    "stage": "review",
     "execution_lane": "standard"
   },
   "description": "清单 files[] 支持有序 urls（保留 url），按 404/超时/长度不符/摘要不符逐源切换，全部失败时聚合原因；contentId 不变。"
