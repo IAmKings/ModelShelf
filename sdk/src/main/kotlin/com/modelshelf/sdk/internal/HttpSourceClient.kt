@@ -24,9 +24,12 @@ internal class HttpSourceClient(private val context: Context) {
         try {
             val code = connection.responseCode
             if (code !in 200..299) {
-                throw transferError(
-                    ErrorCode.TRANSFER_FAILED,
-                    "取清单失败：HTTP $code ${connection.responseMessage}",
+                throw LibraryException(
+                    LibraryError(
+                        code = ErrorCode.TRANSFER_FAILED,
+                        message = "取清单失败：HTTP $code ${connection.responseMessage}",
+                        retryable = code >= 500 || code == 429,
+                    ),
                 )
             }
             return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -58,7 +61,15 @@ internal class HttpSourceClient(private val context: Context) {
         }
         if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) {
             connection.disconnect()
-            throw transferError(ErrorCode.TRANSFER_FAILED, "下载失败：HTTP $code ${connection.responseMessage}")
+            // 4xx 是「这个源没有这个文件」，重试同一个地址只会拖慢切源；5xx/429 才值得退避重试
+            val retryable = code >= 500 || code == 429
+            throw LibraryException(
+                LibraryError(
+                    code = ErrorCode.TRANSFER_FAILED,
+                    message = "下载失败：HTTP $code ${connection.responseMessage}",
+                    retryable = retryable,
+                ),
+            )
         }
 
         val resumed = code == HttpURLConnection.HTTP_PARTIAL

@@ -145,3 +145,17 @@ library.ensure(ref, source, TransferPolicy(), control = null) { progress ->
 约束：必须是绝对 `https`（本机 mock 可用 `http://127.0.0.1`/`localhost`），不允许带用户名密码或
 fragment。`packageDigest` 不含 URL，因此换 CDN/多镜像不需要改 `ModelRef`；校验仍按清单里的
 `sha256`。
+
+## 权重放多个源（beta.11）
+
+同一个 `sha256` 可以给多个地址，按顺序尝试，全失败才报错：
+
+```json
+{ "path": "model.int8.onnx", "size": 239233841, "sha256": "c71f0ce0…",
+  "urls": ["https://github.com/…/model.int8.onnx", "https://hf-mirror.com/…/model.int8.onnx"] }
+```
+
+- 4xx 立即切下一个源；5xx/超时按退避重试后切源；
+- 下载完整但摘要不符也会切源（镜像污染保护），切源从头下，不复用分片；
+- `urls` 不改变 `packageDigest`，已装好的设备不会因为换镜像重下；
+- 进度回调里 `sourceIndex/sourceCount` 可显示「正在尝试源 2/3」。

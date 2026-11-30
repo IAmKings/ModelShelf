@@ -54,6 +54,9 @@ python3 scripts/acceptance/run_case.py A02
 | A41 | 原生句柄：`nativeFd()` 两次读都从 0 开始；`nativePath()` 在 SAF/FUSE 上显式抛 `IO_ERROR` | `python3 scripts/acceptance/run_case.py A41` |
 | A42 | 按文件打开：`openFile(ref, "tokens.txt")` 读到 4096 字节 | `python3 scripts/acceptance/run_case.py A42` |
 | A43 | 清单 `files[].url` 绝对地址：权重从外部 URL 拉取且无 404 | `python3 scripts/acceptance/run_case.py A43` |
+| A45 | 多源：主源 404 → 备用源成功 |
+| A46 | 多源：主源摘要不符 → 备用源成功 |
+| A47 | 多源：全失败时错误信息保留每源原因 |
 | A44 | 负向：公网 `http` 的 `url` 被拒绝为不可重试的 `TRANSFER_FAILED` | `python3 scripts/acceptance/run_case.py A44` |
 | A36 | 路径引擎兼容缓存（补充） | 通过（debug：首次复制/二次复用；release：文件名断言降级） | 首次 `pathCache … reused=false bytes=157290496 copyMs=332`，缓存 153779 KiB；第二次 `reused=true copyMs=111`；两次按路径读 1 MiB 成功（`readBytes=1048576 digest1M=646509dc…`、`readMs=0~1`）；共享目录前后均为 `619437056` 字节、未被复制改动 |
 | A35 | 匿名遥测（补充） | 通过 | 默认 `files/modelshelf-telemetry` 不存在；自检开启后 `count=1 fields=ensure,12,0.1.0-beta.4,34 clean=true`，样本 `ensure:21fcd133aaa4:OK:66048`（无 URI、包名、模型名、路径）；自检结束清空并关闭 |
@@ -94,3 +97,5 @@ python3 scripts/acceptance/run_case.py A02
 
 21. `nativePath()` 依赖提供方允许重开 `/proc/self/fd/<fd>`；SAF/FUSE 上实测被拒（EACCES），
     SDK 返回 `IO_ERROR` 并提示用 `nativeFd()`，因此 A16 的「路径引擎」口径仍走兼容缓存或流式复制。
+
+22. 多源切换不跨源复用分片：切源后从头下载（`urls` 之间、`url` 与 `urls` 之间都一样）；`Content-Length` 缺失时无法预判长度不符，只能等下载完做摘要校验。

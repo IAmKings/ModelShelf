@@ -291,7 +291,35 @@ open class FixtureActivity : ComponentActivity() {
                     "ensure key=$modelKey result=Paused bytes=${result.bytesWritten}/${result.totalBytes}",
                 )
                 is EnsureResult.Failed -> log(
-                    "ensure key=$modelKey result=Failed code=${result.error.code} message=${result.error.message}",
+                    "ensure key=$modelKey result=Failed code=${result.error.code} " +
+                        "message=${result.error.message.replace('\n', '｜')}",
+                )
+            }
+        }
+    }
+
+    /**
+     * 多源下载：清单来自 `/models/mirror/1/manifest.json`，其中每个文件带 `urls`。
+     * 摘要与正式包一致，所以 ref 仍用 index 里的 smoke-tiny。
+     */
+    private fun ensureMultiSource() {
+        val lib = library ?: return log("multiSource skipped: 库未打开")
+        scope.io {
+            val entry = fetchIndexEntry("smoke-tiny")
+            if (entry == null) {
+                log("multiSource result=FAILED reason=index_unavailable")
+                return@io
+            }
+            val started = System.currentTimeMillis()
+            val source = ModelSource("$SERVER_BASE/models/mirror/1/manifest.json", entry.digest)
+            when (val result = lib.ensure(entry.ref, source, TransferPolicy())) {
+                is EnsureResult.Ready -> log(
+                    "multiSource result=Ready bytes=${result.bytes} network=${result.networkBytes} " +
+                        "resumedFrom=${result.resumedFromBytes} elapsedMs=${System.currentTimeMillis() - started}",
+                )
+                is EnsureResult.Paused -> log("multiSource result=Paused")
+                is EnsureResult.Failed -> log(
+                    "multiSource result=Failed code=${result.error.code} message=${result.error.message.replace('\n', '｜')}",
                 )
             }
         }
@@ -800,6 +828,7 @@ open class FixtureActivity : ComponentActivity() {
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { ensure("smoke-tiny") }, modifier = Modifier.weight(1f)) { Text("下载小包") }
+                Button(onClick = { ensureMultiSource() }, modifier = Modifier.weight(1f)) { Text("多源下载") }
                 Button(onClick = { ensure("embedding-large-v2") }, modifier = Modifier.weight(1f)) { Text("下 v2") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

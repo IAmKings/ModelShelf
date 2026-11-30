@@ -33,6 +33,10 @@ data class ModelFile(
     val path: String,
     val size: Long,
     val sha256: String,
+    /** 单源地址（beta.10 契约）；与 [urls] 同时存在时以 [urls] 为准。 */
+    val url: String? = null,
+    /** 有序多源地址（beta.11）：按顺序尝试，全部失败才算该文件失败。 */
+    val urls: List<String> = emptyList(),
 ) {
     init {
         require(isSafeRelativePath(path)) { "非法的包内路径：$path" }
@@ -41,11 +45,14 @@ data class ModelFile(
     }
 
     fun toJson(): JsonValue = JsonValue.Obj(
-        linkedMapOf(
+        linkedMapOf<String, JsonValue>(
             "path" to JsonValue.Str(path),
             "sha256" to JsonValue.Str(sha256),
             "size" to JsonValue.Num(size),
-        ),
+        ).apply {
+            if (urls.isNotEmpty()) put("urls", JsonValue.Arr(urls.map { JsonValue.Str(it) }))
+            else url?.let { put("url", JsonValue.Str(it)) }
+        },
     )
 
     companion object {
@@ -76,7 +83,18 @@ object PackageContentId {
         require(duplicates.isEmpty()) {
             "包内路径重复：" + duplicates.joinToString { it.first.path }
         }
-        val array = JsonValue.Arr(sorted.map { it.toJson() })
+        // 摘要输入必须只含 path/size/sha256：加 urls/url 不能让已发布包的 digest 变化
+        val array = JsonValue.Arr(
+            sorted.map { file ->
+                JsonValue.Obj(
+                    linkedMapOf(
+                        "path" to JsonValue.Str(file.path),
+                        "sha256" to JsonValue.Str(file.sha256),
+                        "size" to JsonValue.Num(file.size),
+                    ),
+                )
+            },
+        )
         return Sha256.ofUtf8(CanonicalJson.encode(array))
     }
 }

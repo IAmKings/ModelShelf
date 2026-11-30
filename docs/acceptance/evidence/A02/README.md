@@ -196,3 +196,14 @@
 - ✅ FD 直读 1MiB 成功 — 11-29 02:09:04.718  8044  9443 I FIXTURE : 夹具 B 02:09:04 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=0
 
 第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 未通过
+
+- ✅ 夹具 B 可打开共享库 — 11-30 11:41:20.703 19236 19787 I FIXTURE : 夹具 B 11:41:20 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ❌ ensure 直接返回 Ready — 超时
+- ❌ network=0 — network=?
+- ❌ 耗时 < 2000ms — elapsedMs=?
+- ❌ 服务端未收到任何模型字节 — 1 条模型请求 / 416 字节
+- ❌ FD 直读 1MiB 成功 — 超时
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。

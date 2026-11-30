@@ -1,0 +1,28 @@
+{
+  "case": "A45",
+  "title": "多源：主源 404 → 备用源成功",
+  "startedAt": "2026-11-30T11:38:52+0800",
+  "finishedAt": "2026-11-30T11:39:02+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "切源后下载成功",
+      "ok": true,
+      "detail": "11-30 11:39:01.684 16334 17425 I FIXTURE : 夹具 A 11:39:01 multiSource result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=3319"
+    },
+    {
+      "name": "networkBytes 大于 0",
+      "ok": true,
+      "detail": "11-30 11:39:01.684 16334 17425 I FIXTURE : 夹具 A 11:39:01 multiSource result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=3319"
+    },
+    {
+      "name": "包已就绪",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notes": "主源失败按顺序切到备用源，最终得到同一个 sha256。",
+  "logs": {
+    "fixture-logcat": "--------- beginning of main\n11-30 11:38:54.452 16334 16334 I FIXTURE : 夹具 A 11:38:54 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.10\n11-30 11:38:54.594 16334 17425 I FIXTURE : 夹具 A 11:38:54 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-30 11:38:54.886 16334 16334 I FIXTURE : 夹具 A 11:38:54 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.10\n11-30 11:38:54.985 16334 17425 I FIXTURE : 夹具 A 11:38:54 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-30 11:39:01.684 16334 17425 I FIXTURE : 夹具 A 11:39:01 multiSource result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=3319"
+  }
+}

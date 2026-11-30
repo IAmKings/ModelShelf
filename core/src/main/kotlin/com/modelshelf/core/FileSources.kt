@@ -31,6 +31,38 @@ object FileSources {
      * [override] 为空时按 [manifestUrl] 所在目录拼接 [path]；非空时校验后原样返回。
      * [path] 已经由 [ModelFile] 保证是相对路径（无 `..`、无反斜杠、无控制字符）。
      */
+    /**
+     * 一个文件的候选地址，顺序即优先级：
+     * `urls`（非空时） → `url` → 「清单目录 + path」。
+     * 非法地址不丢弃，而是保留成 [Resolution.Rejected]，让调用方在全部失败时把原因汇总给用户。
+     */
+    fun candidates(
+        manifestUrl: String,
+        path: String,
+        urls: List<String>,
+        legacyUrl: String?,
+    ): List<Resolution> {
+        val raw = when {
+            urls.isNotEmpty() -> urls
+            legacyUrl != null -> listOf(legacyUrl)
+            else -> listOf(relative(manifestUrl, path))
+        }
+        val seen = LinkedHashSet<String>()
+        val result = ArrayList<Resolution>(raw.size)
+        raw.forEach { candidate ->
+            val trimmed = candidate.trim()
+            if (!seen.add(trimmed)) return@forEach
+            val absolute = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) trimmed
+            else relative(manifestUrl, trimmed)
+            val reason = validate(absolute)
+            result += if (reason == null) Resolution.Ok(absolute) else Resolution.Rejected(absolute, reason)
+        }
+        return result
+    }
+
+    private fun relative(manifestUrl: String, path: String): String =
+        manifestUrl.substringBeforeLast('/') + "/" + path
+
     fun resolve(manifestUrl: String, path: String, override: String?): Resolution {
         if (override.isNullOrBlank()) {
             return Resolution.Ok(manifestUrl.substringBeforeLast('/') + "/" + path)

@@ -49,6 +49,10 @@ data class TransferProgress(
     val totalBytes: Long,
     /** 检查点最后写入时间；跨进程观察时用它判断这条进度是否还新鲜。 */
     val updatedAtMillis: Long = 0L,
+    /** 当前正在试的源序号（从 1 开始；单源恒为 1）。 */
+    val sourceIndex: Int = 1,
+    /** 该文件的候选源总数。 */
+    val sourceCount: Int = 1,
 ) {
     val fraction: Float
         get() = if (totalBytes <= 0L) 0f else (bytesWritten.toDouble() / totalBytes).toFloat().coerceIn(0f, 1f)

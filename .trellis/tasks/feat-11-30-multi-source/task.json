@@ -1,0 +1,11 @@
+{
+  "title": "清单文件支持有序多源与自动切换",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  },
+  "description": "清单 files[] 支持有序 urls（保留 url），按 404/超时/长度不符/摘要不符逐源切换，全部失败时聚合原因；contentId 不变。"
+}

@@ -14,6 +14,17 @@ class PackageContentIdTest {
     private fun hash(seed: Char): String = seed.toString().repeat(64)
 
     @Test
+    fun `多源地址不参与内容标识`() {
+        val plain = listOf(ModelFile("a.bin", 3, "a".repeat(64)))
+        val withUrl = listOf(ModelFile("a.bin", 3, "a".repeat(64), url = "https://x/a.bin"))
+        val withUrls = listOf(
+            ModelFile("a.bin", 3, "a".repeat(64), urls = listOf("https://x/a.bin", "https://y/a.bin")),
+        )
+        assertEquals(PackageContentId.of(plain), PackageContentId.of(withUrl))
+        assertEquals(PackageContentId.of(plain), PackageContentId.of(withUrls))
+    }
+
+    @Test
     fun `内容标识与文件书写顺序无关`() {
         assertEquals(PackageContentId.of(listOf(a, b)), PackageContentId.of(listOf(b, a)))
     }

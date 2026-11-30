@@ -805,10 +805,15 @@ internal object ManifestCodec {
         val files = ArrayList<ModelFile>(filesJson.length())
         for (index in 0 until filesJson.length()) {
             val item = filesJson.getJSONObject(index)
+            val urls = item.optJSONArray("urls")?.let { array ->
+                (0 until array.length()).mapNotNull { index -> array.optString(index).takeIf { it.isNotBlank() } }
+            } ?: emptyList()
             files += ModelFile(
                 path = item.getString("path"),
                 size = item.getLong("size"),
                 sha256 = item.getString("sha256"),
+                url = item.optString("url").takeIf { it.isNotBlank() },
+                urls = urls,
             )
         }
         val engineJson = json.optJSONObject("engine")
@@ -835,12 +840,13 @@ internal object ManifestCodec {
     fun toJson(manifest: PackageManifest, contentId: String): JSONObject {
         val files = JSONArray()
         manifest.files.sortedBy { it.path }.forEach { file ->
-            files.put(
-                JSONObject()
-                    .put("path", file.path)
-                    .put("size", file.size)
-                    .put("sha256", file.sha256),
-            )
+            val item = JSONObject()
+                .put("path", file.path)
+                .put("size", file.size)
+                .put("sha256", file.sha256)
+            if (file.urls.isNotEmpty()) item.put("urls", JSONArray(file.urls))
+            else file.url?.let { item.put("url", it) }
+            files.put(item)
         }
         val json = JSONObject()
             .put("schemaVersion", manifest.schemaVersion)

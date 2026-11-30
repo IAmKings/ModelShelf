@@ -10,6 +10,40 @@ class FileSourcesTest {
     private val manifest = "https://github.com/IAmKings/ModelShelf/releases/download/models-v1/manifest.json"
 
     @Test
+    fun `urls 保持顺序且 url 等价于单元素`() {
+        val multi = FileSources.candidates("https://host/m/manifest.json", "a.bin", listOf("https://m1/a", "https://m2/a"), null)
+        assertEquals(listOf("https://m1/a", "https://m2/a"), multi.filterIsInstance<FileSources.Resolution.Ok>().map { it.url })
+        val single = FileSources.candidates("https://host/m/manifest.json", "a.bin", emptyList(), "https://m1/a")
+        assertEquals(1, single.size)
+        assertEquals("https://m1/a", (single[0] as FileSources.Resolution.Ok).url)
+    }
+
+    @Test
+    fun `没有地址时回落到清单目录`() {
+        val list = FileSources.candidates("https://host/m/manifest.json", "dir/a.bin", emptyList(), null)
+        assertEquals("https://host/m/dir/a.bin", (list.single() as FileSources.Resolution.Ok).url)
+    }
+
+    @Test
+    fun `非法地址保留为 Rejected 而不是丢弃`() {
+        val list = FileSources.candidates(
+            "https://host/m/manifest.json", "a.bin",
+            listOf("http://example.com/a.bin", "https://ok/a.bin"), null,
+        )
+        assertTrue(list[0] is FileSources.Resolution.Rejected)
+        assertTrue(list[1] is FileSources.Resolution.Ok)
+    }
+
+    @Test
+    fun `重复地址去重且保序`() {
+        val list = FileSources.candidates(
+            "https://host/m/manifest.json", "a.bin",
+            listOf("https://m1/a", "https://m1/a", "https://m2/a"), null,
+        )
+        assertEquals(2, list.size)
+    }
+
+    @Test
     fun relativePathJoinsManifestDirectory() {
         val resolved = FileSources.resolve(manifest, "model.int8.onnx", null)
         assertTrue(resolved is FileSources.Resolution.Ok)

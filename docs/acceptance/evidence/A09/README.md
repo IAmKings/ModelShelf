@@ -192,3 +192,18 @@
 - ✅ 暂存区已清理 — staging: ''
 
 把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。
+
+## A09 服务端故障处理 · 通过
+
+- ✅ 服务器忽略 Range 回 200 → Ready — 11-30 11:39:56.110 17872 18440 I FIXTURE : 夹具 A 11:39:56 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1510
+- ✅ 产物完整
+- ✅ 服务器回 416 → Ready — 11-30 11:40:03.041 18058 18619 I FIXTURE : 夹具 A 11:40:03 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2030
+- ✅ 产物完整
+- ✅ 断点数据已落盘 — 暂存 20025344 字节
+- ✅ 206 起点不符 → Failed — 11-30 11:40:50.334 18500 19182 I FIXTURE : 夹具 A 11:40:50 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=文件 decoder.onnx 的所有源都失败：
+- ✅ 没有留下 READY
+- ✅ 内容与清单不符 → Failed — 11-30 11:41:11.756 18677 19343 I FIXTURE : 夹具 A 11:41:11 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=文件 decoder.onnx 的所有源都失败：
+- ✅ 没有留下 READY
+- ✅ 暂存区已清理 — staging: ''
+
+把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。

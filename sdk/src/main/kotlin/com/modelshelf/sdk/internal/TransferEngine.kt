@@ -103,8 +103,7 @@ internal class TransferEngine(
     ): EnsureResult {
         client.requireNetwork(policy.allowMeteredNetwork)
 
-        val urlOverrides = java.util.concurrent.ConcurrentHashMap<String, String>()
-        val manifest = fetchManifest(source, urlOverrides)
+        val manifest = fetchManifest(source)
         val expected = source.expectedDigest
         if (expected != null && expected != manifest.contentId()) {
             throw LibraryException(
@@ -166,64 +165,132 @@ internal class TransferEngine(
 
         for (index in startIndex until files.size) {
             val file = files[index]
-            var position = if (index == startIndex) current.currentFileBytes else 0L
-            var attempt = 0
             val target = LibraryLayout.stagingEntry(ref.packageDigest, file.path)
-            // 续传时目标文件可能已有数据：只在缺失时创建，绝不无条件截断
-            if (!store.exists(target)) store.createFile(target)
+            val candidates = FileSources.candidates(source.manifestUrl, file.path, file.urls, file.url)
+            val failures = mutableListOf<String>()
+            var success = false
 
-            while (true) {
-                if (control?.isPaused == true) {
-                    emitProgress(finishedBytes + position)
-                    return paused(ref, manifest, current, files, file.path, position)
-                }
-                attempt++
-                var pausedMidFile = false
-                try {
-                    val response = client.openStream(fileUrl(source, file, urlOverrides), position, current.etag)
-                    var writePosition = position
-                    if (!response.resumed) {
-                        // 服务端没接受 Range：必须重写，不能把整包追加到已下载字节后面
-                        writePosition = 0
-                        position = 0
+            for ((candidateIndex, candidate) in candidates.withIndex()) {
+                val label = "源 ${candidateIndex + 1}/${candidates.size}"
+                val url = when (candidate) {
+                    is FileSources.Resolution.Ok -> candidate.url
+                    is FileSources.Resolution.Rejected -> {
+                        failures += "$label ${candidate.url}：url 不合法：${candidate.reason}"
+                        continue
                     }
-                    response.use { streamResponse ->
-                        store.openOutput(target, append = writePosition > 0).use { output ->
-                            val buffer = ByteArray(BUFFER_SIZE)
-                            while (true) {
-                                if (control?.isPaused == true) {
-                                    pausedMidFile = true
-                                    break
-                                }
-                                val read = streamResponse.stream.read(buffer)
-                                if (read < 0) break
-                                output.write(buffer, 0, read)
-                                writePosition += read
-                                networkBytes += read
-                                if (writePosition % CHECKPOINT_INTERVAL < read) {
-                                    generation++
-                                    current = current.copy(
-                                        currentFile = file.path,
-                                        currentFileBytes = writePosition,
-                                        etag = streamResponse.etag ?: current.etag,
-                                        updatedAtMillis = System.currentTimeMillis(),
-                                        generation = generation,
-                                    )
-                                    current.write(store)
-                                    onProgress?.invoke(
-                                        TransferProgress(
-                                            ref = ref,
-                                            bytesWritten = finishedBytes + writePosition,
-                                            totalBytes = manifest.totalBytes,
-                                            updatedAtMillis = System.currentTimeMillis(),
-                                        ),
-                                    )
+                }
+
+                // 切源必须丢弃上一源的半成品：不同源的字节即使 sha 相同，也不能假设前缀一致
+                if (candidateIndex > 0) {
+                    store.createFile(target)
+                    current = current.copy(currentFileBytes = 0, etag = null)
+                    current.write(store)
+                }
+                if (!store.exists(target)) store.createFile(target)
+                var position = if (index == startIndex && candidateIndex == 0) current.currentFileBytes else 0L
+                var attempt = 0
+                onProgress?.invoke(
+                    TransferProgress(
+                        ref = ref,
+                        bytesWritten = finishedBytes + position,
+                        totalBytes = manifest.totalBytes,
+                        updatedAtMillis = System.currentTimeMillis(),
+                        sourceIndex = candidateIndex + 1,
+                        sourceCount = candidates.size,
+                    ),
+                )
+
+                while (true) {
+                    if (control?.isPaused == true) {
+                        emitProgress(finishedBytes + position)
+                        return paused(ref, manifest, current, files, file.path, position)
+                    }
+                    attempt++
+                    var pausedMidFile = false
+                    var stopSource = false
+                    try {
+                        val response = client.openStream(url, position, current.etag)
+                        val declared = response.totalBytes
+                        if (declared != null && declared > 0 && declared != file.size) {
+                            failures += "$label $url：长度不符（清单 ${file.size}，服务端 $declared）"
+                            store.createFile(target)
+                            position = 0
+                            stopSource = true
+                        } else {
+                            var writePosition = position
+                            if (!response.resumed) {
+                                writePosition = 0
+                                position = 0
+                            }
+                            response.use { streamResponse ->
+                                store.openOutput(target, append = writePosition > 0).use { output ->
+                                    val buffer = ByteArray(BUFFER_SIZE)
+                                    while (true) {
+                                        if (control?.isPaused == true) {
+                                            pausedMidFile = true
+                                            break
+                                        }
+                                        val read = streamResponse.stream.read(buffer)
+                                        if (read < 0) break
+                                        output.write(buffer, 0, read)
+                                        writePosition += read
+                                        networkBytes += read
+                                        if (writePosition % CHECKPOINT_INTERVAL < read) {
+                                            generation++
+                                            current = current.copy(
+                                                currentFile = file.path,
+                                                currentFileBytes = writePosition,
+                                                etag = streamResponse.etag ?: current.etag,
+                                                updatedAtMillis = System.currentTimeMillis(),
+                                                generation = generation,
+                                            )
+                                            current.write(store)
+                                            onProgress?.invoke(
+                                                TransferProgress(
+                                                    ref = ref,
+                                                    bytesWritten = finishedBytes + writePosition,
+                                                    totalBytes = manifest.totalBytes,
+                                                    updatedAtMillis = System.currentTimeMillis(),
+                                                    sourceIndex = candidateIndex + 1,
+                                                    sourceCount = candidates.size,
+                                                ),
+                                            )
+                                        }
+                                    }
+                                    output.flush()
                                 }
                             }
-                            output.flush()
+                            position = writePosition
+                        }
+                    } catch (error: LibraryException) {
+                        if (error === HttpSourceClient.RANGE_UNSATISFIABLE) {
+                            position = 0
+                            current = current.copy(currentFileBytes = 0, etag = null)
+                            if (!policy.retry.allowsAttempt(attempt)) {
+                                failures += "$label $url：${error.error.message}"
+                                stopSource = true
+                            } else if (!sleepBeforeRetry(attempt, policy.retry, control)) {
+                                emitProgress(finishedBytes + position)
+                                return paused(ref, manifest, current, files, file.path, position)
+                            }
+                        } else if (!error.error.retryable || !policy.retry.allowsAttempt(attempt)) {
+                            // 这一源没救了：记原因，换下一个源；全部失败才对外报错
+                            failures += "$label $url：${error.error.message}"
+                            stopSource = true
+                        } else {
+                            val onDisk = store.stat(target)?.sizeBytes ?: 0L
+                            if (onDisk > position) {
+                                store.createFile(target)
+                                position = 0
+                                current = current.copy(currentFileBytes = 0)
+                            }
+                            if (!sleepBeforeRetry(attempt, policy.retry, control)) {
+                                return paused(ref, manifest, current, files, file.path, position)
+                            }
                         }
                     }
-                    position = writePosition
+
+                    if (stopSource) break
                     if (pausedMidFile) {
                         generation++
                         current = current.copy(
@@ -236,75 +303,43 @@ internal class TransferEngine(
                         emitProgress(finishedBytes + position)
                         return paused(ref, manifest, current, files, file.path, position)
                     }
-                } catch (error: LibraryException) {
-                    if (error === HttpSourceClient.RANGE_UNSATISFIABLE) {
-                        // 只有 416 才代表「检查点不可信，从 0 重来」。
-                        // 坏 206、连接失败等错误必须按退避重试——把它们当成 416，
-                        // 会用一次全新请求把「服务器给了错误区间」悄悄掩盖掉（A09）。
-                        position = 0
-                        current = current.copy(currentFileBytes = 0, etag = null)
-                        if (!policy.retry.allowsAttempt(attempt)) throw error
-                        if (!sleepBeforeRetry(attempt, policy.retry, control)) {
-                            emitProgress(finishedBytes + position)
-                            return paused(ref, manifest, current, files, file.path, position)
+
+                    val actualSize = store.stat(target)?.sizeBytes ?: -1
+                    if (actualSize == file.size) {
+                        val actualHash = store.openInput(target).use { DigestHelpers.sha256(it) }
+                        if (actualHash == file.sha256) {
+                            success = true
+                            break
                         }
-                        continue
-                    }
-                    if (!error.error.retryable || !policy.retry.allowsAttempt(attempt)) throw error
-                    // 中途断流会让磁盘比检查点更靠前；此时追加会拼出重复字节，必须重写该文件
-                    val onDisk = store.stat(target)?.sizeBytes ?: 0L
-                    if (onDisk > position) {
+                        // 镜像被污染的典型场景：长度对、摘要不对。丢弃后换下一个源
+                        failures += "$label $url：摘要不符"
                         store.createFile(target)
                         position = 0
-                        current = current.copy(currentFileBytes = 0)
+                        break
                     }
-                    if (!sleepBeforeRetry(attempt, policy.retry, control)) {
-                        return paused(ref, manifest, current, files, file.path, position)
+                    if (actualSize > file.size) {
+                        failures += "$label $url：长度超出（$actualSize > ${file.size}）"
+                        store.createFile(target)
+                        position = 0
+                        break
                     }
-                    continue
-                }
-
-                val actualSize = store.stat(target)?.sizeBytes ?: -1
-                if (actualSize == file.size) break
-                if (actualSize > file.size) {
-                    // 多写了：检查点与磁盘不一致，直接重写该文件
-                    store.createFile(target)
-                    position = 0
-                    current = current.copy(currentFileBytes = 0)
                     if (!policy.retry.allowsAttempt(attempt)) {
-                        throw LibraryException(
-                            LibraryError.of(
-                                ErrorCode.TRANSFER_FAILED,
-                                "文件 ${file.path} 长度超出期望：$actualSize > ${file.size}",
-                            ),
-                        )
+                        failures += "$label $url：未下载完整（$actualSize / ${file.size}）"
+                        break
                     }
                     if (!sleepBeforeRetry(attempt, policy.retry, control)) {
                         return paused(ref, manifest, current, files, file.path, position)
                     }
-                    continue
                 }
-                if (!policy.retry.allowsAttempt(attempt)) {
-                    throw LibraryException(
-                        LibraryError.of(
-                            ErrorCode.TRANSFER_FAILED,
-                            "文件 ${file.path} 未下载完整：$actualSize / ${file.size}",
-                        ),
-                    )
-                }
-                if (!sleepBeforeRetry(attempt, policy.retry, control)) {
-                    return paused(ref, manifest, current, files, file.path, position)
-                }
+                if (success) break
             }
 
-            // 每个文件完成即校验：哈希不符时早失败，避免把坏字节提交成 READY
-            val actualHash = store.openInput(target).use { DigestHelpers.sha256(it) }
-            if (actualHash != file.sha256) {
+            if (!success) {
                 discardStaging(ref)
                 throw LibraryException(
                     LibraryError.of(
-                        ErrorCode.HASH_MISMATCH,
-                        "文件 ${file.path} 摘要不符：期望 ${file.sha256} 实际 $actualHash",
+                        ErrorCode.TRANSFER_FAILED,
+                        "文件 ${file.path} 的所有源都失败：\n" + failures.joinToString("\n") { "  - $it" },
                     ),
                 )
             }
@@ -382,10 +417,7 @@ internal class TransferEngine(
         return EnsureResult.Paused(ref, bytesWritten = written, totalBytes = total)
     }
 
-    private fun fetchManifest(
-        source: ModelSource,
-        urlOverrides: MutableMap<String, String>,
-    ): PackageManifest {
+    private fun fetchManifest(source: ModelSource): PackageManifest {
         val text = client.fetchText(source.manifestUrl)
         val json = try {
             JSONObject(text)
@@ -393,25 +425,6 @@ internal class TransferEngine(
             throw LibraryException(
                 LibraryError.of(ErrorCode.TRANSFER_FAILED, "清单不是合法 JSON：${error.message}", error),
             )
-        }
-        // files[] 里可选的 url（issue #3）：把权重留在上游 CDN，清单只做索引。
-        // 解析与校验放在这里，而不是改内容标识的输入——path/size/sha256 仍是摘要来源。
-        json.optJSONArray("files")?.let { array ->
-            for (index in 0 until array.length()) {
-                val item = array.optJSONObject(index) ?: continue
-                val path = item.optString("path")
-                val url = item.optString("url").takeIf { it.isNotBlank() } ?: continue
-                when (val resolution = FileSources.resolve(source.manifestUrl, path, url)) {
-                    is FileSources.Resolution.Ok -> urlOverrides[path] = resolution.url
-                    is FileSources.Resolution.Rejected -> throw LibraryException(
-                        LibraryError(
-                            code = ErrorCode.TRANSFER_FAILED,
-                            message = "清单里 ${path} 的 url 不合法：${resolution.reason}",
-                            retryable = false,
-                        ),
-                    )
-                }
-            }
         }
         return try {
             ManifestCodec.parse(json)
@@ -474,13 +487,6 @@ internal class TransferEngine(
     private fun discardStaging(ref: ModelRef) {
         runCatching { store.deleteTree(LibraryLayout.stagingDir(ref.packageDigest)) }
     }
-
-    private fun fileUrl(
-        source: ModelSource,
-        file: ModelFile,
-        urlOverrides: Map<String, String>,
-    ): String = urlOverrides[file.path]
-        ?: source.manifestUrl.substringBeforeLast('/') + "/" + file.path
 
     private fun queryReady(ref: ModelRef): Boolean {
         val digest = ref.packageDigest

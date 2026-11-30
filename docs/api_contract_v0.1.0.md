@@ -92,3 +92,11 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 | 清单 `files[].url` | 可选绝对地址；`path` 仍是相对路径与内容标识输入。仅 `https`，`http` 只允许回环主机；拒 userinfo/fragment |
 
 `packageDigest` 的输入仍是 `path + size + sha256`，URL 不参与摘要，因此换 CDN 不需要重建引用。
+
+## beta.11 增量（issue #4，多源）
+
+| 类型 | 变更 | 兼容性 |
+| --- | --- | --- |
+| `ModelFile` | 新增 `urls: List<String> = emptyList()`（`url` 保留） | 只增；`contentId()` 不含地址 |
+| `FileSources` | 新增 `candidates(...)`；`resolve(...)` 保留 | 只增 |
+| `TransferProgress` | 新增 `sourceIndex`/`sourceCount`（默认 1/1） | 只增 |

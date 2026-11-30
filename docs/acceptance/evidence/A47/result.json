@@ -1,0 +1,38 @@
+{
+  "case": "A47",
+  "title": "多源：全部失败时错误信息保留每源原因",
+  "startedAt": "2026-11-30T11:39:02+0800",
+  "finishedAt": "2026-11-30T11:39:08+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "最终失败",
+      "ok": true,
+      "detail": "11-30 11:39:07.504 16522 17621 I FIXTURE : 夹具 A 11:39:07 multiSource result=Failed code=TRANSFER_FAILED message=文件 config.json 的所有源都失败：｜  - 源 1/2 http://127.0.0.1:8080/models/mirror/missing/config.json：下载失败：HTTP 404 Not Found｜  - 源 2/2 http://127.0.0.1:8080/models/mirror/missing-too/config.json：下载失败：HTTP 404 Not Found"
+    },
+    {
+      "name": "错误码为 TRANSFER_FAILED",
+      "ok": true,
+      "detail": "11-30 11:39:07.504 16522 17621 I FIXTURE : 夹具 A 11:39:07 multiSource result=Failed code=TRANSFER_FAILED message=文件 config.json 的所有源都失败：｜  - 源 1/2 http://127.0.0.1:8080/models/mirror/missing/config.json：下载失败：HTTP 404 Not Found｜  - 源 2/2 http://127.0.0.1:8080/models/mirror/missing-too/config.json：下载失败：HTTP 404 Not Found"
+    },
+    {
+      "name": "包含源 1 的原因",
+      "ok": true,
+      "detail": "11-30 11:39:07.504 16522 17621 I FIXTURE : 夹具 A 11:39:07 multiSource result=Failed code=TRANSFER_FAILED message=文件 config.json 的所有源都失败：｜  - 源 1/2 http://127.0.0.1:8080/models/mirror/missing/config.json：下载失败：HTTP 404 Not Found｜  - 源 2/2 http://127.0.0.1:8080/models/mirror/missing-too/config.json：下载失败：HTTP 404 Not Found"
+    },
+    {
+      "name": "包含源 2 的原因",
+      "ok": true,
+      "detail": "11-30 11:39:07.504 16522 17621 I FIXTURE : 夹具 A 11:39:07 multiSource result=Failed code=TRANSFER_FAILED message=文件 config.json 的所有源都失败：｜  - 源 1/2 http://127.0.0.1:8080/models/mirror/missing/config.json：下载失败：HTTP 404 Not Found｜  - 源 2/2 http://127.0.0.1:8080/models/mirror/missing-too/config.json：下载失败：HTTP 404 Not Found"
+    },
+    {
+      "name": "包未发布",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notes": "全部源失败时报 TRANSFER_FAILED，message 里逐源列出原因。",
+  "logs": {
+    "fixture-logcat": "--------- beginning of main\n11-30 11:39:03.124 16522 16522 I FIXTURE : 夹具 A 11:39:03 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.10\n11-30 11:39:03.290 16522 17621 I FIXTURE : 夹具 A 11:39:03 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-30 11:39:03.565 16522 16522 I FIXTURE : 夹具 A 11:39:03 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.10\n11-30 11:39:03.648 16522 17621 I FIXTURE : 夹具 A 11:39:03 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-30 11:39:07.504 16522 17621 I FIXTURE : 夹具 A 11:39:07 multiSource result=Failed code=TRANSFER_FAILED message=文件 config.json 的所有源都失败：｜  - 源 1/2 http://127.0.0.1:8080/models/mirror/missing/config.json：下载失败：HTTP 404 Not Found｜  - 源 2/2 http://127.0.0.1:8080/models/mirror/missing-too/config.json：下载失败：HTTP 404 Not Found"
+  }
+}

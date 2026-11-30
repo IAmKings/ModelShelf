@@ -1897,5 +1897,101 @@ def main() -> None:
     sys.exit(0 if passed == len(results) else 1)
 
 
+# --------------------------------------------------------------------- A45–A47 多源
+
+def _prepare_mirror(mode: str) -> None:
+    """生成 /models/mirror/1/manifest.json：每个文件带有序 urls。
+
+    mode=primary-404 → 主源 404，备用源真实
+    mode=primary-bad → 主源是同长度的篡改字节，备用源真实
+    mode=all-bad     → 两个源都 404
+    """
+    import json as _json
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[2] / "models"
+    src = root / "smoke-tiny" / "1"
+    manifest = _json.loads((src / "manifest.json").read_text())
+    corrupt_dir = root / "mirror" / "corrupt"
+    corrupt_dir.mkdir(parents=True, exist_ok=True)
+    for item in manifest["files"]:
+        rel = item["path"]
+        real = f"http://127.0.0.1:8080/models/smoke-tiny/1/{rel}"
+        if mode == "all-bad":
+            item["urls"] = [
+                f"http://127.0.0.1:8080/models/mirror/missing/{rel}",
+                f"http://127.0.0.1:8080/models/mirror/missing-too/{rel}",
+            ]
+        elif mode == "primary-404":
+            item["urls"] = [f"http://127.0.0.1:8080/models/mirror/missing/{rel}", real]
+        else:
+            data = bytearray((src / rel).read_bytes())
+            if data:
+                data[0] ^= 0xFF
+            (corrupt_dir / rel).write_bytes(bytes(data))
+            item["urls"] = [f"http://127.0.0.1:8080/models/mirror/corrupt/{rel}", real]
+    target = root / "mirror" / "1"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "manifest.json").write_text(_json.dumps(manifest, ensure_ascii=False))
+    server_rewrite("off")
+
+
+def _reset_smoke() -> None:
+    shell(f"rm -rf '{SHARED}/packages/{DIGEST_SMOKE}' '{SHARED}/staging/{DIGEST_SMOKE}'")
+
+
+@case
+def a45() -> None:
+    """A45 主源 404 时自动切备用源。"""
+    c = Case("A45", "多源：主源 404 → 备用源成功")
+    _prepare_mirror("primary-404")
+    start_fixture(PKG_A, "夹具 A")
+    _reset_smoke()
+    start_fixture(PKG_A, "夹具 A")
+    tap("多源下载")
+    ready = wait_log("FIXTURE", "multiSource result=Ready", 90)
+    c.check("切源后下载成功", ready is not None, ready or "超时")
+    c.check("networkBytes 大于 0", ready is not None and "network=66048" in ready, ready or "")
+    c.check("包已就绪", "ready.json" in shell(f"ls '{SHARED}/packages/{DIGEST_SMOKE}/ready.json'"))
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("主源失败按顺序切到备用源，最终得到同一个 sha256。")
+    return c
+
+
+@case
+def a46() -> None:
+    """A46 主源内容被篡改（长度相同、摘要不符）时切备用源。"""
+    c = Case("A46", "多源：主源摘要不符 → 备用源成功")
+    _prepare_mirror("primary-bad")
+    _reset_smoke()
+    start_fixture(PKG_A, "夹具 A")
+    tap("多源下载")
+    ready = wait_log("FIXTURE", "multiSource result=Ready", 90)
+    c.check("摘要不符后切源成功", ready is not None, ready or "超时")
+    c.check("最终没有 HASH_MISMATCH", "code=HASH_MISMATCH" not in (ready or ""), ready or "")
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("镜像被污染时按摘要识别并切换，不会把坏字节提交成 READY。")
+    return c
+
+
+@case
+def a47() -> None:
+    """A47 所有源都失败时报告每个源的原因。"""
+    c = Case("A47", "多源：全部失败时错误信息保留每源原因")
+    _prepare_mirror("all-bad")
+    _reset_smoke()
+    start_fixture(PKG_A, "夹具 A")
+    tap("多源下载")
+    failed = wait_log("FIXTURE", "multiSource result=Failed", 90)
+    c.check("最终失败", failed is not None, failed or "超时")
+    c.check("错误码为 TRANSFER_FAILED", failed is not None and "code=TRANSFER_FAILED" in failed, failed or "")
+    text = failed or ""
+    c.check("包含源 1 的原因", "源 1/2" in text, text)
+    c.check("包含源 2 的原因", "源 2/2" in text, text)
+    c.check("包未发布", "ready.json" not in shell(f"ls '{SHARED}/packages/{DIGEST_SMOKE}/ready.json'"))
+    snapshot_notes(c, "fixture-logcat", "FIXTURE")
+    c.finish("全部源失败时报 TRANSFER_FAILED，message 里逐源列出原因。")
+    return c
+
+
 if __name__ == "__main__":
     main()
