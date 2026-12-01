@@ -1,6 +1,6 @@
 {
   "title": "改用稳定 release 签名钥匙，修复应用内更新签名不一致",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
