@@ -25,9 +25,9 @@ adb install modelshelf-manager-0.1.0-beta.14.apk
 
 | 文件 | 大小 |
 | --- | --- |
-| `modelshelf-core-0.1.0-beta.14.jar` | 见 Release |
-| `modelshelf-manager-0.1.0-beta.14.apk` | 见 Release |
-| `modelshelf-sdk-0.1.0-beta.14.aar` | 见 Release |
+| `modelshelf-core-0.1.0-beta.14.jar` | 208,957 |
+| `modelshelf-manager-0.1.0-beta.14.apk` | 2,027,491 |
+| `modelshelf-sdk-0.1.0-beta.14.aar` | 185,731 |
 | `SHA256SUMS` | 见 Release |
 
 签名（APK）：`CD:14:85:C5:AF:45:1B:A4:70:8B:92:8E:59:7F:CB:26:40:54:2F:2C:B8:B1:15:EA:BD:66:B5:32:75:FE:1F:D4`
