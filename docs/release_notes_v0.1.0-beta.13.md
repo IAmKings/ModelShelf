@@ -30,16 +30,16 @@
 
 | 文件 | 大小 |
 | --- | --- |
-| `modelshelf-core-0.1.0-beta.13.jar` | 199K |
-| `modelshelf-manager-0.1.0-beta.13.apk` | 1.9M |
-| `modelshelf-sdk-0.1.0-beta.13.aar` | 181K |
+| `modelshelf-core-0.1.0-beta.13.jar` | 208,958 |
+| `modelshelf-manager-0.1.0-beta.13.apk` | 2,027,491 |
+| `modelshelf-sdk-0.1.0-beta.13.aar` | 185,730 |
 | `SHA256SUMS` | 302B |
 
 本地哈希（CI 会重新签名，资产以 Release 为准）：
 
 ```
-061b7839…  modelshelf-core-0.1.0-beta.13.jar
-54bdcb3b…  modelshelf-manager-0.1.0-beta.13.apk
+5fe077b2…  modelshelf-core-0.1.0-beta.13.jar     （CI 构建）
+0c105063…  modelshelf-manager-0.1.0-beta.13.apk （CI 重签）
 3abb6a67…  modelshelf-sdk-0.1.0-beta.13.aar
 ```
 
