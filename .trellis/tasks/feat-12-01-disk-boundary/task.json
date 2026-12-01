@@ -1,10 +1,10 @@
 {
   "title": "写明共享与磁盘占用边界并修 Manager 目录不可读提示",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "design",
+    "stage": "impl",
     "execution_lane": "standard"
   },
   "description": "写明「共享≠单份占用」的接口边界与权限模型，修 Manager 未授权/错绑目录提示，补 A49 复制占用与 A50 Manager 提示用例。"
