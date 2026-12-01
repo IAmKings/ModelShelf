@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "review",
+    "stage": "check",
     "execution_lane": "standard"
   },
   "description": "CI 每次生成一次性签名钥匙，导致 Release APK 与本地安装包、以及版本之间签名不一致，应用内更新必然失败。改为项目专用稳定 release 钥匙，经 GitHub Secrets 注入 CI；本地 release 构建使用同一把钥匙。"
