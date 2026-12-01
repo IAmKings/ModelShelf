@@ -16,6 +16,9 @@ object LibraryLayout {
     const val READY_JSON: String = "ready.json"
     const val DELETE_PENDING: String = "delete.pending"
     const val DOWNLOAD_JSON: String = "download.json"
+
+    /** 中心 App 写入、所有接入方读取的共享模型策略。 */
+    const val POLICY_JSON: String = "models.policy.json"
     const val PAYLOAD_DIR: String = "payload"
 
     /** 各 App 写下的能力探针；文件名带写入者短标识，同一台设备可以有多份。 */
@@ -51,6 +54,7 @@ object LibraryLayout {
     val rootEntries: Set<String> = setOf(
         LIBRARY_JSON,
         LIBRARY_LOCK,
+        POLICY_JSON,
         LOCKS_DIR,
         PACKAGES_DIR,
         STAGING_DIR,

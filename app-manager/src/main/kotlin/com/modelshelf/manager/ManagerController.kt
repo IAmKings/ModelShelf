@@ -11,9 +11,12 @@ import com.modelshelf.core.DownloadQueue
 import com.modelshelf.core.QueuedDownload
 import com.modelshelf.core.EnsureResult
 import com.modelshelf.core.ImportResult
+import com.modelshelf.core.ModelPolicy
 import com.modelshelf.core.ModelRef
+import com.modelshelf.core.ModelRule
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageState
+import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageSelection
 import com.modelshelf.core.TransferPolicy
 import com.modelshelf.core.VerifyResult
@@ -30,6 +33,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -87,6 +91,12 @@ internal class ManagerController(private val appContext: Context) {
 
     val queue = mutableStateListOf<QueuedDownload>()
     val logs = mutableStateListOf<String>()
+    val libraries = mutableStateListOf<LibraryRoot>()
+
+    var policyEnabled by mutableStateOf(true)
+        private set
+    var policyVersion by mutableStateOf("")
+    var policyMirrors by mutableStateOf("")
     val models = mutableStateListOf<String>()
     val findings = mutableStateListOf<String>()
 
@@ -96,7 +106,15 @@ internal class ManagerController(private val appContext: Context) {
     private val scope = CoroutineScope(job + Dispatchers.IO)
     private var downloadJob: Job? = null
 
+    data class LibraryRoot(
+        val treeUri: String,
+        val displayName: String,
+        val opaqueId: String,
+        val lastUsedAtMillis: Long,
+    )
+
     fun attach(context: Context) {
+        loadLibraries()
         val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         wifiOnly = prefs.getBoolean(KEY_WIFI_ONLY, true)
         queue.addAll(QueueCodec.decode(prefs.getString(KEY_QUEUE, null)))
@@ -154,10 +172,14 @@ internal class ManagerController(private val appContext: Context) {
     fun openSharedFromPrefs(): String? =
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TREE, null)
 
-    private fun open(selection: StorageSelection, confirmForeign: Boolean = false) {
+    private fun open(
+        selection: StorageSelection,
+        confirmForeign: Boolean = false,
+        confirmIdentity: Boolean = false,
+    ) {
         grantCount = appContext.contentResolver.persistedUriPermissions.size
         io {
-            when (val result = ModelLibrarySdk.open(appContext, selection, confirmForeign)) {
+            when (val result = ModelLibrarySdk.open(appContext, selection, confirmForeign, confirmIdentity)) {
                 is LibraryOpen.Ready -> {
                     library = result.library
                     openErrorCode = null
@@ -174,6 +196,7 @@ internal class ManagerController(private val appContext: Context) {
                     result.library.diagnose().findings.forEach {
                         findings.add("${it.severity} ${it.code} ${it.message}")
                     }
+                    registerLibrary(selection, result.location)
                     log("open status=${result.status} kind=${result.location.kind} opaque=${result.location.opaqueRootId}")
                     refreshModels()
                 }
@@ -204,6 +227,117 @@ internal class ManagerController(private val appContext: Context) {
                     log("open result=RequiresConfirmation entries=${result.foreignEntries.joinToString(",")}")
                 }
             }
+        }
+    }
+
+    private fun librariesPrefs() =
+        appContext.getSharedPreferences("modelshelf-libraries", Context.MODE_PRIVATE)
+
+    private fun loadLibraries() {
+        val raw = librariesPrefs().getString("roots", null) ?: return
+        runCatching {
+            val array = JSONArray(raw)
+            libraries.clear()
+            for (index in 0 until array.length()) {
+                val item = array.getJSONObject(index)
+                libraries.add(
+                    LibraryRoot(
+                        treeUri = item.getString("treeUri"),
+                        displayName = item.optString("displayName", "ModelLibrary"),
+                        opaqueId = item.getString("opaqueId"),
+                        lastUsedAtMillis = item.optLong("lastUsedAtMillis", 0L),
+                    ),
+                )
+            }
+        }.onFailure { log("读取库根列表失败：${it.message}") }
+    }
+
+    private fun saveLibraries() {
+        val array = JSONArray()
+        libraries.sortedByDescending { it.lastUsedAtMillis }.forEach { root ->
+            array.put(
+                JSONObject()
+                    .put("treeUri", root.treeUri)
+                    .put("displayName", root.displayName)
+                    .put("opaqueId", root.opaqueId)
+                    .put("lastUsedAtMillis", root.lastUsedAtMillis),
+            )
+        }
+        librariesPrefs().edit().putString("roots", array.toString()).apply()
+    }
+
+    private fun registerLibrary(selection: StorageSelection, location: StorageLocation) {
+        if (selection !is StorageSelection.SharedTree) return
+        val existing = libraries.indexOfFirst { it.treeUri == selection.treeUri }
+        val root = LibraryRoot(
+            treeUri = selection.treeUri,
+            displayName = location.displayName,
+            opaqueId = location.opaqueRootId,
+            lastUsedAtMillis = System.currentTimeMillis(),
+        )
+        if (existing >= 0) libraries[existing] = root else libraries.add(root)
+        saveLibraries()
+        log("libraries count=${libraries.size} current=${root.opaqueId} name=${root.displayName}")
+    }
+
+    fun switchLibrary(root: LibraryRoot) {
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(KEY_TREE, root.treeUri).apply()
+        log("切换库根 opaque=${root.opaqueId} name=${root.displayName}")
+        open(StorageSelection.SharedTree(root.treeUri), confirmIdentity = true)
+    }
+
+    fun forgetLibrary(root: LibraryRoot) {
+        libraries.removeAll { it.treeUri == root.treeUri }
+        saveLibraries()
+        log("移除库根 opaque=${root.opaqueId} remaining=${libraries.size}（未撤销授权、未删除文件）")
+    }
+
+    fun renameLibrary(root: LibraryRoot, name: String) {
+        val index = libraries.indexOfFirst { it.treeUri == root.treeUri }
+        if (index < 0) return
+        libraries[index] = libraries[index].copy(displayName = name.ifBlank { "ModelLibrary" })
+        saveLibraries()
+        log("重命名库根 opaque=${root.opaqueId} name=${libraries[index].displayName}")
+    }
+
+    fun loadPolicy() {
+        val lib = library ?: return log("策略：库未打开")
+        io {
+            val policy = lib.policy()
+            val rule = policy?.rule(selectedModel)
+            policyEnabled = rule?.enabled ?: true
+            policyVersion = rule?.defaultCompatVersion?.toString() ?: ""
+            policyMirrors = rule?.mirrors?.joinToString(",") ?: ""
+            log(
+                "policy loaded model=${selectedModel} exists=${policy != null} " +
+                    "enabled=$policyEnabled defaultVersion=${policyVersion.ifBlank { "default" }} " +
+                    "mirrors=${policyMirrors.ifBlank { "none" }} updatedBy=${policy?.updatedBy ?: "none"}",
+            )
+        }
+    }
+
+    fun togglePolicyEnabled() {
+        policyEnabled = !policyEnabled
+    }
+
+    fun savePolicy() {
+        val lib = library ?: return log("策略：库未打开")
+        io {
+            val version = policyVersion.trim().toIntOrNull()
+            val mirrors = policyMirrors.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            val policy = ModelPolicy(
+                models = mapOf(
+                    selectedModel to ModelRule(
+                        enabled = policyEnabled,
+                        defaultCompatVersion = version,
+                        mirrors = mirrors,
+                    ),
+                ),
+            )
+            val ok = lib.savePolicy(policy)
+            log("policy saved model=$selectedModel ok=$ok enabled=$policyEnabled defaultVersion=${version ?: "default"} mirrors=${mirrors.size}")
+            loadPolicy()
         }
     }
 

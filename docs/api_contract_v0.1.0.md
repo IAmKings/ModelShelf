@@ -122,3 +122,12 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 - 跨 App 的公共文件路径在分区存储下不存在；`MANAGE_EXTERNAL_STORAGE` 不在支持范围内。
 - 持久授权归属调用方 App：丢失后 `Auto`/`SharedTree` 返回 `AUTH_REQUIRED`，数据仍在共享目录，
   重新授权即可零网络复用。SDK 无法替调用方代持授权。
+
+## beta.13 增量：共享模型策略
+
+- `ModelLibrary.policy(): ModelPolicy?`：读库根 `models.policy.json`；不存在/解析失败 → `null`；
+  `schemaVersion` 高于支持值 → `SCHEMA_UNSUPPORTED`。
+- `ModelLibrary.savePolicy(policy): Boolean`：库锁内原子写，实现填充 `updatedAtMillis`/`updatedBy`。
+- `ModelPolicy(schemaVersion, updatedAtMillis, updatedBy, models)`、
+  `ModelRule(enabled, defaultCompatVersion, mirrors)` 位于 `:core`。
+- **不强制**：策略是事实，不是开关；`ensure`/`openModel` 不读取它做拒绝。

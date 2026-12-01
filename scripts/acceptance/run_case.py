@@ -2122,5 +2122,106 @@ def a50() -> None:
     return c
 
 
+
+ALT_DIR = "/sdcard/Documents/ModelLibraryAlt"
+
+
+@case
+def a51() -> None:
+    """多库注册表：两个库根可切换、各列各的，移除不误伤。"""
+    c = Case("A51", "多库注册表切换与移除")
+    shell(f"mkdir -p {ALT_DIR}")
+
+    opened = start_manager()
+    if "kind=SHARED_TREE" not in opened:
+        opened = grant_shared_to_manager()
+    c.check("主库可打开", "status=AVAILABLE kind=SHARED_TREE" in opened, opened)
+
+    tap("存储位置")
+    tap("选择共享目录")
+    tap("ModelLibraryAlt")
+    tap("使用此文件夹", timeout=25)
+    tap("允许", timeout=25)
+    alt = wait_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", 40)
+    c.check("第二个库根可打开", alt is not None and "opaque=" in (alt or ""), alt or "超时")
+    c.check("注册表已有两个库根", "libraries count=2" in logcat("MANAGER", 200), logcat("MANAGER", 60))
+
+    tap("模型列表")
+    tap("刷新列表")
+    empty = wait_log("MANAGER", "列表 0 项", 30)
+    c.check("Alt 库不显示主库模型", empty is not None, empty or "超时")
+
+    tap("存储位置")
+    tap("ModelLibrary")
+    back = wait_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", 40)
+    c.check("切回主库", back is not None, back or "超时")
+    tap("模型列表")
+    tap("刷新列表")
+    listed = wait_log("MANAGER", "列表 ", 30)
+    c.check("主库列表恢复", listed is not None and " 列表 0 项" not in (listed or ""), listed or "超时")
+
+    tap("存储位置")
+    tap("ModelLibraryAlt")
+    wait_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", 40)
+    mark = mark_log("MANAGER")
+    tap("移除当前库根")
+    removed = wait_new_log("MANAGER", "移除库根", mark, 30)
+    c.check("移除库根只删条目", removed is not None and "remaining=1" in (removed or ""), removed or "超时")
+    kept = shell(f"test -d {ALT_DIR} && echo yes").strip()
+    c.check("移除不删目录", kept == "yes", kept or "目录被删了")
+    c.finish("两个库根各自独立；移除条目不影响目录与授权。")
+    return c
+
+
+@case
+def a52() -> None:
+    """共享模型策略：Manager 写入，另一个 App 读到同一份。"""
+    c = Case("A52", "策略写入与跨 App 读取")
+
+    fixture = start_fixture(PKG_A, "夹具 A")
+    c.check("夹具已绑定共享库", "kind=SHARED_TREE" in fixture, fixture)
+    tap("读取策略")
+    baseline = wait_log("FIXTURE", "policy model=smoke-tiny", 30)
+    c.check("初始策略状态可读", baseline is not None, baseline or "超时")
+
+    opened = start_manager()
+    if "kind=SHARED_TREE" not in opened:
+        opened = grant_shared_to_manager()
+    tap("模型列表")
+    tap("smoke-tiny")
+    tap("读取策略")
+    wait_log("MANAGER", "policy loaded model=smoke-tiny", 30)
+    tap("策略：启用")
+    mark = mark_log("MANAGER")
+    tap("保存策略")
+    saved = wait_new_log("MANAGER", "policy saved model=smoke-tiny", mark, 40)
+    c.check("策略保存成功", saved is not None and "ok=true" in (saved or ""), saved or "超时")
+
+    policy_path = f"{SHARED}/models.policy.json"
+    exists = shell(f"test -f {policy_path} && echo yes").strip()
+    c.check("策略文件在库根", exists == "yes", exists or "文件不存在")
+    content = shell(f"cat {policy_path} 2>/dev/null")
+    c.check("策略内容含停用标记", "\"enabled\":false" in content.replace(" ", ""), content[:200])
+    c.check("策略记录了写入者", "com.modelshelf.manager" in content, content[:200])
+
+    tap("存储位置")
+    tree = page_xml()
+    c.check("策略文件没被当成无关文件", "目录里有无关内容" not in tree, "出现无关文件提示")
+
+    stop(PKG_A)
+    fixture = start_fixture(PKG_A, "夹具 A")
+    tap("读取策略")
+    seen = wait_log("FIXTURE", "policy model=smoke-tiny exists=true", 30)
+    c.check("另一个 App 读到同一份策略", seen is not None and "enabled=false" in (seen or ""), seen or "超时")
+
+    shell(f"rm -f {policy_path}")
+    mark = mark_log("FIXTURE")
+    tap("读取策略")
+    gone = wait_new_log("FIXTURE", "policy model=smoke-tiny exists=false", mark, 30)
+    c.check("删除后返回不存在", gone is not None, gone or "超时")
+    c.finish("策略由中心 App 写入、所有 App 读同一份；SDK 不据此拦截下载。")
+    return c
+
+
 if __name__ == "__main__":
     main()

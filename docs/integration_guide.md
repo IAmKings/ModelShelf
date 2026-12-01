@@ -250,3 +250,24 @@ adb logcat -d -s MANAGER | grep "opaque=" | tail -3
 常见原因：重装/清数据导致授权丢失；或者上次切过别的目录，prefs 里记的是旧目录，
 `openSavedOrAuto()` 会优先用它。两种情况的修法都是「存储位置 → 选择共享目录 → 重新选一次
 `Documents/ModelLibrary`」，数据不会重下。
+
+## 13. 共享模型策略（`models.policy.json`）
+
+中心 App 可把一个策略文件写到库根，所有接入方读同一份：
+
+```kotlin
+val policy = library.policy()          // 不存在或不可解析 → null
+val rule = policy?.rule("sensevoice")  // ModelRule(enabled, defaultCompatVersion, mirrors)
+```
+
+- **SDK 不强制**：`enabled=false` 不会让 `ensure` 失败，是否使用由业务自己决定。
+- 写入只应由中心 App（或明确的管理者）做；`updatedBy` 会记录包名，`updatedAtMillis` 后写覆盖。
+- 结构：
+
+```json
+{"schemaVersion":1,"updatedAtMillis":0,"updatedBy":"com.modelshelf.manager",
+ "models":{"sensevoice":{"enabled":false,"defaultCompatVersion":1,
+                          "mirrors":["https://hf-mirror.com/…"]}}}
+```
+
+- 文件在库根、属于库的保留条目，不会被「无关文件」检查误报；删除后 `policy()` 返回 `null`。

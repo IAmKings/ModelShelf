@@ -458,6 +458,25 @@ open class FixtureActivity : ComponentActivity() {
         }.onFailure { log("realEngine model=$modelKey mode=cache result=FAILED error=${it.javaClass.simpleName}:${it.message}") }
     }
 
+    fun readPolicy() {
+        val lib = library ?: return log("policy result=NO_LIBRARY")
+        val model = "smoke-tiny"
+        scope.io {
+            val policy = runCatching { lib.policy() }.getOrNull()
+            if (policy == null) {
+                log("policy model=$model exists=false")
+            } else {
+                val rule = policy.rule(model)
+                log(
+                    "policy model=$model exists=true enabled=${rule?.enabled ?: "none"} " +
+                        "defaultVersion=${rule?.defaultCompatVersion ?: "none"} " +
+                        "mirrors=${rule?.mirrors?.joinToString(",") ?: "none"} " +
+                        "updatedBy=${policy.updatedBy}",
+                )
+            }
+        }
+    }
+
     private fun readByPath(modelKey: String) {
         val lib = library ?: return log("pathRead skipped: 库未打开")
         scope.io {
@@ -864,6 +883,9 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::cacheSmoke, modifier = Modifier.weight(1f)) { Text("缓存小包") }
                 Button(onClick = ::telemetrySelfCheck, modifier = Modifier.weight(1f)) { Text("遥测自检") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::readPolicy, modifier = Modifier.weight(1f)) { Text("读取策略") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = ::nativeFdProbe, modifier = Modifier.weight(1f)) { Text("原生路径") }

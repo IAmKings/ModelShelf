@@ -173,6 +173,15 @@ interface ModelLibrary {
      * 已持久化的包不受影响。
      */
     fun close()
+
+    /** 读取库根下的共享模型策略；不存在或不可解析时返回 null。 */
+    fun policy(): com.modelshelf.core.ModelPolicy? = null
+
+    /**
+     * 写入共享模型策略（中心 App 用），成功返回 true。
+     * `updatedAtMillis` 与 `updatedBy` 由实现填充；这是一份建议，SDK 不会据此拒绝 [ensure]。
+     */
+    fun savePolicy(policy: com.modelshelf.core.ModelPolicy): Boolean = false
 }
 
 /** 旧版本遗留文件的位置：一个可访问的目录树或私有目录。 */

@@ -82,7 +82,10 @@ class ContractModelTest {
     @Test
     fun `库只认自己创建的根条目`() {
         assertEquals(
-            setOf("sdk-library.json", "sdk-library.lock", "locks", "packages", "staging", "probes"),
+            setOf(
+                "sdk-library.json", "sdk-library.lock", "models.policy.json",
+                "locks", "packages", "staging", "probes",
+            ),
             LibraryLayout.rootEntries,
         )
         // 用户放进来的同名业务文件不在集合里，清理逻辑不得删除

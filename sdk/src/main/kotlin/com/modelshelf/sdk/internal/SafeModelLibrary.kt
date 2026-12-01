@@ -14,6 +14,7 @@ import com.modelshelf.core.ProbeInfo
 import com.modelshelf.core.toTaskState
 import com.modelshelf.core.ImportResult
 import com.modelshelf.core.LibraryError
+import com.modelshelf.core.ModelPolicy
 import com.modelshelf.core.LibraryException
 import com.modelshelf.core.LibraryLayout
 import com.modelshelf.core.ModelFile
@@ -610,6 +611,35 @@ internal class SafeModelLibrary(
             sharedBytes = sharedBytes,
             cacheBytes = cacheBytes,
         )
+    }
+
+    override fun policy(): ModelPolicy? = runCatching {
+        val json = JsonDocuments.read(store, LibraryLayout.POLICY_JSON) ?: return null
+        val version = json.optInt("schemaVersion", 1)
+        if (version > SdkContract.LIBRARY_SCHEMA_VERSION) {
+            throw LibraryException(
+                LibraryError.of(
+                    ErrorCode.SCHEMA_UNSUPPORTED,
+                    "策略文件版本 $version 高于支持的 ${SdkContract.LIBRARY_SCHEMA_VERSION}",
+                ),
+            )
+        }
+        PolicyCodec.parse(json)
+    }.getOrElse { error ->
+        if (error is LibraryException && error.error.code == ErrorCode.SCHEMA_UNSUPPORTED) throw error
+        null
+    }
+
+    override fun savePolicy(policy: ModelPolicy): Boolean = withIo {
+        val stamped = policy.copy(
+            updatedAtMillis = System.currentTimeMillis(),
+            updatedBy = context.packageName,
+        )
+        val lock = lockGuard.exclusiveOrBusy(LibraryLayout.LIBRARY_JSON.removeSuffix(".json"))
+        lock.use {
+            JsonDocuments.writeAtomic(store, LibraryLayout.POLICY_JSON, PolicyCodec.toJson(stamped))
+        }
+        true
     }
 
     override fun close() {

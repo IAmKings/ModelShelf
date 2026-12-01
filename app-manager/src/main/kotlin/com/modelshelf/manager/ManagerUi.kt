@@ -140,6 +140,31 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
             "撤销本 App 授权" to { controller.revokeShare() },
         )
     }
+    if (controller.libraries.isNotEmpty()) {
+        PanelGap()
+        Panel("已知库根", "${controller.libraries.size} 个 · 只列本 App 用过的目录") {
+            PanelNote("切换会复用该目录的持久授权；授权丢了会提示重新授权，不会显示空列表。移除条目不会撤销授权、不会删文件。")
+            Spacer(Modifier.height(8.dp))
+            val current = controller.openSharedFromPrefs()
+            controller.libraries.forEachIndexed { index, root ->
+                if (index > 0) NativeDivider()
+                NativeRow(
+                    title = root.displayName,
+                    subtitle = "${root.opaqueId} · " + if (root.treeUri == current) "当前" else "最近使用",
+                    trailing = if (root.treeUri == current) "当前" else null,
+                    current = root.treeUri == current,
+                    onClick = { controller.switchLibrary(root) },
+                )
+            }
+            NativeDivider()
+            ActionRow(
+                "移除当前库根" to {
+                    controller.libraries.firstOrNull { it.treeUri == current }?.let { controller.forgetLibrary(it) }
+                },
+                "清空库根列表" to { controller.libraries.forEach { controller.forgetLibrary(it) } },
+            )
+        }
+    }
     if (controller.foreignEntries.isNotEmpty()) {
         PanelGap()
         Panel("目录里有无关内容", "${controller.foreignEntries.size} 项") {
@@ -199,6 +224,20 @@ private fun ModelsPage(controller: ManagerController) {
                 onClick = { controller.selectModel(modelId) },
             )
         }
+        NativeDivider()
+        PanelNote("共享模型策略写入库根 models.policy.json；所有 App 读到同一份，SDK 不强制启用/禁用。")
+        NativeRow(
+            "策略：启用",
+            subtitle = "点一下切换（当前 ${if (controller.policyEnabled) "启用" else "停用"}）",
+            trailing = if (controller.policyEnabled) "是" else "否",
+            onClick = { controller.togglePolicyEnabled() },
+        )
+        NativeField(controller.policyVersion, { controller.policyVersion = it }, "默认版本（留空=不指定）")
+        NativeField(controller.policyMirrors, { controller.policyMirrors = it }, "镜像地址（逗号分隔）")
+        ActionRow(
+            "读取策略" to { controller.loadPolicy() },
+            "保存策略" to { controller.savePolicy() },
+        )
         NativeDivider()
         NativeRow("所选模型", trailing = controller.selectedModel)
         NativeDivider()
