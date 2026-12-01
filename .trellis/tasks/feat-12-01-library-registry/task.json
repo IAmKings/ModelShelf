@@ -1,10 +1,10 @@
 {
   "title": "多库注册表与共享模型配置",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "design",
+    "stage": "impl",
     "execution_lane": "standard"
   },
   "description": "中心管理 App 记住多个库根并可切换；新增共享模型配置（启停/默认版本/镜像优先级），Manager 编辑、所有 App 读同一份；补 A51/A52。"
