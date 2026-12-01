@@ -2030,8 +2030,8 @@ def a48() -> None:
 
 def page_xml() -> str:
     """当前页面的 uiautomator XML，用来断言界面上真出现了某段文案。"""
-    sh("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1")
-    return sh("cat /sdcard/ui.xml")
+    shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1")
+    return shell("cat /sdcard/ui.xml")
 
 
 def grant_shared_to_manager(wait: float = 40) -> str:
@@ -2049,6 +2049,8 @@ def a49() -> None:
     """共享实体 + 各 App 一份复制：卸载只删自己那份，重装零网络重新复制。"""
     c = Case("A49", "共享实体与各 App 复制互不影响")
     opened = start_fixture(PKG_A, "夹具 A")
+    if "kind=SHARED_TREE" not in opened:
+        opened = grant_shared()
     c.check("夹具 A 绑定共享目录", "status=AVAILABLE kind=SHARED_TREE" in opened, opened)
 
     tap("下载小包")
@@ -2058,7 +2060,7 @@ def a49() -> None:
     before = du(SHARED + "/packages")
     mark = mark_log("FIXTURE")
     tap("缓存小包")
-    cached = wait_new_log("FIXTURE", "cache key=smoke-tiny", mark, 120)
+    cached = wait_new_log("FIXTURE", "cache enabled result=Ready", mark, 120)
     c.check("按路径复制到沙箱", cached is not None and "result=Ready" in (cached or ""), cached or "超时")
 
     size_kb = shell(f"run-as {PKG_A} du -sk files/model-cache 2>/dev/null | cut -f1").strip()
@@ -2072,8 +2074,9 @@ def a49() -> None:
     c.check("卸载 App 后共享实体仍在", kept == "yes", kept or "ready.json 不见了")
 
     install(APK_A)
-    opened = start_fixture(PKG_A, "夹具 A")
-    c.check("重装后可重新绑定", "status=AVAILABLE kind=SHARED_TREE" in opened, opened)
+    start_fixture(PKG_A, "夹具 A")
+    regranted = grant_shared()
+    c.check("重装后可重新绑定", "status=AVAILABLE kind=SHARED_TREE" in regranted, regranted or "超时")
     mark = mark_log("FIXTURE")
     tap("下载小包")
     reuse = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", mark, 90)
@@ -2082,7 +2085,7 @@ def a49() -> None:
             reuse or "超时")
     mark = mark_log("FIXTURE")
     tap("缓存小包")
-    recopy = wait_new_log("FIXTURE", "cache key=smoke-tiny", mark, 120)
+    recopy = wait_new_log("FIXTURE", "cache enabled result=Ready", mark, 120)
     c.check("重装后重新复制（不再下载）", "reused=false" in (recopy or ""), recopy or "超时")
     c.finish("共享实体只存一份；需要路径的 App 各复制一份；卸载只删自己那份。")
     return c
@@ -2108,6 +2111,8 @@ def a50() -> None:
             and "code=DIRECTORY_AUTH_REQUIRED" in (rejected or ""), rejected or "超时")
     c.check("日志里带授权数量", "grants=0" in (rejected or ""), rejected or "")
 
+    import time as _t
+    _t.sleep(2.0)
     tree = page_xml()
     c.check("页面提示重新绑定且说明不会重下", "不会重新下载" in tree, "页面未出现提示")
     c.check("页面显示 0 项授权", "0 项" in tree, "未显示授权数量")
@@ -2139,11 +2144,12 @@ def a51() -> None:
 
     tap("存储位置")
     tap("选择共享目录")
+    tap("Documents")
     tap("ModelLibraryAlt")
     tap("使用此文件夹", timeout=25)
     tap("允许", timeout=25)
-    alt = wait_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", 40)
-    c.check("第二个库根可打开", alt is not None and "opaque=" in (alt or ""), alt or "超时")
+    alt = wait_log("MANAGER", "opaque=0a9641787351db84", 40)
+    c.check("第二个库根可打开", alt is not None, alt or "超时")
     c.check("注册表已有两个库根", "libraries count=2" in logcat("MANAGER", 200), logcat("MANAGER", 60))
 
     tap("模型列表")
@@ -2152,21 +2158,23 @@ def a51() -> None:
     c.check("Alt 库不显示主库模型", empty is not None, empty or "超时")
 
     tap("存储位置")
+    mark = mark_log("MANAGER")
     tap("ModelLibrary")
-    back = wait_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", 40)
+    back = wait_new_log("MANAGER", "opaque=84aa6d149c333945", mark, 40)
     c.check("切回主库", back is not None, back or "超时")
     tap("模型列表")
     tap("刷新列表")
-    listed = wait_log("MANAGER", "列表 ", 30)
-    c.check("主库列表恢复", listed is not None and " 列表 0 项" not in (listed or ""), listed or "超时")
+    listed = wait_log("MANAGER", "列表 5 项", 40)
+    c.check("主库列表恢复", listed is not None, listed or "超时")
 
     tap("存储位置")
     tap("ModelLibraryAlt")
-    wait_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", 40)
+    wait_log("MANAGER", "opaque=0a9641787351db84", 40)
     mark = mark_log("MANAGER")
     tap("移除当前库根")
     removed = wait_new_log("MANAGER", "移除库根", mark, 30)
-    c.check("移除库根只删条目", removed is not None and "remaining=1" in (removed or ""), removed or "超时")
+    c.check("移除的是 Alt 条目", removed is not None and "opaque=0a9641787351db84" in (removed or ""), removed or "超时")
+    c.check("移除后还剩主库", removed is not None and "remaining=1" in (removed or ""), removed or "超时")
     kept = shell(f"test -d {ALT_DIR} && echo yes").strip()
     c.check("移除不删目录", kept == "yes", kept or "目录被删了")
     c.finish("两个库根各自独立；移除条目不影响目录与授权。")
@@ -2187,11 +2195,22 @@ def a52() -> None:
     opened = start_manager()
     if "kind=SHARED_TREE" not in opened:
         opened = grant_shared_to_manager()
+    tap("存储位置")
+    mark = mark_log("MANAGER")
+    tap("ModelLibrary")
+    wait_new_log("MANAGER", "opaque=84aa6d149c333945", mark, 40)
     tap("模型列表")
+    wait_log("MANAGER", "列表 5 项", 30)
+    import time as _t
+    _t.sleep(1.0)
+    mark = mark_log("MANAGER")
     tap("smoke-tiny")
+    picked = wait_new_log("MANAGER", "选择模型 key=smoke-tiny", mark, 20)
+    c.check("选中 smoke-tiny", picked is not None, picked or "超时")
     tap("读取策略")
     wait_log("MANAGER", "policy loaded model=smoke-tiny", 30)
-    tap("策略：启用")
+    if "（当前 停用）" not in page_xml():
+        tap("策略：启用")
     mark = mark_log("MANAGER")
     tap("保存策略")
     saved = wait_new_log("MANAGER", "policy saved model=smoke-tiny", mark, 40)

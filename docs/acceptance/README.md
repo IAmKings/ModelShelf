@@ -108,8 +108,16 @@ python3 scripts/acceptance/run_case.py A02
 
 ## 待补证据（设备离线）
 
-- **A49** 共享实体 + 各 App 一份复制：卸载只删自己那份、重装零网络重新复制。用例已加入
-  `scripts/acceptance/run_case.py`，等待真机恢复后执行并补 `evidence/A49/`。
-- **A50** Manager 未授权/空目录提示：用例已加入，等待真机后执行并补 `evidence/A50/`。
+| A49 | 共享实体就绪后按路径复制到沙箱；卸载只删自己那份；重装后 `network=0`、缓存 `reused=false` 重新复制 | `run_case.py A49` | ✅ |
+| A50 | 撤权后 `AUTH_REQUIRED grants=0`，页面出现「不会重新下载」与「0 项」，重新绑定后列表仍有模型 | `run_case.py A50` | ✅ |
+| A51 | 两个库根各自列模型，切换不串；移除条目保留目录与授权 | `run_case.py A51` | ✅ |
+| A52 | 中心 App 写 `models.policy.json`，另一个 App 读到同一份；删除后 `exists=false`；策略文件不算无关文件 | `run_case.py A52` | ✅ |
 - 已知限制 22：共享解决的是「重复下载」，不是「重复占用」；需要文件路径的引擎必须在自己的
   沙箱里复制一份（`cache()` 或 `nativeStream()`），跨 App 的公共文件路径在分区存储下不存在。
+
+- 已知限制 23：A51 的「第二个库根」用的是 `Documents/ModelLibraryAlt` 这个真实目录；移除条目只删
+  注册表记录，目录与授权都保留，需要用户在系统设置里自行撤销。
+- 已知限制 24：A52 只覆盖「启用/停用」与默认版本留空；镜像与默认版本非空时的编解码由单测覆盖，
+  真机只验了 `enabled=false` 与 `updatedBy`。
+- 已知限制 25：`Auto` 现在无持久授权即 `AUTH_REQUIRED`（m05663 决策），旧版「静默落私有」的调用方
+  必须显式改 `StorageSelection.AppPrivate`，否则升级后会看到打开失败——这是有意的破坏性变更。

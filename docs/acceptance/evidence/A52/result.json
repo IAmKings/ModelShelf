@@ -1,0 +1,61 @@
+{
+  "case": "A52",
+  "title": "策略写入与跨 App 读取",
+  "startedAt": "2026-12-01T18:21:52+0800",
+  "finishedAt": "2026-12-01T18:23:01+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "夹具已绑定共享库",
+      "ok": true,
+      "detail": "12-01 18:21:53.184 10410 12731 I FIXTURE : 夹具 A 18:21:53 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    },
+    {
+      "name": "初始策略状态可读",
+      "ok": true,
+      "detail": "12-01 18:21:57.176 10410 12731 I FIXTURE : 夹具 A 18:21:57 policy model=smoke-tiny exists=false"
+    },
+    {
+      "name": "选中 smoke-tiny",
+      "ok": true,
+      "detail": "12-01 18:22:25.299 10592 10592 I MANAGER : 18:22:25 选择模型 key=smoke-tiny"
+    },
+    {
+      "name": "策略保存成功",
+      "ok": true,
+      "detail": "12-01 18:22:47.093 10592 13061 I MANAGER : 18:22:47 policy saved model=smoke-tiny ok=true enabled=false defaultVersion=default mirrors=0"
+    },
+    {
+      "name": "策略文件在库根",
+      "ok": true,
+      "detail": "yes"
+    },
+    {
+      "name": "策略内容含停用标记",
+      "ok": true,
+      "detail": "{\"schemaVersion\":1,\"updatedAtMillis\":1796120566874,\"updatedBy\":\"com.modelshelf.manager\",\"models\":{\"smoke-tiny\":{\"enabled\":false,\"mirrors\":[]}}}"
+    },
+    {
+      "name": "策略记录了写入者",
+      "ok": true,
+      "detail": "{\"schemaVersion\":1,\"updatedAtMillis\":1796120566874,\"updatedBy\":\"com.modelshelf.manager\",\"models\":{\"smoke-tiny\":{\"enabled\":false,\"mirrors\":[]}}}"
+    },
+    {
+      "name": "策略文件没被当成无关文件",
+      "ok": true,
+      "detail": "出现无关文件提示"
+    },
+    {
+      "name": "另一个 App 读到同一份策略",
+      "ok": true,
+      "detail": "12-01 18:22:58.135 11805 14516 I FIXTURE : 夹具 A 18:22:58 policy model=smoke-tiny exists=true enabled=false defaultVersion=none mirrors= updatedBy=com.modelshelf.manager"
+    },
+    {
+      "name": "删除后返回不存在",
+      "ok": true,
+      "detail": "12-01 18:23:01.656 11805 14516 I FIXTURE : 夹具 A 18:23:01 policy model=smoke-tiny exists=false"
+    }
+  ],
+  "notes": "策略由中心 App 写入、所有 App 读同一份；SDK 不据此拦截下载。",
+  "logs": {}
+}

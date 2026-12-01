@@ -1,34 +1,19 @@
-# 设计：边界文档 + Manager 可观测性
+# 设计：共享与磁盘占用边界
 
-## 1. 文档
+## 结论
 
-- `integration_guide.md` 新增 §11「磁盘与权限模型」：三行结论表、三种取数方式、
-  `cache()` 与手工流式复制代码、期望磁盘模型、权限模型。
-- `integration_guide.md` 新增 §12「排障：Manager 看不到模型」：`dumpsys package … UriPermissions`、
-  `logcat -s MANAGER`、`ls packages/*/ready.json`、opaqueRoot 对照（84aa6d149c333945）。
-- `api_contract` 新增「能力边界」：共享实体、fd 与 path 的差异、持久授权归调用方。
-- PRD 口径在下一版文档里跟改；本次不把「只占一份」写进任何承诺。
+- SAF 授权给的是 `content://` 访问能力，不是跨 App 的文件系统路径。分区存储下不存在「两个 App
+  共用同一个绝对路径」这回事。
+- 共享库解决的是**重复下载**（一份已校验字节、多 App 复用），不是**重复占用**；需要文件路径的
+  引擎必须在自己沙箱里有一份（`cache()` 或 `nativeStream()` 流式读）。
+- `MANAGE_EXTERNAL_STORAGE` 是逐 App 授权，拿不到也不该用来替别的 App 指路，不采用。
 
-## 2. Manager
+## 提示修复
 
-- `ManagerController`：新增 `openErrorCode`/`openErrorHint`/`grantCount`；
-  `Rejected` 按错误码映射可操作提示（AUTH_REQUIRED → 重新选目录且不会重下）；
-  `refreshModels()` 空列表时写明「库未打开：<code>」或「当前目录没有模型包」，
-  并在授权数为 0 时提示重新绑定。
-- `ManagerUi` 存储位置页新增「本 App 持久授权 N 项」行。
-- 日志补 `grants=N`，验收脚本可断言。
+- `Rejected` 按错误码给可操作提示（`DIRECTORY_AUTH_REQUIRED` 明确「不会重新下载」）。
+- 空列表区分「库未打开」与「目录里没有模型」，并提示确认绑定的是 `Documents/ModelLibrary`。
+- 存储位置页显示「本 App 持久授权 N 项」。
 
-## 3. 验收
+## 验证
 
-- A49：下载小包 → `du packages` → `缓存小包` → 沙箱 `du files/model-cache` ≥ 60KB →
-  共享 `du` 不变 → 卸载 App → 共享 `ready.json` 仍在 → 重装 + 授权 → `ensure network=0` →
-  `cache reused=false`。
-- A50：撤销授权 → `open rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED grants=0` →
-  页面含「不会重新下载」「0 项」→ 重新绑定 → 列表非空。
-- 设备离线：用例已落盘，证据待补；不得标记通过。
-
-## 取舍
-
-- 不做 `copyTo()` SDK API：`cache()` 已覆盖「复制 + LRU + TTL + 空间上限」，
-  手工流式复制示例放文档，避免新增契约面。
-- 不尝试探测「目录绑错」：SDK 看不到别的 tree；只能提示用户核对当前 opaqueRoot。
+A49（复制占用与重装）、A50（撤权提示与恢复），见 `check.md`。
