@@ -1,3 +1,5 @@
+> 已被 `v0.1.0-beta.13` 取代。
+
 # ModelShelf v0.1.0-beta.12 发布说明
 
 > 这一版只有一件事：`StorageSelection.Auto` 不再静默落到私有目录。

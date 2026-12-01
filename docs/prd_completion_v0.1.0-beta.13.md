@@ -1,4 +1,4 @@
-# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.12）
+# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.13）
 
 对照文档：`docs/Android_Shared_Model_Library_PRD_v1.0.md`。
 
@@ -94,3 +94,8 @@
 - 验收：完整回归 **36/36**（A01–A20、A22–A37，`/tmp/regress8.log`），A38 之后新增并单独通过。
 
 - **A45–A47**：主源 404 / 摘要不符 / 全失败三条切源路径；`urls` 不改变 `packageDigest`。
+
+## beta.13 增量
+
+- 多库注册表（多个共享目录切换、移除）与共享模型策略 `models.policy.json`（SDK 只读、不强制）。
+- 验收用例增至 51 条（A01–A20、A22–A52），A49–A52 已有真机证据。
