@@ -1,6 +1,6 @@
 {
   "title": "多库注册表与共享模型配置",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
