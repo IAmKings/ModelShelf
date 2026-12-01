@@ -6,7 +6,7 @@ package com.modelshelf.core
  */
 object SdkContract {
     /** SDK 自身版本，随 AAR 一起发布；写入诊断报告便于现场比对。 */
-    const val SDK_VERSION: String = "0.1.0-beta.13"
+    const val SDK_VERSION: String = "0.1.0-beta.14"
 
     /** `sdk-library.json` 的结构版本；读取到更高版本必须返回 SCHEMA_UNSUPPORTED。 */
     const val LIBRARY_SCHEMA_VERSION: Int = 1

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# 为 CI 生成一把**一次性的测试签名钥匙**，并写出 keystore.properties。
+# 生成一把**一次性的测试钥匙**，只用于本地/PR 的临时构建。
 #
-# 为什么需要：Release APK 必须有签名才能安装；CI 里没有、也不应该有生产签名。
-# 这把钥匙只用于 GitHub Release 里的 demo APK，CN 里明确写着 CI，安装后
-# 签名信息一看就知道不是正式包。每次构建都重新生成，不同构建之间签名不同，
-# 因此不能用来覆盖安装正式包——这是刻意的。
+# 注意：release workflow 不再调用本脚本。正式资产必须用项目稳定的
+# `scripts/keys/release.jks`（经 GitHub Secrets 注入），否则版本之间无法覆盖安装，
+# 应用内更新会报「签名不一致」。见 docs/release_signing.md。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

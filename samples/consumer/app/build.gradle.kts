@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
 }
 
-val sdkVersion = providers.gradleProperty("modelshelfVersion").getOrElse("0.1.0-beta.13")
+val sdkVersion = providers.gradleProperty("modelshelfVersion").getOrElse("0.1.0-beta.14")
 
 android {
     namespace = "com.modelshelf.sample"

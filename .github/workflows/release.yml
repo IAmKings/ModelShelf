@@ -47,8 +47,26 @@ jobs:
       - name: 移除 macOS 专用 JDK 路径
         run: sed -i '/^org\.gradle\.java\.home=/d' gradle.properties
 
-      - name: 生成一次性 CI 测试签名
-        run: bash scripts/gen_ci_keystore.sh
+      - name: 注入项目 release 签名
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64}" ] || [ -z "${STORE_PASSWORD}" ] || [ -z "${KEY_ALIAS}" ]; then
+            echo "::error::缺少 release 签名 Secrets：ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD。见 docs/release_signing.md。"
+            exit 1
+          fi
+          mkdir -p scripts/keys
+          printf '%s' "${KEYSTORE_B64}" | base64 --decode > scripts/keys/release.jks
+          {
+            echo "manager.storeFile=scripts/keys/release.jks"
+            echo "manager.storePassword=${STORE_PASSWORD}"
+            echo "manager.keyAlias=${KEY_ALIAS}"
+            echo "manager.keyPassword=${KEY_PASSWORD:-$STORE_PASSWORD}"
+          } > keystore.properties
 
       - name: 打包 AAR / core jar / demo APK
         run: bash scripts/package_release.sh "$TAG"
