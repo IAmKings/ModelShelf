@@ -1,6 +1,6 @@
 {
   "title": "写明共享与磁盘占用边界并修 Manager 目录不可读提示",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
