@@ -135,5 +135,7 @@ python3 scripts/acceptance/run_case.py A02
 
 - A55：未授权全盘权限时 `nativePath()` 返回不可用、但读 65536 字节成功；授权分支由 `AllFilesPathTest`
   的 5 个 JVM 用例覆盖（可读文件、越界、Android/data、不存在、相对根解析）。
-- 已知限制 28：测试机 MIUI 拒绝 `adb shell appops set MANAGE_EXTERNAL_STORAGE allow`（读回仍是
-  `default; rejectTime=…`），因此「真实路径」在真机上无法授权验证，只验了回落；映射与边界走单测。
+- 已知限制 28：MIUI/HyperOS 丢弃 `adb shell appops set MANAGE_EXTERNAL_STORAGE allow`（读回仍是
+  `MANAGE_EXTERNAL_STORAGE: default; rejectTime=+4h58m18s98ms ago`），A55 只覆盖「未授权回落」；
+  授权后的真实路径与零拷贝需按 [全盘权限说明](all_files_permission.md) 第 3 节手动授权后人工确认，
+  映射逻辑由 `AllFilesPathTest` 覆盖。

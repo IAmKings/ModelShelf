@@ -1,0 +1,10 @@
+{
+  "title": "P5：补全 MIUI 说明并发布 beta.15",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  }
+}

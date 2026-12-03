@@ -141,7 +141,7 @@ Environment.isExternalStorageManager()  // API 30+
 | P2 | HF 清单生成器 + `urls` 打通 | 2 天 | A53 |
 | P3 | policy `mirrors` 接入下载 + `ModelSource.headers` | 1.5 天 | A54、A56 |
 | P4 | 全盘权限零拷贝（探测/映射/回退/诊断来源） | 2–3 天 | A55 |
-| P5 | 文档与 `beta.15` 发布 | 0.5 天 | 发布流程 |
+| P5 | 文档与 `beta.15` 发布 | 0.5 天 | 完成（2026-12-03） |
 
 A53–A56 草案：
 

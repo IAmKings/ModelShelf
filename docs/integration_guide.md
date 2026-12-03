@@ -313,6 +313,7 @@ python3 scripts/gen_hf_manifest.py \
 
 - `nativePath()` 直接返回 `/storage/emulated/0/...` 的真实路径；`openModel/openFile` 的句柄优先用它。
 - `cache(ref)` 不再复制：返回包目录本身（`file(rel)` 仍能拼出 `payload/…`）。
+- 拿不到权限的排查与手动授权步骤见 [全盘权限说明](all_files_permission.md)。
 - 没有权限时行为与以前完全一致（`nativePath()` 走 `IO_ERROR` 提示改用 `nativeFd()`，`cache()` 正常复制）。
 
 约束：SDK 只探测、不申请权限；`primary:` 之外的卷（SD 卡/OTG）本期不映射；`Android/data` 下拒绝直读；
