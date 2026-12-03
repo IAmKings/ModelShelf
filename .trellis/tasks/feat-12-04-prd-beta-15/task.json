@@ -1,10 +1,10 @@
 {
   "title": "把 PRD 完成情况刷新到 beta.15",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "quick"
   }
 }
