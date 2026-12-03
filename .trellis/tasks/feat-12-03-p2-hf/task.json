@@ -1,10 +1,10 @@
 {
   "title": "P2：HF 清单生成器与多源清单",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "impl",
+    "stage": "check",
     "execution_lane": "standard"
   }
 }
