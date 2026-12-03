@@ -271,3 +271,27 @@ val rule = policy?.rule("sensevoice")  // ModelRule(enabled, defaultCompatVersio
 ```
 
 - 文件在库根、属于库的保留条目，不会被「无关文件」检查误报；删除后 `policy()` 返回 `null`。
+
+## 14. 模型从 HuggingFace 来：生成清单
+
+模型文件可以留在 HF（或 hf-mirror），只需要生成我们格式的 `manifest.json`，再由
+`scripts/gen_hf_manifest.py` 写进 `models/index.json`：
+
+```bash
+python3 scripts/gen_hf_manifest.py \
+  --repo sentence-transformers/all-MiniLM-L6-v2 --revision main \
+  --model-id minilm-l6 --compat-version 1 \
+  --include "onnx/*.onnx" \
+  --engine-name onnxruntime --engine-version 1.29.0 --engine-abi arm64-v8a \
+  --out models/minilm-l6/1
+```
+
+规则：
+
+- **LFS 文件不下载**：tree API 的 `lfs.oid` 就是 SHA-256，直接写进 `sha256`；90MB 的档也只花一次列表请求。
+- **非 LFS 小文件**（config/tokenizer）默认下载一次算 sha256；`--offline` 时直接失败，`--skip-non-lfs` 可跳过。
+- 每个文件写 `url`（首选 HF）与 `urls`（HF + hf-mirror，失败回落）；`--no-mirror` 只写一条。
+- `contentId` 与 Kotlin 的 `PackageContentId` 一致，跨语言对拍见 `core/.../HfManifestParityTest.kt`。
+- gated/private 仓库：`export HF_TOKEN=...`，脚本只把它放进请求头，不写进清单。
+
+生成后照常启动 mock/静态服务器托管 `models/`，`ensure` 会按清单里的 `urls` 逐源下载。
