@@ -45,6 +45,8 @@ internal class TransferEngine(
         policy: TransferPolicy,
         control: TransferControl? = null,
         onProgress: ((TransferProgress) -> Unit)? = null,
+        mirrors: List<String> = emptyList(),
+        preferMirror: Boolean = false,
     ): EnsureResult {
         if (policy.requireChargingOnly && !BatteryGate.isCharging(context)) {
             return EnsureResult.Failed(ref, LibraryError.of(ErrorCode.NETWORK_DISALLOWED, "策略要求充电时才允许传输"))
@@ -81,7 +83,7 @@ internal class TransferEngine(
                 onProgress?.invoke(TransferProgress(ref, readyBytes, readyBytes, System.currentTimeMillis()))
                 return EnsureResult.Ready(ref, readyBytes, networkBytes = 0, resumedFromBytes = 0)
             }
-            return download(ref, source, policy, control, onProgress)
+            return download(ref, source, policy, control, onProgress, mirrors, preferMirror)
         } catch (error: LibraryException) {
             return EnsureResult.Failed(ref, error.error)
         } catch (error: Exception) {
@@ -100,6 +102,8 @@ internal class TransferEngine(
         policy: TransferPolicy,
         control: TransferControl?,
         onProgress: ((TransferProgress) -> Unit)?,
+        mirrors: List<String>,
+        preferMirror: Boolean,
     ): EnsureResult {
         client.requireNetwork(policy.allowMeteredNetwork)
 
@@ -166,7 +170,14 @@ internal class TransferEngine(
         for (index in startIndex until files.size) {
             val file = files[index]
             val target = LibraryLayout.stagingEntry(ref.packageDigest, file.path)
-            val candidates = FileSources.candidates(source.manifestUrl, file.path, file.urls, file.url)
+            val candidates = FileSources.candidates(
+                manifestUrl = source.manifestUrl,
+                path = file.path,
+                urls = file.urls,
+                legacyUrl = file.url,
+                mirrors = mirrors,
+                preferMirror = preferMirror,
+            )
             val failures = mutableListOf<String>()
             var success = false
 
@@ -209,7 +220,7 @@ internal class TransferEngine(
                     var pausedMidFile = false
                     var stopSource = false
                     try {
-                        val response = client.openStream(url, position, current.etag)
+                        val response = client.openStream(url, position, current.etag, source.headers)
                         val declared = response.totalBytes
                         if (declared != null && declared > 0 && declared != file.size) {
                             failures += "$label $url：长度不符（清单 ${file.size}，服务端 $declared）"
@@ -418,7 +429,7 @@ internal class TransferEngine(
     }
 
     private fun fetchManifest(source: ModelSource): PackageManifest {
-        val text = client.fetchText(source.manifestUrl)
+        val text = client.fetchText(source.manifestUrl, source.headers)
         val json = try {
             JSONObject(text)
         } catch (error: Exception) {

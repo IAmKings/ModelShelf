@@ -53,7 +53,7 @@ class SafPathStore(
             DocumentsContract.Document.COLUMN_LAST_MODIFIED,
         )
         val result = ArrayList<PathStore.Entry>()
-        resolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+        queryOrNull(childrenUri, projection)?.use { cursor ->
             while (cursor.moveToNext()) {
                 val mime = cursor.getString(2)
                 result += PathStore.Entry(
@@ -250,6 +250,19 @@ class SafPathStore(
         return queryChild(parentId, name, wantDirectory)
     }
 
+    /**
+     * 外部（adb、别的 App、文件管理器）删掉目录后，提供方的 `isChildDocument` 会抛
+     * `IllegalArgumentException: Missing file for ...`，而不是返回空。对 SDK 来说这等价于
+     * 「路径不存在」，不能让一次查询炸掉整个会话（A18/A54）。
+     */
+    private fun queryOrNull(uri: Uri, projection: Array<String>): android.database.Cursor? = try {
+        resolver.query(uri, projection, null, null, null)
+    } catch (error: IllegalArgumentException) {
+        null
+    } catch (error: java.io.FileNotFoundException) {
+        null
+    }
+
     private fun queryChild(parentDocId: String, name: String, wantDirectory: Boolean?): String? {
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId)
         val projection = arrayOf(
@@ -257,7 +270,7 @@ class SafPathStore(
             DocumentsContract.Document.COLUMN_DISPLAY_NAME,
             DocumentsContract.Document.COLUMN_MIME_TYPE,
         )
-        resolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+        queryOrNull(childrenUri, projection)?.use { cursor ->
             while (cursor.moveToNext()) {
                 if (cursor.getString(1) != name) continue
                 val isDir = cursor.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR
@@ -292,7 +305,7 @@ class SafPathStore(
 
     private fun queryDisplayName(uri: Uri): String? {
         val projection = arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-        resolver.query(uri, projection, null, null, null)?.use { cursor ->
+        queryOrNull(uri, projection)?.use { cursor ->
             if (cursor.moveToFirst()) return cursor.getString(0)
         }
         return null

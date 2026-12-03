@@ -26,6 +26,7 @@ internal object PolicyCodec {
                             null
                         },
                         mirrors = mirrors,
+                        preferMirror = rule.optBoolean("preferMirror", false),
                     ),
                 )
             }
@@ -46,7 +47,8 @@ internal object PolicyCodec {
                 JSONObject()
                     .put("enabled", rule.enabled)
                     .apply { rule.defaultCompatVersion?.let { put("defaultCompatVersion", it) } }
-                    .put("mirrors", org.json.JSONArray(rule.mirrors)),
+                    .put("mirrors", org.json.JSONArray(rule.mirrors))
+                    .put("preferMirror", rule.preferMirror),
             )
         }
         return JSONObject()

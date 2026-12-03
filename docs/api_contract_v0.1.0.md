@@ -131,3 +131,13 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 - `ModelPolicy(schemaVersion, updatedAtMillis, updatedBy, models)`、
   `ModelRule(enabled, defaultCompatVersion, mirrors)` 位于 `:core`。
 - **不强制**：策略是事实，不是开关；`ensure`/`openModel` 不读取它做拒绝。
+
+## beta.13 之后的增量：镜像与鉴权
+
+- `ModelRule` 增 `preferMirror: Boolean = false`（默认镜像只作回落；`true` 则镜像优先）。
+- `ModelSource` 增 `headers: Map<String, String> = emptyMap()`，仅用于 HTTP 请求，不落盘、不进日志。
+- `FileSources.candidates(manifestUrl, path, urls, url, mirrors = emptyList(), preferMirror = false)`：
+  镜像按 `host+前缀 + 原路径` 展开，非法项保留为 `Rejected`，重复地址去重。
+- 行为：4xx（429 除外）不重试直接切源；长度/摘要不符丢弃该源；全失败聚合 `TRANSFER_FAILED`。
+- `SafPathStore` 对「目录被外部删除」的查询异常（`IllegalArgumentException: Missing file for ...`）
+  统一视为不存在，不再让会话崩掉（`A54` 踩到）。

@@ -19,6 +19,8 @@ data class ModelRule(
     val enabled: Boolean = true,
     val defaultCompatVersion: Int? = null,
     val mirrors: List<String> = emptyList(),
+    /** true 时镜像排在清单地址之前；默认 false，镜像只作失败回落。 */
+    val preferMirror: Boolean = false,
 ) {
     init {
         require(defaultCompatVersion == null || defaultCompatVersion > 0) {

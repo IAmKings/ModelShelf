@@ -121,3 +121,14 @@ python3 scripts/acceptance/run_case.py A02
   真机只验了 `enabled=false` 与 `updatedBy`。
 - 已知限制 25：`Auto` 现在无持久授权即 `AUTH_REQUIRED`（m05663 决策），旧版「静默落私有」的调用方
   必须显式改 `StorageSelection.AppPrivate`，否则升级后会看到打开失败——这是有意的破坏性变更。
+
+- A53：`gen_hf_manifest.py` 对真实 HF 仓库生成清单，`contentId` 与 Kotlin 对拍一致（证据
+  `evidence/A53/`，含 gpt2 config 与 MiniLM 90MB LFS 的 manifest）。
+- A54：`preferMirror` 时先打 `/mirror`，镜像 404 后回落原址仍 `Ready`；一次下载两条镜像请求，
+  回落后两条 404 + 两条原址 200。
+- A56：带 `Authorization: Bearer test-token` 时 `Ready`；不带时 `TRANSFER_FAILED`、message 含
+  `HTTP 401`，服务端记 `kind=auth`。
+- 已知限制 26：A56 的「不带头」用 v2 常量 ref 触发，避开需要鉴权的 `index.json`；不覆盖夹具的
+  普通下载路径（那条路径在本轮鉴权开关期间本来就会被 index 挡住）。
+- 已知限制 27：A54 的「镜像」是 mock 的 `/mirror/` 前缀，不是真实 hf-mirror 域名；HF 真实链路的
+  可达性由 A53 的 curl 证据与本机联网测试覆盖，未纳入自动化。

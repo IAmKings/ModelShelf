@@ -19,8 +19,8 @@ import java.net.URL
  */
 internal class HttpSourceClient(private val context: Context) {
 
-    fun fetchText(url: String): String {
-        val connection = open(url)
+    fun fetchText(url: String, headers: Map<String, String> = emptyMap()): String {
+        val connection = open(url, headers)
         try {
             val code = connection.responseCode
             if (code !in 200..299) {
@@ -42,8 +42,13 @@ internal class HttpSourceClient(private val context: Context) {
      * 从 [offset] 起读取。返回的 [StreamResponse.resumed] 表示服务端是否真的接受了 Range，
      * 调用方必须按它决定「追加」还是「重写」——不能因为自己发了 Range 就假设是续传。
      */
-    fun openStream(url: String, offset: Long, ifRange: String?): StreamResponse {
-        val connection = open(url)
+    fun openStream(
+        url: String,
+        offset: Long,
+        ifRange: String?,
+        headers: Map<String, String> = emptyMap(),
+    ): StreamResponse {
+        val connection = open(url, headers)
         if (offset > 0) {
             connection.setRequestProperty("Range", "bytes=$offset-")
             ifRange?.let { connection.setRequestProperty("If-Range", it) }
@@ -125,7 +130,7 @@ internal class HttpSourceClient(private val context: Context) {
         }
     }
 
-    private fun open(url: String): HttpURLConnection {
+    private fun open(url: String, headers: Map<String, String> = emptyMap()): HttpURLConnection {
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = CONNECT_TIMEOUT_MILLIS
             readTimeout = READ_TIMEOUT_MILLIS
@@ -133,6 +138,7 @@ internal class HttpSourceClient(private val context: Context) {
             requestMethod = "GET"
             setRequestProperty("User-Agent", "ModelShelf-SDK/${com.modelshelf.core.SdkContract.SDK_VERSION}")
             setRequestProperty("Accept-Encoding", "identity") // 不允许压缩：Range 与内容哈希都按原始字节算
+            headers.forEach { (name, value) -> setRequestProperty(name, value) }
         }
         return connection
     }

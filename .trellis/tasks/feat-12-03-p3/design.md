@@ -1,43 +1,34 @@
-# Feature Design
+# 设计：镜像排序与鉴权头
 
-status: draft   # draft | approved
-execution_lane: standard   # quick | standard
+## 目标
 
-## 目标与非目标
-### 目标（Goals）
-- 
+清单里的 `url`/`urls` 是**单文件的候选地址**；缺的是「统一镜像前缀」和「请求头」。两件事都不改
+内容标识：`path/size/sha256` 仍是摘要输入（`HfManifestParityTest` 与 `PackageContentIdTest` 都锁了）。
 
-### 非目标（Non-goals）
-- 
+## 决策
 
-## 需求拆解与实现方案
-### 涉及模块与边界
-- （本任务涉及的模块/层/文件/挂载点）
+1. **镜像用 policy 表达，不写进清单**：`ModelRule.mirrors` + `ModelRule.preferMirror`，由中心 App
+   写入库根 `models.policy.json`，SDK 在 `ensure` 时读取；缺省是「镜像追加在原址之后」。
+   - 理由：镜像属于部署环境，换镜像不该让包 digest 变化，也不该要求重新生成清单。
+   - 清单自带 `urls` 的顺序仍然优先，policy 只在其上叠加。
+2. **镜像展开规则**：`mirror + 原地址的 rawPath + (?query)`；非法镜像（非 https、非回环 http、
+   带 userinfo/fragment/控制字符）保留为 `Rejected`，不吞掉原址。
+3. **鉴权头只走 `ModelSource.headers`**：不写清单、不进日志、不落盘。`HttpSourceClient` 三条路径
+   （fetchText/openStream/open）统一带上。
+4. **切源语义**：4xx（429 除外）立即切源，5xx/超时退避后切源，长度或摘要不符丢弃该源；全失败聚合
+   成一条 `TRANSFER_FAILED`，message 里逐源给原因。切源前 `createFile` 清空目标文件，避免跨源拼接。
+5. **SAF 外部删除的容错**：提供方在目录被 `rm -rf` 后会让 `isChildDocument` 抛
+   `IllegalArgumentException: Missing file for ...`；`SafPathStore` 统一把这类查询异常当「不存在」。
 
-### 核心数据流与逻辑拆解
-```text
-（输入 -> 处理 -> 状态变更 -> 产物/呈现）
-```
+## 接口变化（只增不改）
 
-### 契约变更
-- （新增/修改的公开接口、事件、配置、存储结构，无则填无）
+- `ModelRule`：新增 `preferMirror: Boolean = false`。
+- `ModelSource`：新增 `headers: Map<String, String> = emptyMap()`。
+- `FileSources.candidates(...)`：新增 `mirrors`、`preferMirror` 两个带默认值参数。
+- 其余行为变化都在实现内部，公开 API 基线由脚本复验。
 
-### 关键技术选型与取舍
-- （实现路径权衡，为什么选择该方案）
+## 验证
 
-## 验证计划
-- 每项验收标准对应的**可执行验证命令**（编译/测试/运行入口，按项目配置的规范文件与质量门）：
-  1. 
-- 若存在需要独立测试验证的步骤，请在任务步骤清单（`trellis_task_update` 的 `steps`/`step`）中
-  标注 `verification: 'ai'`；若存在需要人工验收的步骤，标注 `verification: 'human'`。
-- 验证证据在 `trellis-check` 阶段记录；涉及产物验收的改动**必须**提供验证证据，否则不得进入
-  code review。
-
-## 风险与回滚
-- 风险点（外部依赖、缓存生命周期、契约破坏、数据语义等）：
-  1. 
-- 回滚策略（git revert 点 / 特性开关 / 数据回滚路径）：
-
-## 人审检查点
-- [ ] 需求拆解完整，实现方案清晰
-- [ ] 设计已获用户确认（status=approved）后再进入实现
+- 单测：镜像顺序、`preferMirror` 提前、非法镜像保留、重复去重、`urls` 不改 digest。
+- 真机：A54（镜像优先 / 404 回落）、A56（Bearer 成功 / 不带 401），mock 增加 `/mirror/` 与 `/__auth`。
+- 回归：A43（单 `url`）、A44（非法 URL）、A09（坏 206）、A23（暂停续传）由本轮脚本覆盖。

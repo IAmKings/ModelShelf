@@ -274,6 +274,43 @@ open class FixtureActivity : ComponentActivity() {
         ensure("embedding-large", transferControl)
     }
 
+    /** 带 Bearer 头的下载（A56）：头只在这一条调用里出现，不写日志、不落清单。 */
+    fun ensureWithAuth() {
+        val lib = library ?: return log("authEnsure skipped: 库未打开")
+        scope.io {
+            // 鉴权阶段 index.json 也会 401，所以不取索引，直接用常量 ref
+            val reference = ModelRef("smoke-tiny", 1, SMOKE_DIGEST)
+            val source = ModelSource(
+                manifestUrl = "$SERVER_BASE/models/smoke-tiny/1/manifest.json",
+                expectedDigest = SMOKE_DIGEST,
+                headers = mapOf("Authorization" to "Bearer test-token"),
+            )
+            when (val result = lib.ensure(reference, source, TransferPolicy())) {
+                is EnsureResult.Ready -> log("authEnsure key=smoke-tiny result=Ready bytes=${result.bytes} network=${result.networkBytes}")
+                is EnsureResult.Paused -> log("authEnsure key=smoke-tiny result=Paused")
+                is EnsureResult.Failed -> log("authEnsure key=smoke-tiny result=Failed code=${result.error.code} message=${result.error.message}")
+            }
+        }
+    }
+
+    /** 不带鉴权头的下载（A56）：用 v2 常量 ref，绕开需要鉴权的 index.json。 */
+    fun ensureBareV2() {
+        val lib = library ?: return log("bareEnsure skipped: 库未打开")
+        scope.io {
+            val digest = "6128ea05ffb5180d5c2eac718ccd226b43db8a4ab216de359935e57d0985eea6"
+            val reference = ModelRef("embedding-large", 2, digest)
+            val source = ModelSource("$SERVER_BASE/models/embedding-large/2/manifest.json", digest)
+            when (val result = lib.ensure(reference, source, TransferPolicy())) {
+                is EnsureResult.Ready -> log("bareEnsure ref=$reference result=Ready")
+                is EnsureResult.Paused -> log("bareEnsure ref=$reference result=Paused")
+                is EnsureResult.Failed -> log(
+                    "bareEnsure ref=$reference result=Failed code=${result.error.code} " +
+                        "message=${result.error.message.replace('\n', '｜')}",
+                )
+            }
+        }
+    }
+
     private fun ensure(modelKey: String, control: TransferControl? = null) {
         val lib = library ?: return log("ensure skipped: 库未打开")
         scope.io {
@@ -850,6 +887,8 @@ open class FixtureActivity : ComponentActivity() {
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { ensure("smoke-tiny") }, modifier = Modifier.weight(1f)) { Text("下载小包") }
+                Button(onClick = ::ensureWithAuth, modifier = Modifier.weight(1f)) { Text("鉴权下载") }
+                Button(onClick = ::ensureBareV2, modifier = Modifier.weight(1f)) { Text("裸下载") }
                 Button(onClick = { ensureMultiSource() }, modifier = Modifier.weight(1f)) { Text("多源下载") }
                 Button(onClick = { ensure("embedding-large-v2") }, modifier = Modifier.weight(1f)) { Text("下 v2") }
             }

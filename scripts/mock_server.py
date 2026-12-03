@@ -49,6 +49,7 @@ STATE = {
     "log": None,
     "models": None,
     "rewrite": None,
+    "auth_token": None,
     "lock": threading.Lock(),
 }
 
@@ -96,6 +97,13 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/__models":
             self.respond_json(self.model_index())
             return
+        if parsed.path == "/__auth":
+            query = parse_qs(parsed.query)
+            token = (query.get("token") or [""])[0]
+            STATE["auth_token"] = token or None
+            log_event({"kind": "control", "auth": STATE["auth_token"]})
+            self.respond_json({"auth": STATE["auth_token"]})
+            return
         if parsed.path == "/__rewrite":
             query = parse_qs(parsed.query)
             mode = (query.get("mode") or ["off"])[0]
@@ -126,6 +134,15 @@ class Handler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------------ 数据面
     def serve(self, path: str, head_only: bool = False) -> None:
+        mirror = False
+        if path.startswith("/mirror/"):
+            mirror = True
+            path = path[len("/mirror"):]
+        token = STATE.get("auth_token")
+        if token and self.headers.get("Authorization") != f"Bearer {token}":
+            log_event({"kind": "auth", "path": path, "status": 401})
+            self.fail(401, "需要 Bearer token")
+            return
         relative = path.lstrip("/")
 
         # 客户端按 /models/<dir>/... 取文件，而 --models 指向的就是 models 目录本身
@@ -265,6 +282,7 @@ class Handler(BaseHTTPRequestHandler):
                 "if_range": if_range,
                 "start": start,
                 "bytes": sent,
+                "mirror": mirror,
             }
         )
 

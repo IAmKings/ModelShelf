@@ -23,7 +23,7 @@ from harness import (  # noqa: F401
     APK_A, APK_B, APK_MANAGER, DIGEST_ASR, DIGEST_EMBED, DIGEST_SMOKE, DIGEST_V2,
     EVIDENCE, PKG_A, PKG_B, PKG_MANAGER, REQUIRED, ROOT, SERVER_LOG, SHARED,
     Case, bytes_served, du, file_size, file_requests, path_exists, install, launch, logcat, logcat_clear,
-    mark_log, server_fault, server_mark, server_rewrite, server_since, server_state, sh, shell, stop,
+    mark_log, wait_new_log, server_auth, server_fault, server_mark, server_rewrite, server_since, server_state, sh, shell, stop,
     screenshot, tap, uninstall, wait_log, wait_logs, wait_new_log,
 )
 
@@ -1858,6 +1858,96 @@ def a44():
     c.check("下载被拒绝", log is not None and "result=Failed" in (log or ""))
     c.check("错误码为 TRANSFER_FAILED", "code=TRANSFER_FAILED" in (log or ""))
     c.check("原因指向 url", "url 不合法" in (log or ""))
+    return c.finish()
+
+
+def _push_policy(models: dict) -> None:
+    payload = {
+        "schemaVersion": 1,
+        "updatedAtMillis": 0,
+        "updatedBy": "acceptance",
+        "models": models,
+    }
+    local = Path("/tmp/modelshelf-policy.json")
+    local.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    sh("push", str(local), f"{SHARED}/models.policy.json")
+
+
+def _clear_smoke() -> None:
+    shell(f"rm -rf {SHARED}/packages/{DIGEST_SMOKE} {SHARED}/staging/{DIGEST_SMOKE}")
+
+
+def _delete_smoke_via_ui() -> str:
+    """在 App 内删小包：直接用 rm 删目录会让 SAF 提供方进入不一致状态（A54 踩过）。"""
+    mark = mark_log("FIXTURE")
+    tap("删小包")
+    line = wait_new_log("FIXTURE", "delete key=smoke-tiny result=", mark, 40)
+    return line or ""
+
+
+@case
+def a54() -> None:
+    """镜像偏好：preferMirror 先走镜像；镜像 404 时回落清单原址。"""
+    c = Case("A54", "镜像偏好与失败回落")
+    server_fault("none")
+    server_rewrite("off")
+    server_auth("")
+    _push_policy({"smoke-tiny": {"enabled": True, "mirrors": ["http://127.0.0.1:8080/mirror"], "preferMirror": True}})
+    _clear_smoke()
+    opened = start_fixture(PKG_A, "夹具 A")
+    if "kind=SHARED_TREE" not in opened:
+        opened = grant_shared()
+    c.check("夹具 A 绑定共享目录", "kind=SHARED_TREE" in opened, opened)
+
+    mark = server_mark()
+    tap("下载小包")
+    ready = wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90)
+    c.check("镜像优先下载成功", ready is not None, ready or "")
+    mirror_hits = [
+        e for e in server_since(mark)
+        if e.get("kind") == "file" and e.get("mirror") and "smoke-tiny/1" in str(e.get("path"))
+    ]
+    c.check("请求确实落在 /mirror 前缀", bool(mirror_hits), json.dumps(mirror_hits[:2], ensure_ascii=False))
+
+    deleted = _delete_smoke_via_ui()
+    c.check("第一次下载的包已删除", "result=Deleted" in deleted, deleted)
+    _push_policy({"smoke-tiny": {"enabled": True, "mirrors": ["http://127.0.0.1:8080/missing"], "preferMirror": True}})
+    server_mark_before = server_mark()
+    log_mark = mark_log("FIXTURE")
+    tap("下载小包")
+    ready = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", log_mark, 120)
+    c.check("镜像 404 时回落原址成功", ready is not None, ready or "")
+    misses = [e for e in server_since(server_mark_before) if e.get("kind") == "404" and "/missing/" in str(e.get("path"))]
+    c.check("先撞了镜像 404", bool(misses), json.dumps(misses[:2], ensure_ascii=False))
+    shell(f"rm -f {SHARED}/models.policy.json")
+    return c.finish()
+
+
+@case
+def a56() -> None:
+    """鉴权头：带 Bearer 成功，不带时 401 并失败。"""
+    c = Case("A56", "Bearer 鉴权头")
+    server_fault("none")
+    server_rewrite("off")
+    server_auth("test-token")
+    _clear_smoke()
+    opened = start_fixture(PKG_A, "夹具 A")
+    if "kind=SHARED_TREE" not in opened:
+        opened = grant_shared()
+    c.check("夹具 A 绑定共享目录", "kind=SHARED_TREE" in opened, opened)
+
+    tap("鉴权下载")
+    authed = wait_log("FIXTURE", "authEnsure key=smoke-tiny result=Ready", 90)
+    c.check("带 Bearer 下载成功", authed is not None, authed or "")
+
+    server_mark_before = server_mark()
+    log_mark = mark_log("FIXTURE")
+    tap("裸下载")
+    failed = wait_new_log("FIXTURE", "bareEnsure ref=embedding-large@2", log_mark, 60)
+    failed = (failed or "") + " " + (wait_new_log("FIXTURE", "result=Failed", log_mark, 5) or "")
+    c.check("不带 Bearer 被拒绝", "401" in (failed or ""), failed or "")
+    c.check("服务端记下 401", any(e.get("kind") == "auth" for e in server_since(server_mark_before)), "")
+    server_auth("")
     return c.finish()
 
 

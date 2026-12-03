@@ -118,4 +118,9 @@ data class TransferPolicy(
 data class ModelSource(
     val manifestUrl: String,
     val expectedDigest: String? = null,
+    /**
+     * 附加到清单与文件请求上的头（如 `Authorization: Bearer hf_xxx`）。
+     * 地址与令牌都不写进清单/policy；日志里只记「带/不带鉴权」。
+     */
+    val headers: Map<String, String> = emptyMap(),
 )

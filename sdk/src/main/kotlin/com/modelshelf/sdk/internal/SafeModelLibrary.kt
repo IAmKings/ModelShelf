@@ -211,7 +211,16 @@ internal class SafeModelLibrary(
         val taskId = recorder.newTaskId()
         val startedAt = System.currentTimeMillis()
         val result = withContext(Dispatchers.IO) {
-            TransferEngine(store, context, lockGuard).ensure(ref, source, policy, control, onProgress)
+            val rule = runCatching { policy() }.getOrNull()?.rule(ref.modelId)
+            TransferEngine(store, context, lockGuard).ensure(
+                ref = ref,
+                source = source,
+                policy = policy,
+                control = control,
+                onProgress = onProgress,
+                mirrors = rule?.mirrors.orEmpty(),
+                preferMirror = rule?.preferMirror ?: false,
+            )
         }
         val (code, bytes) = when (result) {
             is EnsureResult.Ready -> "OK" to result.bytes

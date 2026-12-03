@@ -295,3 +295,14 @@ python3 scripts/gen_hf_manifest.py \
 - gated/private 仓库：`export HF_TOKEN=...`，脚本只把它放进请求头，不写进清单。
 
 生成后照常启动 mock/静态服务器托管 `models/`，`ensure` 会按清单里的 `urls` 逐源下载。
+
+## 15. 镜像与鉴权头
+
+- **镜像默认只作回落**：清单里 `urls` 的顺序就是尝试顺序；`ModelRule.mirrors` 默认追加在原址之后，
+  `preferMirror=true` 才提前（`ModelRule.preferMirror`，中心 App 的「共享模型策略」里可写）。
+- 镜像地址只换 host/前缀，路径与查询串沿用原地址；非法镜像不会拖垮原址，单独记一条 `Rejected`。
+- 切源判定：连接/超时/5xx 退避后切；4xx（429 除外）立即切；长度或 `sha256` 不符丢弃该源、切下一个；
+  全部失败给一条 `TRANSFER_FAILED`，message 里逐源列原因。
+- **鉴权头**：`ModelSource(manifestUrl, expectedDigest, headers)`；`headers` 只用于 HTTP 请求，
+  不进清单、不进日志、不写盘。适合 HF token、私有 CDN 的 Bearer。
+- 进度回调的 `TransferProgress.sourceIndex/sourceCount` 可用于显示「源 2/3」。

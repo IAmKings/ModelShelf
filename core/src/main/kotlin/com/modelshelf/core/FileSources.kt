@@ -41,6 +41,8 @@ object FileSources {
         path: String,
         urls: List<String>,
         legacyUrl: String?,
+        mirrors: List<String> = emptyList(),
+        preferMirror: Boolean = false,
     ): List<Resolution> {
         val raw = when {
             urls.isNotEmpty() -> urls
@@ -55,9 +57,47 @@ object FileSources {
             val absolute = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) trimmed
             else relative(manifestUrl, trimmed)
             val reason = validate(absolute)
-            result += if (reason == null) Resolution.Ok(absolute) else Resolution.Rejected(absolute, reason)
+            val resolved = if (reason == null) Resolution.Ok(absolute) else Resolution.Rejected(absolute, reason)
+            if (mirrors.isEmpty()) {
+                result += resolved
+            } else {
+                val mirrored = mirrors.mapNotNull { mirror ->
+                    val variant = mirrorVariant(absolute, mirror)
+                    if (variant == null) null else {
+                        val variantReason = validate(variant)
+                        if (variantReason == null) Resolution.Ok(variant)
+                        else Resolution.Rejected(variant, variantReason)
+                    }
+                }.filter { it !is Resolution.Rejected || (it as Resolution.Rejected).reason != null }
+                if (preferMirror) result += mirrored
+                result += resolved
+                if (!preferMirror) result += mirrored
+            }
         }
-        return result
+        return dedupe(result)
+    }
+
+    /** 用镜像前缀替换协议+主机部分：`https://hf-mirror.com` + `/repo/resolve/...`。 */
+    private fun mirrorVariant(absoluteUrl: String, mirror: String): String? {
+        val base = mirror.trim().trimEnd('/')
+        if (base.isEmpty()) return null
+        val uri = try { URI(absoluteUrl) } catch (_: URISyntaxException) { return null }
+        val path = uri.rawPath ?: return null
+        val query = uri.rawQuery?.let { "?$it" } ?: ""
+        return base + path + query
+    }
+
+    private fun dedupe(items: List<Resolution>): List<Resolution> {
+        val seen = HashSet<String>()
+        val out = ArrayList<Resolution>(items.size)
+        items.forEach { item ->
+            val key = when (item) {
+                is Resolution.Ok -> item.url
+                is Resolution.Rejected -> item.url
+            }
+            if (seen.add(key)) out += item
+        }
+        return out
     }
 
     private fun relative(manifestUrl: String, path: String): String =

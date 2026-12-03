@@ -103,4 +103,53 @@ class FileSourcesTest {
             (resolved as FileSources.Resolution.Ok).url,
         )
     }
+
+    @Test
+    fun `镜像默认排在原地址之后`() {
+        val list = FileSources.candidates(
+            "https://host/m/manifest.json", "a.bin", listOf("https://huggingface.co/r/resolve/main/a.bin"), null,
+            mirrors = listOf("https://hf-mirror.com"),
+        )
+        assertEquals(
+            listOf(
+                "https://huggingface.co/r/resolve/main/a.bin",
+                "https://hf-mirror.com/r/resolve/main/a.bin",
+            ),
+            list.map { (it as FileSources.Resolution.Ok).url },
+        )
+    }
+
+    @Test
+    fun `preferMirror 时镜像提前且保留原地址回落`() {
+        val list = FileSources.candidates(
+            "https://host/m/manifest.json", "a.bin", listOf("https://huggingface.co/r/resolve/main/a.bin"), null,
+            mirrors = listOf("https://hf-mirror.com"), preferMirror = true,
+        )
+        assertEquals(
+            listOf(
+                "https://hf-mirror.com/r/resolve/main/a.bin",
+                "https://huggingface.co/r/resolve/main/a.bin",
+            ),
+            list.map { (it as FileSources.Resolution.Ok).url },
+        )
+    }
+
+    @Test
+    fun `非法镜像保留为 Rejected 不污染原地址`() {
+        val list = FileSources.candidates(
+            "https://host/m/manifest.json", "a.bin", listOf("https://huggingface.co/r/a.bin"), null,
+            mirrors = listOf("http://mirror.example.com"),
+        )
+        assertEquals("https://huggingface.co/r/a.bin", (list[0] as FileSources.Resolution.Ok).url)
+        assertTrue(list[1] is FileSources.Resolution.Rejected)
+    }
+
+    @Test
+    fun `镜像前缀与自身重复时去重`() {
+        val list = FileSources.candidates(
+            "https://host/m/manifest.json", "a.bin", listOf("https://host/m/a.bin"), null,
+            mirrors = listOf("https://host"),
+        )
+        assertEquals(1, list.size)
+    }
 }

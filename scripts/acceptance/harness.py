@@ -183,6 +183,13 @@ def server_rewrite(mode: str = "off", directory: str = "smoke-tiny/1") -> dict:
         return json.loads(response.read())
 
 
+def server_auth(token: str = "") -> dict:
+    """让 mock 要求（或关闭）Bearer 鉴权，A56 用。"""
+    url = f"{SERVER_BASE}/__auth?token={token}"
+    with urllib.request.urlopen(url, timeout=5) as response:
+        return json.loads(response.read())
+
+
 def server_state() -> dict:
     with urllib.request.urlopen(f"{SERVER_BASE}/__state", timeout=5) as response:
         return json.loads(response.read())

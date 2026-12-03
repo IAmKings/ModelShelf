@@ -1,0 +1,41 @@
+{
+  "case": "A54",
+  "title": "镜像偏好与失败回落",
+  "startedAt": "2026-12-03T18:06:31+0800",
+  "finishedAt": "2026-12-03T18:06:48+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "夹具 A 绑定共享目录",
+      "ok": true,
+      "detail": "12-03 18:06:31.822 27365 30329 I FIXTURE : 夹具 A 18:06:31 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    },
+    {
+      "name": "镜像优先下载成功",
+      "ok": true,
+      "detail": "12-03 18:06:38.050 27365 30329 I FIXTURE : 夹具 A 18:06:38 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2103"
+    },
+    {
+      "name": "请求确实落在 /mirror 前缀",
+      "ok": true,
+      "detail": "[{\"kind\": \"file\", \"path\": \"/models/smoke-tiny/1/config.json\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 512, \"mirror\": true, \"ts\": \"2026-12-03T18:06:36\"}, {\"kind\": \"file\", \"path\": \"/models/smoke-tiny/1/weights.bin\", \"status\": 200, \"range\": null, \"if_range\": null, \"start\": 0, \"bytes\": 65536, \"mirror\": true, \"ts\": \"2026-12-03T18:06:36\"}]"
+    },
+    {
+      "name": "第一次下载的包已删除",
+      "ok": true,
+      "detail": "12-03 18:06:41.605 27365 30329 I FIXTURE : 夹具 A 18:06:41 delete key=smoke-tiny result=Deleted"
+    },
+    {
+      "name": "镜像 404 时回落原址成功",
+      "ok": true,
+      "detail": "12-03 18:06:47.915 27365 30329 I FIXTURE : 夹具 A 18:06:47 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2780"
+    },
+    {
+      "name": "先撞了镜像 404",
+      "ok": true,
+      "detail": "[{\"kind\": \"404\", \"path\": \"/missing/models/smoke-tiny/1/config.json\", \"ts\": \"2026-12-03T18:06:45\"}, {\"kind\": \"404\", \"path\": \"/missing/models/smoke-tiny/1/weights.bin\", \"ts\": \"2026-12-03T18:06:46\"}]"
+    }
+  ],
+  "notes": "",
+  "logs": {}
+}
