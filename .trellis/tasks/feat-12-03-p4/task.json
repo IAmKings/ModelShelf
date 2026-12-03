@@ -1,0 +1,10 @@
+{
+  "title": "P4：全盘权限零拷贝读取",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "title": "P3：镜像偏好与鉴权头接入下载",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  }
+}
