@@ -1,3 +1,4 @@
+== com.modelshelf.core.AllFilesPath
 == com.modelshelf.core.CacheEntry
 == com.modelshelf.core.CachePlan
 == com.modelshelf.core.CachePolicy
@@ -56,7 +57,9 @@
 == com.modelshelf.core.ModelFile$Companion
 == com.modelshelf.core.ModelHandle
 == com.modelshelf.core.ModelHandle$DefaultImpls
+== com.modelshelf.core.ModelPolicy
 == com.modelshelf.core.ModelRef
+== com.modelshelf.core.ModelRule
 == com.modelshelf.core.ModelSource
 == com.modelshelf.core.PackageContentId
 == com.modelshelf.core.PackageDetails
@@ -222,6 +225,8 @@ public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
 public boolean isReady();
 public boolean isReady();
 public boolean isReady();
@@ -280,6 +285,9 @@ public com.modelshelf.core.LibraryException(com.modelshelf.core.LibraryError);
 public com.modelshelf.core.ModelFile$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
 public com.modelshelf.core.ModelFile(java.lang.String, long, java.lang.String, java.lang.String, java.util.List, int, kotlin.jvm.internal.DefaultConstructorMarker);
 public com.modelshelf.core.ModelFile(java.lang.String, long, java.lang.String, java.lang.String, java.util.List<java.lang.String>);
+public com.modelshelf.core.ModelPolicy();
+public com.modelshelf.core.ModelPolicy(int, long, java.lang.String, java.util.Map, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.ModelPolicy(int, long, java.lang.String, java.util.Map<java.lang.String, com.modelshelf.core.ModelRule>);
 public com.modelshelf.core.ModelRef getRef();
 public com.modelshelf.core.ModelRef getRef();
 public com.modelshelf.core.ModelRef getRef();
@@ -308,8 +316,11 @@ public com.modelshelf.core.ModelRef getRef();
 public com.modelshelf.core.ModelRef getRef();
 public com.modelshelf.core.ModelRef getRef();
 public com.modelshelf.core.ModelRef(java.lang.String, int, java.lang.String);
-public com.modelshelf.core.ModelSource(java.lang.String, java.lang.String);
-public com.modelshelf.core.ModelSource(java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.ModelRule();
+public com.modelshelf.core.ModelRule(boolean, java.lang.Integer, java.util.List, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.ModelRule(boolean, java.lang.Integer, java.util.List<java.lang.String>, boolean);
+public com.modelshelf.core.ModelSource(java.lang.String, java.lang.String, java.util.Map, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.ModelSource(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
 public com.modelshelf.core.PackageDetails(com.modelshelf.core.ModelRef, com.modelshelf.core.PackageState, com.modelshelf.core.TaskState, com.modelshelf.core.PackageManifest, java.lang.Long, java.lang.Long, java.lang.String, long, java.lang.Long);
 public com.modelshelf.core.PackageManifest(java.lang.String, int, java.lang.String, java.util.List, com.modelshelf.core.EngineInfo, int, int, kotlin.jvm.internal.DefaultConstructorMarker);
 public com.modelshelf.core.PackageManifest(java.lang.String, int, java.lang.String, java.util.List<com.modelshelf.core.ModelFile>, com.modelshelf.core.EngineInfo, int);
@@ -393,17 +404,21 @@ public final boolean component1();
 public final boolean component1();
 public final boolean component1();
 public final boolean component1();
+public final boolean component1();
 public final boolean component10();
 public final boolean component11();
 public final boolean component2();
 public final boolean component3();
 public final boolean component3();
+public final boolean component4();
 public final boolean component9();
 public final boolean getAllowMeteredNetwork();
 public final boolean getDidSomething();
 public final boolean getEnabled();
 public final boolean getEnabled();
+public final boolean getEnabled();
 public final boolean getLockSupported();
+public final boolean getPreferMirror();
 public final boolean getRequireChargingOnly();
 public final boolean getRetryable();
 public final boolean getRetryableByDefault();
@@ -415,6 +430,7 @@ public final boolean isFresh(long, long);
 public final boolean isLowerHex64(java.lang.String);
 public final boolean isPaused();
 public final boolean isSafeRelativePath(java.lang.String);
+public final class com.modelshelf.core.AllFilesPath {
 public final class com.modelshelf.core.CacheEntry {
 public final class com.modelshelf.core.CachePlan {
 public final class com.modelshelf.core.CachePolicy {
@@ -465,7 +481,9 @@ public final class com.modelshelf.core.LibraryLayout {
 public final class com.modelshelf.core.ModelFile {
 public final class com.modelshelf.core.ModelFile$Companion {
 public final class com.modelshelf.core.ModelHandle$DefaultImpls {
+public final class com.modelshelf.core.ModelPolicy {
 public final class com.modelshelf.core.ModelRef {
+public final class com.modelshelf.core.ModelRule {
 public final class com.modelshelf.core.ModelSource {
 public final class com.modelshelf.core.PackageContentId {
 public final class com.modelshelf.core.PackageDetails {
@@ -600,6 +618,7 @@ public final com.modelshelf.core.LibraryError getError();
 public final com.modelshelf.core.LibraryError of(com.modelshelf.core.ErrorCode, java.lang.String, java.lang.Throwable);
 public final com.modelshelf.core.ModelFile copy(java.lang.String, long, java.lang.String, java.lang.String, java.util.List<java.lang.String>);
 public final com.modelshelf.core.ModelFile getEntryFile();
+public final com.modelshelf.core.ModelPolicy copy(int, long, java.lang.String, java.util.Map<java.lang.String, com.modelshelf.core.ModelRule>);
 public final com.modelshelf.core.ModelRef component1();
 public final com.modelshelf.core.ModelRef component1();
 public final com.modelshelf.core.ModelRef component1();
@@ -635,7 +654,9 @@ public final com.modelshelf.core.ModelRef getRef();
 public final com.modelshelf.core.ModelRef getRef();
 public final com.modelshelf.core.ModelRef getRef();
 public final com.modelshelf.core.ModelRef ref();
-public final com.modelshelf.core.ModelSource copy(java.lang.String, java.lang.String);
+public final com.modelshelf.core.ModelRule copy(boolean, java.lang.Integer, java.util.List<java.lang.String>, boolean);
+public final com.modelshelf.core.ModelRule rule(java.lang.String);
+public final com.modelshelf.core.ModelSource copy(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
 public final com.modelshelf.core.PackageDetails copy(com.modelshelf.core.ModelRef, com.modelshelf.core.PackageState, com.modelshelf.core.TaskState, com.modelshelf.core.PackageManifest, java.lang.Long, java.lang.Long, java.lang.String, long, java.lang.Long);
 public final com.modelshelf.core.PackageManifest component4();
 public final com.modelshelf.core.PackageManifest copy(java.lang.String, int, java.lang.String, java.util.List<com.modelshelf.core.ModelFile>, com.modelshelf.core.EngineInfo, int);
@@ -703,6 +724,7 @@ public final com.modelshelf.sdk.ModelLibrary getLibrary();
 public final double component2();
 public final double getMultiplier();
 public final float getFraction();
+public final int component1();
 public final int component2();
 public final int component2();
 public final int component2();
@@ -729,9 +751,13 @@ public final int getMaxEvents();
 public final int getPosition();
 public final int getRemovedStaging();
 public final int getSchemaVersion();
+public final int getSchemaVersion();
 public final int getSourceCount();
 public final int getSourceIndex();
 public final java.io.File file(java.lang.String);
+public final java.io.File resolve(java.lang.String, java.lang.String, java.io.File);
+public final java.lang.Integer component2();
+public final java.lang.Integer getDefaultCompatVersion();
 public final java.lang.Long component12();
 public final java.lang.Long component3();
 public final java.lang.Long component5();
@@ -772,6 +798,7 @@ public final java.lang.String component2();
 public final java.lang.String component2();
 public final java.lang.String component2();
 public final java.lang.String component2();
+public final java.lang.String component3();
 public final java.lang.String component3();
 public final java.lang.String component3();
 public final java.lang.String component3();
@@ -828,6 +855,7 @@ public final java.lang.String getStorageKind();
 public final java.lang.String getTaskId();
 public final java.lang.String getTreeUri();
 public final java.lang.String getTreeUri();
+public final java.lang.String getUpdatedBy();
 public final java.lang.String getUrl();
 public final java.lang.String getUrl();
 public final java.lang.String getUrl();
@@ -849,6 +877,7 @@ public final java.lang.String packageManifest(java.lang.String);
 public final java.lang.String packagePayload(java.lang.String);
 public final java.lang.String packageReady(java.lang.String);
 public final java.lang.String probeFile(java.lang.String, java.lang.String);
+public final java.lang.String relativeRootOf(java.lang.String);
 public final java.lang.String stagingDir(java.lang.String);
 public final java.lang.String stagingDownload(java.lang.String);
 public final java.lang.String stagingEntry(java.lang.String, java.lang.String);
@@ -859,7 +888,7 @@ public final java.lang.Throwable getCause();
 public final java.util.List<com.modelshelf.core.CacheEntry> evictions(java.util.List<com.modelshelf.core.CacheEntry>, long);
 public final java.util.List<com.modelshelf.core.DiagnosticReport$Finding> component7();
 public final java.util.List<com.modelshelf.core.DiagnosticReport$Finding> getFindings();
-public final java.util.List<com.modelshelf.core.FileSources$Resolution> candidates(java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String);
+public final java.util.List<com.modelshelf.core.FileSources$Resolution> candidates(java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String, java.util.List<java.lang.String>, boolean);
 public final java.util.List<com.modelshelf.core.JsonValue> component1();
 public final java.util.List<com.modelshelf.core.JsonValue> getItems();
 public final java.util.List<com.modelshelf.core.ModelFile> component4();
@@ -874,20 +903,26 @@ public final java.util.List<com.modelshelf.core.TaskState> component8();
 public final java.util.List<com.modelshelf.core.TaskState> getTaskStates();
 public final java.util.List<java.lang.String> component2();
 public final java.util.List<java.lang.String> component3();
+public final java.util.List<java.lang.String> component3();
 public final java.util.List<java.lang.String> component4();
 public final java.util.List<java.lang.String> component5();
 public final java.util.List<java.lang.String> component5();
 public final java.util.List<java.lang.String> getCodes();
 public final java.util.List<java.lang.String> getErrorCodes();
 public final java.util.List<java.lang.String> getForeignEntries();
+public final java.util.List<java.lang.String> getMirrors();
 public final java.util.List<java.lang.String> getRequiredAbis();
 public final java.util.List<java.lang.String> getSkipped();
 public final java.util.List<java.lang.String> getSupportedAbis();
 public final java.util.List<java.lang.String> getUrls();
 public final java.util.Map<java.lang.String, com.modelshelf.core.JsonValue> component1();
 public final java.util.Map<java.lang.String, com.modelshelf.core.JsonValue> getEntries();
+public final java.util.Map<java.lang.String, com.modelshelf.core.ModelRule> component4();
+public final java.util.Map<java.lang.String, com.modelshelf.core.ModelRule> getModels();
 public final java.util.Map<java.lang.String, java.lang.Object> toJsonMap();
 public final java.util.Map<java.lang.String, java.lang.Object> toJsonMap();
+public final java.util.Map<java.lang.String, java.lang.String> component3();
+public final java.util.Map<java.lang.String, java.lang.String> getHeaders();
 public final java.util.Set<java.lang.String> getRootEntries();
 public final long component1();
 public final long component1();
@@ -895,6 +930,7 @@ public final long component1();
 public final long component10();
 public final long component10();
 public final long component11();
+public final long component2();
 public final long component2();
 public final long component2();
 public final long component2();
@@ -974,12 +1010,15 @@ public final long getTotalBytes();
 public final long getTotalBytes();
 public final long getTtlMillis();
 public final long getUpdatedAtMillis();
+public final long getUpdatedAtMillis();
 public final long getValue();
 public final long peakBytes(long, long, long);
 public final long peakFor(com.modelshelf.core.PackageManifest);
 public final void pause();
 public final void requireNoLoneSurrogate(java.lang.String, java.lang.String);
 public final void resume();
+public int hashCode();
+public int hashCode();
 public int hashCode();
 public int hashCode();
 public int hashCode();
@@ -1142,6 +1181,8 @@ public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
 public static boolean access$clearTelemetry$jd(com.modelshelf.sdk.ModelLibrary);
 public static boolean access$configureTelemetry$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.TelemetryPolicy);
 public static boolean access$isReady$jd(com.modelshelf.core.PackageState);
@@ -1199,9 +1240,11 @@ public static com.modelshelf.core.ModelHandle access$openModel$jd(com.modelshelf
 public static com.modelshelf.core.ModelHandle openFile(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.lang.String);
 public static com.modelshelf.core.ModelHandle openModel(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
 public static com.modelshelf.core.ModelPolicy access$policy$jd(com.modelshelf.sdk.ModelLibrary);
+public static com.modelshelf.core.ModelPolicy copy$default(com.modelshelf.core.ModelPolicy, int, long, java.lang.String, java.util.Map, int, java.lang.Object);
 public static com.modelshelf.core.ModelPolicy policy(com.modelshelf.sdk.ModelLibrary);
 public static com.modelshelf.core.ModelRef copy$default(com.modelshelf.core.ModelRef, java.lang.String, int, java.lang.String, int, java.lang.Object);
-public static com.modelshelf.core.ModelSource copy$default(com.modelshelf.core.ModelSource, java.lang.String, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.ModelRule copy$default(com.modelshelf.core.ModelRule, boolean, java.lang.Integer, java.util.List, boolean, int, java.lang.Object);
+public static com.modelshelf.core.ModelSource copy$default(com.modelshelf.core.ModelSource, java.lang.String, java.lang.String, java.util.Map, int, java.lang.Object);
 public static com.modelshelf.core.PackageDetails access$details$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef);
 public static com.modelshelf.core.PackageDetails copy$default(com.modelshelf.core.PackageDetails, com.modelshelf.core.ModelRef, com.modelshelf.core.PackageState, com.modelshelf.core.TaskState, com.modelshelf.core.PackageManifest, java.lang.Long, java.lang.Long, java.lang.String, long, java.lang.Long, int, java.lang.Object);
 public static com.modelshelf.core.PackageDetails details(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef);
@@ -1243,6 +1286,7 @@ public static com.modelshelf.sdk.LibraryOpen open$default(com.modelshelf.sdk.Mod
 public static com.modelshelf.sdk.LibraryOpen$Ready copy$default(com.modelshelf.sdk.LibraryOpen$Ready, com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Rejected copy$default(com.modelshelf.sdk.LibraryOpen$Rejected, com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy$default(com.modelshelf.sdk.LibraryOpen$RequiresConfirmation, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);
+public static final com.modelshelf.core.AllFilesPath INSTANCE;
 public static final com.modelshelf.core.CachePlan INSTANCE;
 public static final com.modelshelf.core.CachePolicy access$getDisabled$cp();
 public static final com.modelshelf.core.CachePolicy$Companion Companion;
@@ -1341,6 +1385,7 @@ public static final java.lang.String LOCKS_DIR;
 public static final java.lang.String MANIFEST_JSON;
 public static final java.lang.String PACKAGES_DIR;
 public static final java.lang.String PAYLOAD_DIR;
+public static final java.lang.String POLICY_JSON;
 public static final java.lang.String PROBES_DIR;
 public static final java.lang.String READY_JSON;
 public static final java.lang.String SDK_VERSION;
@@ -1365,6 +1410,7 @@ public static java.lang.String nativePath(com.modelshelf.core.ModelHandle);
 public static java.util.List access$probes$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$progresses$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$telemetry$jd(com.modelshelf.sdk.ModelLibrary);
+public static java.util.List candidates$default(com.modelshelf.core.FileSources, java.lang.String, java.lang.String, java.util.List, java.lang.String, java.util.List, boolean, int, java.lang.Object);
 public static java.util.List<com.modelshelf.core.ProbeInfo> probes(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.TelemetryEvent> telemetry(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.TransferProgress> progresses(com.modelshelf.sdk.ModelLibrary);
@@ -1373,6 +1419,9 @@ public static kotlin.enums.EnumEntries<com.modelshelf.core.ErrorCode> getEntries
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageKind> getEntries();
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageStatus> getEntries();
 public static long peakBytes$default(com.modelshelf.core.SpacePlan, long, long, long, int, java.lang.Object);
+}
+}
+}
 }
 }
 }
