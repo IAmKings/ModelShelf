@@ -1,0 +1,10 @@
+{
+  "title": "调研 HF 镜像渠道与全盘权限零拷贝",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  }
+}
