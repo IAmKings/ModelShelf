@@ -1,8 +1,8 @@
-# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.13）
+# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.15）
 
 对照文档：`docs/Android_Shared_Model_Library_PRD_v1.0.md`。
 
-一句话结论：**P0 主体（SDK、中心 App、验收证据、CI 与自动发布）已交付；A01–A20、A22–A47 共 45 个用例全部有真机证据。剩下的不是代码缺口，而是「需要业务方输入才能推进」的部分：§9.1 五项输入中 4 项未给（第五项已有本机基线）、§9 阶段 3/4、以及真实业务签名上的回归。**
+一句话结论：**P0 主体（SDK、中心 App、验收证据、CI 与自动发布）已交付；A01–A20、A22–A56 共 55 个用例全部有真机证据。剩下的不是代码缺口，而是「需要业务方输入才能推进」的部分：§9.1 五项输入中 4 项未给（第五项已有本机基线）、§9 阶段 3/4、以及真实业务签名上的回归。**
 
 下列「部分完成 / 未做」都写了具体缺口，不把「没做」算成「做了」。
 
@@ -45,7 +45,7 @@
 | §7.2 已核验缓存需匹配目录/文件标识与变更信息 | 完成 | `ready.json` 带 `verifiedAtMillis` + `filesFingerprint`；`query` 比对，外部改动即 `Broken(HASH_MISMATCH)`；`verify` 成功后刷新 |
 | §7.2 匿名遥测（任务 ID、字节、耗时、失败阶段） | **部分** | 本地 JSONL 缓冲（默认关闭、按条数裁剪、字段脱敏、A35），**没有上报端**；PRD 的服务端聚合不在本期范围 |
 | §8 A01–A20 | 20/20 有真机证据 | 见 `docs/acceptance/README.md`；若干项按「替代口径」执行（见第二节） |
-| §8 补充用例 | A22–A40 全部通过 | 锁重入、暂停续传、清理、探针、详情/进度、确认、队列、ACCESS_LOST、第四签名、私有源导入、缓存通路与默认策略、真实引擎基线 |
+| §8 补充用例 | A22–A56 全部通过 | 锁重入(A22)、暂停续传(A23)、清理(A24)、探针(A25/A26)、详情与进度(A27)、确认(A28)、队列(A29)、ACCESS_LOST(A30)、第四签名(A31)、私有源导入(A32)、缓存通路与默认策略(A33/A36/A38)、真实引擎基线(A37)、主题与更新(A39/A40)、原生句柄与按文件打开(A41/A42)、外部 URL 与非法 URL(A43/A44)、多源切源(A45–A47)、`Auto` 语义(A48)、磁盘占用与撤权提示(A49/A50)、多库与策略(A51/A52)、HF 清单(A53)、镜像回落(A54)、全盘零拷贝(A55)、鉴权头(A56) |
 | §9 阶段 0 真机探针 | 完成 | `docs/acceptance/evidence/T1/` |
 | §9 阶段 1 SDK | 完成 | AAR 发布为 GitHub Release 资产，消费方独立工程实测可编译引用 |
 | §9 阶段 2 中心 App | 完成 | 六页 + 后台服务；A05/A12/A19/A24–A26/A34 等 |
@@ -55,7 +55,12 @@
 | 界面边缘与品牌（PRD 未单列） | 完成 | 管理 App edge-to-edge + 品牌图标（beta.10） |
 | 应用内更新与主题（PRD 未单列） | 完成 | 管理 App 接入 ReleaseKite 做版本更新；界面支持 Light/Dark/跟随系统（A39/A40） |
 | 清单多源与切源（PRD 未单列，接入方 issue #4） | 完成 | `files[].urls` 有序多源，4xx/5xx/长度/摘要失败逐源切换，全失败聚合原因；contentId 不含 urls（A45–A47） |
-| 工程化（PRD 未单列） | 完成 | `.github/workflows/ci.yml`（check + API 基线 + 冒烟）与 `release.yml`（`v*` tag → Release 资产 + `SHA256SUMS`）；`v0.1.0-beta.7` 与 `v0.1.0-beta.10` 已自动发布 |
+| 工程化（PRD 未单列） | 完成 | `.github/workflows/ci.yml`（check + API 基线 + 消费方工程编译）与 `release.yml`（`v*` tag → Release 资产 + `SHA256SUMS`）；`v0.1.0-beta.7` 起每个 tag 自动发布，最新 `v0.1.0-beta.15` |
+| HF 清单生成（接入方诉求） | 完成 | `scripts/gen_hf_manifest.py`：LFS 用 `lfs.oid` 作 SHA-256（不下载）、`urls` 带 HF + hf-mirror；`HfManifestParityTest` 与 Kotlin `contentId` 对拍（A53） |
+| 镜像回落（接入方诉求） | 完成 | `models.policy.json` 的 `mirrors`/`preferMirror`；4xx 立即切、5xx 退避、长度/摘要不符丢弃该源，全失败聚合原因（A54） |
+| 鉴权头（接入方诉求） | 完成 | `ModelSource(headers=…)` 支持 `Authorization: Bearer`，不写清单/日志（A56） |
+| 全盘权限零拷贝（可选） | 完成（默认关闭） | `open(..., allowAllFilesPath=true)` + `MANAGE_EXTERNAL_STORAGE` 时 `nativePath()` 给真实路径、`cache()` 不复制；映射有 5 个 JVM 用例（A55 只覆盖回落，见限制 28） |
+| 开源许可 | 完成 | MIT（GitHub 识别），`THIRD_PARTY_NOTICES.md` 列运行时与构建期依赖 |
 
 ## 二、替代口径（必须知道）
 
@@ -67,6 +72,8 @@
 4. **A17 的导入源**：共享目录 + `AppPrivate` 两条都测了（A17/A32），但私有源是夹具自己造的目录，不是真实业务 App 的历史文件。
 5. **A20 的签名数量**：四个测试签名（管理 App + 三夹具，`6d80e5e4/0dcab51c/7c56155a/4cd947a5`），不是业务正式签名。
 6. **A10 低磁盘、A13 删除期 I/O、A15 拔卡/不支持提供方**：本机无法构造，按 m00818 授权降级并在证据里标注。
+7. **A54 的镜像**：用本机 mock 的 `/mirror` 前缀模拟镜像，不是真实 hf-mirror；真实 hf-mirror 目前对 HF 是 308 跳回上游，接进来也只证明「可配置」，不证明加速。
+8. **A55 的全盘权限**：测试机 MIUI 丢弃 `appops set MANAGE_EXTERNAL_STORAGE allow`，只验了未授权回落；真实路径分支需按 `docs/all_files_permission.md` 手动授权后确认。
 
 ## 三、要补齐才能叫「PRD 完成」
 
@@ -78,6 +85,8 @@
 4. **业务正式签名上的 A20 回归**（阶段 4 入场条件）。
 5. **遥测上报端**（§7.2 服务端聚合，PRD 未给协议，本期内置为本地缓冲）。
 6. **云盘/虚拟提供方单文件导入**（§2.1，产品已决定搁置）。
+7. **多 ROM 的全盘权限验证**（MIUI 之外至少再一台 AOSP/ColorOS），以及授权后零拷贝的真机证据。
+8. **真实镜像加速的选型**（hf-mirror 当下不是缓存副本；要么自建对象存储，要么等镜像服务变化）。
 
 ## 四、结论
 
@@ -85,17 +94,21 @@
 - 作为**PRD 全量完成**：还差阶段 3/4、业务正式签名回归、遥测上报端，以及 §9.1 的 4 项外部输入；这些都不由我们单方面决定。
 - 不存在「已完成但无证据」的条目：每条标注完成的都有 `docs/acceptance/evidence/` 下的记录。
 
-## 五、beta.7 的增量（相对 beta.6）
+## 五、增量（beta.7 → beta.15）
 
-- **CI**：`.github/workflows/ci.yml` —— push/PR 触发 `./gradlew check`、AAR 构建 + `verify_public_api.py` 基线、debug APK 冒烟；run `46164071577` 绿。
-- **自动发布**：`.github/workflows/release.yml` —— 推 `v*` tag 生成一次性 CI 签名、打包 AAR/core jar/管理 App APK、校验 `versionName` 与签名后发 GitHub Release；`v0.1.0-beta.7` 实测通过（run `46164562878`），资产 `modelshelf-sdk-0.1.0-beta.7.aar`、`modelshelf-core-0.1.0-beta.7.jar`、`modelshelf-manager-0.1.0-beta.7.apk`、`SHA256SUMS`，下载后逐条校验 OK。
-- **消费方验证**：独立工程（AGP 9.5.2 / compileSdk 37.1 / JDK 21）引用 Release 资产，`assembleDebug` 通过；AGP 9 需在根 `buildscript` 提升 Kotlin 插件到 2.4.21（README 已写）。
-- **A38**：默认缓存判定（>64 MiB 且空间够才开、小模型不复制、239 MB 首次复制后复用），A33/A36 回归通过。
-- 验收：完整回归 **36/36**（A01–A20、A22–A37，`/tmp/regress8.log`），A38 之后新增并单独通过。
+- **beta.7**：CI 与 tag 自动发布落地；消费方独立工程验证 AAR 可编译引用。
+- **beta.8**：ReleaseKite 应用内更新 + 主题三态（A39/A40）；六页 Native 风格重构；品牌图标。
+- **beta.9**：edge-to-edge 修状态栏、深色色带；仓库瘦身脚本（4.0 G → 32 M）。
+- **beta.10**：原生句柄 `nativeFd/nativePath/nativeStream`、`openFile`、`ensure(onProgress)`、缓存按文件取；A41–A44。
+- **beta.11**：`files[].urls` 有序多源切源（A45–A47）。
+- **beta.12**：`Auto` 无持久授权时显式 `AUTH_REQUIRED`，不再静默落私有（A48）。
+- **beta.13**：多库注册表 + `models.policy.json`（A49–A52）。
+- **beta.14**：稳定发布签名（项目专用 release 钥匙 + CI Secrets），应用内更新从此可覆盖安装。
+- **beta.15**：HF 清单生成器（A53）、镜像回落（A54）、鉴权头（A56）、全盘零拷贝（A55，默认关闭）。
 
-- **A45–A47**：主源 404 / 摘要不符 / 全失败三条切源路径；`urls` 不改变 `packageDigest`。
+## 六、编号说明：A21 跳号
 
-## beta.13 增量
-
-- 多库注册表（多个共享目录切换、移除）与共享模型策略 `models.policy.json`（SDK 只读、不强制）。
-- 验收用例增至 51 条（A01–A20、A22–A52），A49–A52 已有真机证据。
+验收编号从 A01 顺序排到 A20 之后，锁语义的补充用例直接用了 A22。**A21 从未定义过**，
+既不是失败也不是待补；`docs/acceptance/evidence/` 里不存在 A21 目录，`run_case.py --list`
+也不会列出它。保留空号而不是回填，是为了让历史证据与文档里的编号对得上——回填会让
+A22 之后所有引用错位。
