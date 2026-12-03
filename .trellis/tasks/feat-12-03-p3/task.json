@@ -1,6 +1,6 @@
 {
   "title": "P3：镜像偏好与鉴权头接入下载",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
