@@ -311,6 +311,44 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    /** P4：全盘权限零拷贝读取。realPath 可用时读真实路径，否则回落经流读取。 */
+    fun allFilesProbe() {
+        scope.io {
+            val saved = prefs.getString(KEY_TREE, null)
+            val selection: StorageSelection =
+                if (saved.isNullOrBlank()) StorageSelection.Auto else StorageSelection.SharedTree(saved)
+            when (val opened = ModelLibrarySdk.open(this@FixtureActivity, selection, false, false, true)) {
+                is LibraryOpen.Rejected -> log("allFiles open=REJECTED code=${opened.error.code}")
+                is LibraryOpen.RequiresConfirmation -> log("allFiles open=REQUIRES_CONFIRM")
+                is LibraryOpen.Ready -> {
+                    library = opened.library
+                    val lib = opened.library
+                    try {
+                        val ref = ModelRef("smoke-tiny", 1, SMOKE_DIGEST)
+                        val handle = lib.openModel(ref)
+                        handle.use {
+                            val path = runCatching { it.nativePath() }.getOrNull()
+                            val read = runCatching {
+                                val bytes = it.nativeStream().use { stream -> stream.read(ByteArray(1024 * 1024)) }
+                                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                                val probe = it.nativeStream().use { stream ->
+                                    val buffer = ByteArray(1024 * 1024)
+                                    val n = stream.read(buffer)
+                                    if (n > 0) digest.update(buffer, 0, n)
+                                    n
+                                }
+                                "$bytes/$probe"
+                            }.getOrElse { error -> "ERR:${error.javaClass.simpleName}" }
+                            log("allFiles path=${path ?: "unavailable"} read=$read size=${it.sizeBytes}")
+                        }
+                    } finally {
+                        lib.close()
+                    }
+                }
+            }
+        }
+    }
+
     private fun ensure(modelKey: String, control: TransferControl? = null) {
         val lib = library ?: return log("ensure skipped: 库未打开")
         scope.io {
@@ -889,6 +927,7 @@ open class FixtureActivity : ComponentActivity() {
                 Button(onClick = { ensure("smoke-tiny") }, modifier = Modifier.weight(1f)) { Text("下载小包") }
                 Button(onClick = ::ensureWithAuth, modifier = Modifier.weight(1f)) { Text("鉴权下载") }
                 Button(onClick = ::ensureBareV2, modifier = Modifier.weight(1f)) { Text("裸下载") }
+                Button(onClick = ::allFilesProbe, modifier = Modifier.weight(1f)) { Text("全盘路径读小包") }
                 Button(onClick = { ensureMultiSource() }, modifier = Modifier.weight(1f)) { Text("多源下载") }
                 Button(onClick = { ensure("embedding-large-v2") }, modifier = Modifier.weight(1f)) { Text("下 v2") }
             }

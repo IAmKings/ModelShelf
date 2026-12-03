@@ -3,10 +3,12 @@ package com.modelshelf.sdk.internal.store
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.os.StatFs
 import android.provider.DocumentsContract
+import com.modelshelf.core.AllFilesPath
 import com.modelshelf.core.LibraryError
 import com.modelshelf.core.ErrorCode
 import com.modelshelf.core.LibraryException
@@ -26,6 +28,8 @@ import java.io.OutputStream
 class SafPathStore(
     context: Context,
     private val treeUri: Uri,
+    /** 仅在调用方显式开启且已拿到 MANAGE_EXTERNAL_STORAGE 时才为 true（P4）。 */
+    private val allowAllFilesPath: Boolean = false,
 ) : PathStore {
 
     private val resolver: ContentResolver = context.contentResolver
@@ -65,6 +69,20 @@ class SafPathStore(
             }
         } ?: throw LibraryException(LibraryError.of(ErrorCode.DIRECTORY_UNAVAILABLE, "无法读取目录：$dir"))
         return result
+    }
+
+    /**
+     * `primary:` 树的 docId → 共享存储里的真实路径（A55）。
+     *
+     * 只做三件事：映射、canonical 前缀校验、`canRead()` 实测。任何一步不成立就返回 null，
+     * 让调用方回落到 fd/stream 或 cache——「以为能读、其实读到别的目录」比读不到更危险。
+     */
+    override fun realPath(path: String): String? {
+        if (!allowAllFilesPath) return null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) return null
+        val relativeRoot = AllFilesPath.relativeRootOf(rootDocId) ?: return null
+        val resolved = AllFilesPath.resolve(relativeRoot, path, Environment.getExternalStorageDirectory())
+        return resolved?.absolutePath
     }
 
     override fun stat(path: String): PathStore.Entry? {

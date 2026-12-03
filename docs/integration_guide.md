@@ -306,3 +306,14 @@ python3 scripts/gen_hf_manifest.py \
 - **鉴权头**：`ModelSource(manifestUrl, expectedDigest, headers)`；`headers` 只用于 HTTP 请求，
   不进清单、不进日志、不写盘。适合 HF token、私有 CDN 的 Bearer。
 - 进度回调的 `TransferProgress.sourceIndex/sourceCount` 可用于显示「源 2/3」。
+
+## 16. 全盘权限零拷贝（可选）
+
+`ModelLibrarySdk.open(..., allowAllFilesPath = true)` 且接入方已拿到 `MANAGE_EXTERNAL_STORAGE` 时：
+
+- `nativePath()` 直接返回 `/storage/emulated/0/...` 的真实路径；`openModel/openFile` 的句柄优先用它。
+- `cache(ref)` 不再复制：返回包目录本身（`file(rel)` 仍能拼出 `payload/…`）。
+- 没有权限时行为与以前完全一致（`nativePath()` 走 `IO_ERROR` 提示改用 `nativeFd()`，`cache()` 正常复制）。
+
+约束：SDK 只探测、不申请权限；`primary:` 之外的卷（SD 卡/OTG）本期不映射；`Android/data` 下拒绝直读；
+真实路径是否可用以 `canonical` 边界 + `canRead()` 实测为准。映射规则有 JVM 单测（`AllFilesPathTest`）。

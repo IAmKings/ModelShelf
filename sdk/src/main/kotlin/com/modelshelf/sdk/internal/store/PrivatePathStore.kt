@@ -102,6 +102,8 @@ class PrivatePathStore(root: File) : PathStore {
         return file.deleteRecursively()
     }
 
+    override fun realPath(path: String): String = File(rootDir, path).absolutePath
+
     override fun availableBytes(): Long? = rootDir.usableSpace.takeIf { it > 0 }
 
     override fun close() = Unit

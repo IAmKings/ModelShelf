@@ -30,9 +30,10 @@ internal object LibraryOpener {
         selection: StorageSelection,
         confirmForeign: Boolean = false,
         confirmIdentity: Boolean = false,
+        allowAllFilesPath: Boolean = false,
     ): LibraryOpen {
         val store = try {
-            createStore(context, selection)
+            createStore(context, selection, allowAllFilesPath)
         } catch (rejected: Rejection) {
             return LibraryOpen.Rejected(rejected.status, rejected.error)
         }
@@ -66,12 +67,16 @@ internal object LibraryOpener {
         }
     }
 
-    private fun createStore(context: Context, selection: StorageSelection): PathStore = when (selection) {
+    private fun createStore(
+        context: Context,
+        selection: StorageSelection,
+        allowAllFilesPath: Boolean,
+    ): PathStore = when (selection) {
         is StorageSelection.AppPrivate -> privateStore(context)
 
         is StorageSelection.SharedTree -> {
             requirePersistedGrant(context, selection.treeUri)
-            SafPathStore(context, android.net.Uri.parse(selection.treeUri))
+            SafPathStore(context, android.net.Uri.parse(selection.treeUri), allowAllFilesPath)
         }
 
         StorageSelection.Auto -> {
@@ -79,7 +84,7 @@ internal object LibraryOpener {
             // 不能静默落到 App 私有目录——那会让「共享」变成一句谎话（AGENTS「不做静默降级」）。
             val granted = context.contentResolver.persistedUriPermissions.firstOrNull { it.isWritePermission }
             if (granted != null) {
-                SafPathStore(context, granted.uri)
+                SafPathStore(context, granted.uri, allowAllFilesPath)
             } else {
                 throw Rejection(
                     StorageStatus.AUTH_REQUIRED,

@@ -250,6 +250,16 @@ internal class SafeModelLibrary(
         val manifestJson = JsonDocuments.read(store, LibraryLayout.packageManifest(ref.packageDigest))
             ?: return@withIo CacheResult.Failed(LibraryError.of(ErrorCode.MODEL_MISSING, "缺少清单"))
         val manifest = ManifestCodec.parse(manifestJson)
+        // 全盘权限下能直接读共享实体，复制就是纯浪费：返回包目录本身，`file()` 仍可拼出 payload/…
+        val payloadDir = LibraryLayout.packagePayload(ref.packageDigest)
+        val realRoot = store.realPath(payloadDir)
+        if (realRoot != null) {
+            return@withIo CacheResult.Ready(
+                path = LibraryLayout.packageDir(ref.packageDigest),
+                bytes = manifest.totalBytes,
+                reused = true,
+            )
+        }
         ModelCache(store, context).ensure(ref, manifest, policy)
     }
 
@@ -304,7 +314,11 @@ internal class SafeModelLibrary(
             ?: throw LibraryException(LibraryError.of(ErrorCode.BUSY, "包正在被写入或删除"))
         try {
             val pfd = store.openFileDescriptor(LibraryLayout.packageEntry(ref.packageDigest, manifest.entry), "r")
-            Handle(store, ref, manifest.entry, manifest.entryFile, LibraryLayout.packageEntry(ref.packageDigest, manifest.entry), pfd, handle)
+            Handle(
+                store, ref, manifest.entry, manifest.entryFile,
+                LibraryLayout.packageEntry(ref.packageDigest, manifest.entry), pfd, handle,
+                realPath = store.realPath(LibraryLayout.packageEntry(ref.packageDigest, manifest.entry)),
+            )
         } catch (error: Exception) {
             handle.close()
             throw error
@@ -326,7 +340,11 @@ internal class SafeModelLibrary(
             ?: throw LibraryException(LibraryError.of(ErrorCode.BUSY, "包正在被写入或删除"))
         try {
             val pfd = store.openFileDescriptor(LibraryLayout.packageEntry(ref.packageDigest, file.path), "r")
-            Handle(store, ref, file.path, file, LibraryLayout.packageEntry(ref.packageDigest, file.path), pfd, handle)
+            Handle(
+                store, ref, file.path, file,
+                LibraryLayout.packageEntry(ref.packageDigest, file.path), pfd, handle,
+                realPath = store.realPath(LibraryLayout.packageEntry(ref.packageDigest, file.path)),
+            )
         } catch (error: Exception) {
             handle.close()
             throw error
@@ -735,18 +753,29 @@ internal class SafeModelLibrary(
         override val entry: String,
         file: ModelFile,
         private val path: String,
-        pfd: android.os.ParcelFileDescriptor,
+        pfd: android.os.ParcelFileDescriptor?,
         private val lock: LockHandle,
+        private val realPath: String? = null,
     ) : ModelHandle {
         override val sizeBytes: Long = file.size
         override val sha256: String = file.sha256
-        override val fileDescriptor: FileDescriptor = pfd.fileDescriptor
-        private val descriptor: android.os.ParcelFileDescriptor = pfd
+        private val realInput: java.io.FileInputStream? =
+            realPath?.let { runCatching { java.io.FileInputStream(it) }.getOrNull() }
+        override val fileDescriptor: FileDescriptor =
+            realInput?.fd ?: pfd?.fileDescriptor ?: throw LibraryException(
+                LibraryError.of(ErrorCode.IO_ERROR, "句柄没有可用的文件描述符"),
+            )
+        private val descriptor: android.os.ParcelFileDescriptor? = pfd
         private val nativeDescriptors = mutableListOf<android.os.ParcelFileDescriptor>()
         private var closed = false
 
         override fun nativeFd(): Int {
             check(!closed) { "句柄已关闭" }
+            realInput?.let { input ->
+                val dup = android.os.ParcelFileDescriptor.dup(input.fd)
+                synchronized(nativeDescriptors) { nativeDescriptors.add(dup) }
+                return dup.fd
+            }
             // 新开一个只读描述符：dup() 会共享文件偏移，而原生 loader 需要「从头读」，
             // 所以要的是独立打开描述，不是同一描述的复制。
             val pfd = store.openFileDescriptor(path, "r")
@@ -755,10 +784,11 @@ internal class SafeModelLibrary(
             return pfd.fd
         }
 
-        override fun nativeStream(): java.io.InputStream = store.openInput(path)
+        override fun nativeStream(): java.io.InputStream = realInput ?: store.openInput(path)
 
         override fun nativePath(): String {
             check(!closed) { "句柄已关闭" }
+            realPath?.let { return it }
             val fd = nativeFd()
             val resolved = "/proc/self/fd/$fd"
             // 有些提供方（SAF/FUSE）不允许应用重开自己的 /proc/self/fd，
@@ -785,7 +815,8 @@ internal class SafeModelLibrary(
                 nativeDescriptors.forEach { runCatching { it.close() } }
                 nativeDescriptors.clear()
             }
-            runCatching { descriptor.close() }
+            runCatching { realInput?.close() }
+            runCatching { descriptor?.close() }
             lock.close()
         }
     }

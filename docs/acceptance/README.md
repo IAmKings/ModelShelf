@@ -132,3 +132,8 @@ python3 scripts/acceptance/run_case.py A02
   普通下载路径（那条路径在本轮鉴权开关期间本来就会被 index 挡住）。
 - 已知限制 27：A54 的「镜像」是 mock 的 `/mirror/` 前缀，不是真实 hf-mirror 域名；HF 真实链路的
   可达性由 A53 的 curl 证据与本机联网测试覆盖，未纳入自动化。
+
+- A55：未授权全盘权限时 `nativePath()` 返回不可用、但读 65536 字节成功；授权分支由 `AllFilesPathTest`
+  的 5 个 JVM 用例覆盖（可读文件、越界、Android/data、不存在、相对根解析）。
+- 已知限制 28：测试机 MIUI 拒绝 `adb shell appops set MANAGE_EXTERNAL_STORAGE allow`（读回仍是
+  `default; rejectTime=…`），因此「真实路径」在真机上无法授权验证，只验了回落；映射与边界走单测。

@@ -141,3 +141,13 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 - 行为：4xx（429 除外）不重试直接切源；长度/摘要不符丢弃该源；全失败聚合 `TRANSFER_FAILED`。
 - `SafPathStore` 对「目录被外部删除」的查询异常（`IllegalArgumentException: Missing file for ...`）
   统一视为不存在，不再让会话崩掉（`A54` 踩到）。
+
+## P4 增量：全盘权限零拷贝（默认关闭）
+
+- `ModelLibrarySdk.open(context, selection, confirmForeign, confirmIdentity, allowAllFilesPath = false)`。
+- `ModelHandle.nativePath()` 在 `allowAllFilesPath` 且系统已授权时返回真实绝对路径；否则仍可能抛
+  `IO_ERROR`（提示改用 `nativeFd()`）。
+- `ModelLibrary.cache()` 在真实路径可用时返回 `CacheResult.Ready(path = 包目录, reused = true)`，
+  不再复制；`Ready.file(rel)` 语义不变（`path/payload/rel`）。
+- `core.AllFilesPath`：`relativeRootOf(treeDocId)` 与 `resolve(relativeRoot, path, base)`，纯函数，
+  拒绝越界与 `Android/data`。

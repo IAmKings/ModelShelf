@@ -692,7 +692,9 @@ public final com.modelshelf.core.VerifyResult$Invalid copy(com.modelshelf.core.M
 public final com.modelshelf.core.VerifyResult$Valid copy(com.modelshelf.core.ModelRef, long, int);
 public final com.modelshelf.sdk.LegacySource$AppPrivate copy(java.lang.String);
 public final com.modelshelf.sdk.LegacySource$SharedTree copy(java.lang.String);
+public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection);
 public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean);
+public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean, boolean);
 public final com.modelshelf.sdk.LibraryOpen$Ready copy(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus);
 public final com.modelshelf.sdk.LibraryOpen$Rejected copy(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
 public final com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
@@ -1237,7 +1239,7 @@ public static com.modelshelf.core.VerifyResult$Invalid copy$default(com.modelshe
 public static com.modelshelf.core.VerifyResult$Valid copy$default(com.modelshelf.core.VerifyResult$Valid, com.modelshelf.core.ModelRef, long, int, int, java.lang.Object);
 public static com.modelshelf.sdk.LegacySource$AppPrivate copy$default(com.modelshelf.sdk.LegacySource$AppPrivate, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.sdk.LegacySource$SharedTree copy$default(com.modelshelf.sdk.LegacySource$SharedTree, java.lang.String, int, java.lang.Object);
-public static com.modelshelf.sdk.LibraryOpen open$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryOpen open$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Ready copy$default(com.modelshelf.sdk.LibraryOpen$Ready, com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Rejected copy$default(com.modelshelf.sdk.LibraryOpen$Rejected, com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy$default(com.modelshelf.sdk.LibraryOpen$RequiresConfirmation, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);

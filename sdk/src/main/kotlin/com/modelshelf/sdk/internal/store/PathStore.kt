@@ -54,6 +54,12 @@ interface PathStore {
     fun deleteTree(path: String): Boolean
 
     /** 剩余可用字节；拿不到时返回 null（绝不编造 0 或无穷大）。 */
+    /**
+     * 全盘权限下可直接给出真实文件路径；没有该能力时返回 null。
+     * 调用方必须把它当作「可能为空」的能力，而不是主路径。
+     */
+    fun realPath(path: String): String? = null
+
     fun availableBytes(): Long?
 
     fun close()

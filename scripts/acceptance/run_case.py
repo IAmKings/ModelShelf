@@ -1861,6 +1861,46 @@ def a44():
     return c.finish()
 
 
+@case
+def a55() -> None:
+    """全盘权限零拷贝：有权限给真实路径，撤销后回落流读取。"""
+    c = Case("A55", "全盘权限真实路径与回落")
+    server_fault("none")
+    opened = start_fixture(PKG_A, "夹具 A")
+    if "kind=SHARED_TREE" not in opened:
+        opened = grant_shared()
+    c.check("夹具 A 绑定共享目录", "kind=SHARED_TREE" in opened, opened)
+
+    tap("下载小包")
+    ready = wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90)
+    c.check("小包就绪", ready is not None, ready or "")
+
+    # 未授权时：没有真实路径，但仍然能读（fd/stream 回落）
+    mark = mark_log("FIXTURE")
+    tap("全盘路径读小包")
+    denied = wait_new_log("FIXTURE", "allFiles path=", mark, 60)
+    c.check("未授权时不返回真实路径", "path=unavailable" in (denied or ""), denied or "")
+    c.check("未授权时仍能读 65536 字节", "read=65536/65536" in (denied or ""), denied or "")
+
+    # 尝试授权：MIUI 会拒绝 shell 的 appops 写入，能授权才验真实路径
+    shell(f"appops set {PKG_A} MANAGE_EXTERNAL_STORAGE allow")
+    allow_state = shell(f"appops get {PKG_A} MANAGE_EXTERNAL_STORAGE")
+    if "allow" in allow_state:
+        mark = mark_log("FIXTURE")
+        tap("全盘路径读小包")
+        granted = wait_new_log("FIXTURE", "allFiles path=/storage/emulated/0", mark, 60)
+        c.check(
+            "授权后给出真实路径",
+            f"path={SHARED}/packages/{DIGEST_SMOKE}/payload/weights.bin" in (granted or ""),
+            granted or "",
+        )
+        c.check("真实路径读满 65536 字节", "read=65536/65536" in (granted or ""), granted or "")
+    else:
+        c.note("本机 MIUI 拒绝 shell 授予 MANAGE_EXTERNAL_STORAGE", allow_state.strip())
+
+    return c.finish()
+
+
 def _push_policy(models: dict) -> None:
     payload = {
         "schemaVersion": 1,

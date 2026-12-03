@@ -23,7 +23,37 @@ object ModelLibrarySdk {
     fun open(
         context: Context,
         selection: StorageSelection = StorageSelection.Auto,
-        confirmForeign: Boolean = false,
-        confirmIdentity: Boolean = false,
-    ): LibraryOpen = LibraryOpener.open(context.applicationContext, selection, confirmForeign, confirmIdentity)
+    ): LibraryOpen = open(context, selection, confirmForeign = false, confirmIdentity = false)
+
+    /** 与 [open] 二进制兼容的重载：旧 AAR 调用点不需要重新编译。 */
+    fun open(
+        context: Context,
+        selection: StorageSelection,
+        confirmForeign: Boolean,
+        confirmIdentity: Boolean,
+    ): LibraryOpen = open(
+        context,
+        selection,
+        confirmForeign,
+        confirmIdentity,
+        allowAllFilesPath = false,
+    )
+
+    /**
+     * 全盘权限零拷贝（P4）：只有显式开启且已拿到 `MANAGE_EXTERNAL_STORAGE` 才生效。
+     * 单独一个五参重载，避免改动旧签名的二进制形态（契约「只增不改」）。
+     */
+    fun open(
+        context: Context,
+        selection: StorageSelection,
+        confirmForeign: Boolean,
+        confirmIdentity: Boolean,
+        allowAllFilesPath: Boolean,
+    ): LibraryOpen = LibraryOpener.open(
+        context.applicationContext,
+        selection,
+        confirmForeign,
+        confirmIdentity,
+        allowAllFilesPath,
+    )
 }
