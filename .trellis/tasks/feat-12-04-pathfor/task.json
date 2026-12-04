@@ -1,6 +1,6 @@
 {
   "title": "给需要绝对路径的引擎提供 pathFor 与空间提示",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
