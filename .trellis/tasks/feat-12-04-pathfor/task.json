@@ -1,10 +1,10 @@
 {
   "title": "给需要绝对路径的引擎提供 pathFor 与空间提示",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "standard"
   },
   "description": "SDK 新增 pathFor/pathRequirement：有全盘权限走共享路径零拷贝，否则按需要的文件子集复制到 App 私有目录；空间不足返回结构化 NeedsSpace 而不是异常。配单测、验收用例与文档。"
