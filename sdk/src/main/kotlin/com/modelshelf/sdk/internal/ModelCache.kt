@@ -74,6 +74,78 @@ internal class ModelCache(
         }
     }
 
+
+    /** 指定子集是否已有完整、大小一致的副本。 */
+    fun isReady(ref: ModelRef, files: List<com.modelshelf.core.ModelFile>): Boolean {
+        val dir = File(root(), ref.packageDigest)
+        if (!File(dir, COMPLETE).isFile) return false
+        val state = runCatching { JSONObject(File(dir, STATE).readText()) }.getOrNull() ?: return false
+        if (state.optString("contentId") != ref.packageDigest) return false
+        if (state.optString("subset") != subsetKey(files)) return false
+        return files.all { payloadOf(dir, it.path).length() == it.size }
+    }
+
+    /**
+     * 只复制调用方需要的文件子集，用于「引擎只吃绝对路径」的场景。
+     * [policy] 的 maxBytes 仍生效：复制前先按 LRU 淘汰其它条目。
+     */
+    fun ensureSubset(
+        ref: ModelRef,
+        files: List<com.modelshelf.core.ModelFile>,
+        policy: CachePolicy,
+        onProgress: ((Long, Long) -> Unit)? = null,
+    ): CacheResult {
+        if (!policy.enabled) return CacheResult.Disabled
+        val total = files.sumOf { it.size }
+        return try {
+            val dir = File(root(), ref.packageDigest)
+            val state = File(dir, STATE)
+            val complete = File(dir, COMPLETE)
+            if (isReady(ref, files)) {
+                touch(state)
+                return CacheResult.Ready(dir.absolutePath, total, reused = true)
+            }
+            evictOthers(ref.packageDigest, policy)
+            dir.deleteRecursively()
+            val payload = File(dir, PAYLOAD).apply { mkdirs() }
+            var copied = 0L
+            files.forEach { file ->
+                val target = File(payload, file.path)
+                target.parentFile?.mkdirs()
+                store.openInput(LibraryLayout.packageEntry(ref.packageDigest, file.path)).use { input ->
+                    target.outputStream().use { output ->
+                        val buffer = ByteArray(128 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                            copied += read
+                            onProgress?.invoke(copied, total)
+                        }
+                    }
+                }
+                if (target.length() != file.size) {
+                    throw IllegalStateException("缓存复制后大小不符：${file.path}")
+                }
+            }
+            val stateJson = JSONObject()
+                .put("schemaVersion", 1)
+                .put("contentId", ref.packageDigest)
+                .put("subset", subsetKey(files))
+                .put("bytes", total)
+                .put("files", files.size)
+                .put("lastUsedAtMillis", System.currentTimeMillis())
+            state.writeText(stateJson.toString())
+            complete.writeText("1")
+            CacheResult.Ready(dir.absolutePath, total, reused = false)
+        } catch (error: Exception) {
+            CacheResult.Failed(LibraryError.of(ErrorCode.IO_ERROR, "写缓存失败：${error.message}", error))
+        }
+    }
+
+    private fun subsetKey(files: List<com.modelshelf.core.ModelFile>): String =
+        files.map { it.path }.sorted().joinToString("|")
+
     /** 清掉不再对应任何已发布包的缓存条目（包被删后调用）。 */
     fun purgeOrphans(liveDigests: Set<String>): Long {
         var freed = 0L

@@ -28,6 +28,8 @@ import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageDetails
 import com.modelshelf.core.PackageManifest
 import com.modelshelf.core.PackageState
+import com.modelshelf.core.PathRequirement
+import com.modelshelf.core.PathResult
 import com.modelshelf.core.SdkContract
 import com.modelshelf.core.StorageKind
 import com.modelshelf.core.StorageLocation
@@ -45,9 +47,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.FileDescriptor
+
+/** 复制时至少给用户留出的空间，避免把设备撑到 0。 */
+private const val MIN_SPARE_BYTES = 8L * 1024 * 1024
 
 /**
  * `ModelLibrary` 的实现。
@@ -261,6 +267,69 @@ internal class SafeModelLibrary(
             )
         }
         ModelCache(store, context).ensure(ref, manifest, policy)
+    }
+
+
+    override fun pathRequirement(ref: ModelRef, files: List<String>?): PathRequirement? = withIo {
+        val manifest = readManifestOrNull(ref.packageDigest) ?: return@withIo null
+        val selected = selectFiles(manifest, files) ?: return@withIo null
+        val bytes = selected.sumOf { it.size }
+        val first = selected.firstOrNull { it.path == manifest.entry } ?: selected.firstOrNull() ?: return@withIo null
+        val real = store.realPath(LibraryLayout.packageEntry(ref.packageDigest, first.path))
+        PathRequirement(
+            bytes = bytes,
+            files = selected.size,
+            allFilesAvailable = real != null,
+            cacheReady = ModelCache(store, context).isReady(ref, selected),
+        )
+    }
+
+    override fun pathFor(
+        ref: ModelRef,
+        files: List<String>?,
+        onProgress: ((Long, Long) -> Unit)?,
+    ): PathResult = withIo {
+        val manifest = readManifestOrNull(ref.packageDigest)
+            ?: return@withIo PathResult.Unavailable(LibraryError.of(ErrorCode.MODEL_MISSING, "清单缺失：$ref"))
+        val selected = selectFiles(manifest, files)
+            ?: return@withIo PathResult.Unavailable(LibraryError.of(ErrorCode.IO_ERROR, "清单里没有请求的文件：$files"))
+        if (query(ref) !is PackageState.Ready) {
+            return@withIo PathResult.Unavailable(LibraryError.of(ErrorCode.MODEL_MISSING, "包未就绪：$ref"))
+        }
+        val total = selected.sumOf { it.size }
+        // 默认把清单的 entry 放在前面：调用方通常要的就是入口文件，而不是字典序第一个。
+        val first = selected.firstOrNull { it.path == manifest.entry } ?: selected.first()
+        // 1) 有全盘权限：直接给共享实体的绝对路径，零拷贝。
+        val shared = store.realPath(LibraryLayout.packageEntry(ref.packageDigest, first.path))
+        if (shared != null) return@withIo PathResult.Shared(shared, total)
+
+        // 2) 没有全盘权限：复制到 App 私有目录，先算空间再说。
+        val available = context.filesDir.usableSpace
+        if (available in 1 until total + MIN_SPARE_BYTES) {
+            return@withIo PathResult.NeedsSpace(total, available)
+        }
+        val policy = CachePolicy(
+            enabled = true,
+            maxBytes = maxOf(total * 2, 64L * 1024 * 1024),
+            ttlMillis = 7L * 24 * 60 * 60 * 1000,
+        )
+        when (val result = ModelCache(store, context).ensureSubset(ref, selected, policy, onProgress)) {
+            is CacheResult.Ready -> PathResult.Copied(
+                path = File(File(result.path, "payload"), first.path).absolutePath,
+                bytes = result.bytes,
+                reused = result.reused,
+            )
+            is CacheResult.Failed -> PathResult.Unavailable(result.error)
+            CacheResult.Disabled -> PathResult.Disabled("缓存被禁用，无法提供私有路径")
+        }
+    }
+
+    /** 取调用方点名的文件；`null` 表示整包，未知路径返回 null。 */
+    private fun selectFiles(manifest: PackageManifest, files: List<String>?): List<ModelFile>? {
+        if (files.isNullOrEmpty()) return manifest.files
+        val wanted = files.toSet()
+        val selected = manifest.files.filter { it.path in wanted }
+        return if (selected.size == wanted.size) selected else null
     }
 
     override suspend fun import(

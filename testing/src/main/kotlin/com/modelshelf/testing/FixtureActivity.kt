@@ -37,6 +37,7 @@ import com.modelshelf.core.DeleteResult
 import com.modelshelf.core.EnsureResult
 import com.modelshelf.core.ImportResult
 import com.modelshelf.core.ModelRef
+import com.modelshelf.core.PathResult
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageState
 import com.modelshelf.core.StorageSelection
@@ -308,6 +309,51 @@ open class FixtureActivity : ComponentActivity() {
                         "message=${result.error.message.replace('\n', '｜')}",
                 )
             }
+        }
+    }
+
+
+    /** 路径型引擎：有全盘权限走共享路径，否则复制子集；顺带验证未知文件名的报错。 */
+    fun pathProbe() {
+        val lib = library ?: return log("pathFor result=NO_LIBRARY")
+        scope.io {
+            val ref = ModelRef("smoke-tiny", 1, SMOKE_DIGEST)
+            val requirement = runCatching { lib.pathRequirement(ref) }.getOrNull()
+            log(
+                "pathReq bytes=${requirement?.bytes} files=${requirement?.files} " +
+                    "allFiles=${requirement?.allFilesAvailable} cacheReady=${requirement?.cacheReady} " +
+                    "wouldCopy=${requirement?.wouldCopy}",
+            )
+            when (val result = lib.pathFor(ref)) {
+                is PathResult.Shared -> log("pathFor result=Shared path=${result.path} bytes=${result.bytes}")
+                is PathResult.Copied -> {
+                    val file = java.io.File(result.path)
+                    val digest = java.security.MessageDigest.getInstance("SHA-256")
+                    val read = runCatching {
+                        file.inputStream().use { stream ->
+                            val buffer = ByteArray(1024 * 1024)
+                            val n = stream.read(buffer)
+                            if (n > 0) digest.update(buffer, 0, n)
+                            n
+                        }
+                    }.getOrElse { -1 }
+                    val hex = digest.digest().take(8).joinToString("") { "%02x".format(it) }
+                    log(
+                        "pathFor result=Copied path=${result.path} bytes=${result.bytes} reused=${result.reused} " +
+                            "fileBytes=${file.length()} readBytes=$read digest1M=$hex",
+                    )
+                }
+                is PathResult.NeedsSpace -> log(
+                    "pathFor result=NeedsSpace required=${result.requiredBytes} available=${result.availableBytes}",
+                )
+                is PathResult.Unavailable -> log("pathFor result=Unavailable code=${result.error.code}")
+                is PathResult.Disabled -> log("pathFor result=Disabled reason=${result.reason}")
+            }
+            val bad = lib.pathFor(ref, listOf("nope.bin"))
+            log(
+                "pathForBad result=${bad::class.simpleName} " +
+                    "code=${(bad as? PathResult.Unavailable)?.error?.code}",
+            )
         }
     }
 
@@ -964,6 +1010,7 @@ open class FixtureActivity : ComponentActivity() {
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::readPolicy, modifier = Modifier.weight(1f)) { Text("读取策略") }
+                Button(onClick = ::pathProbe, modifier = Modifier.weight(1f)) { Text("路径复制") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = ::nativeFdProbe, modifier = Modifier.weight(1f)) { Text("原生路径") }

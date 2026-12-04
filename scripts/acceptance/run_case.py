@@ -2027,6 +2027,43 @@ def a56() -> None:
     return c.finish()
 
 
+
+@case
+def a57() -> None:
+    c = Case("A57", "路径型引擎：无全盘权限时按子集复制")
+    start_fixture(PKG_A, "夹具 A")
+    shell(f"run-as {PKG_A} rm -rf files/model-cache")
+    log_mark = mark_log("FIXTURE")
+    tap("下载小包", timeout=30)
+    wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", log_mark, timeout=120)
+    log_mark = mark_log("FIXTURE")
+    tap("路径复制", timeout=30)
+    copied = wait_new_log("FIXTURE", "pathFor result=Copied", log_mark, timeout=180)
+    c.check("需求预估不需要全盘权限", "allFiles=false" in copied or "allFiles=false" in wait_new_log("FIXTURE", "pathReq", log_mark, 30), copied)
+    c.check("复制到私有路径，返回 entry 文件", "bytes=66048" in copied and "weights.bin" in copied, copied)
+    c.check("能按路径读出内容", "fileBytes=65536" in copied and "readBytes=65536" in copied, copied)
+    c.check("首次复制命中 reused=false", "reused=false" in copied, copied)
+    log_mark = mark_log("FIXTURE")
+    tap("路径复制", timeout=30)
+    again = wait_new_log("FIXTURE", "pathFor result=Copied", log_mark, timeout=60)
+    c.check("第二次命中 reused=true", "reused=true" in again, again)
+    c.check("未知文件显式失败", "pathForBad result=Unavailable code=IO_ERROR" in wait_new_log("FIXTURE", "pathForBad", log_mark, 30), "pathForBad")
+    return c.finish()
+
+
+@case
+def a58() -> None:
+    c = Case("A58", "pathFor 对未知文件返回 Unavailable 而不是写半截")
+    start_fixture(PKG_A, "夹具 A")
+    log_mark = mark_log("FIXTURE")
+    tap("路径复制", timeout=30)
+    line = wait_new_log("FIXTURE", "pathForBad", log_mark, timeout=120)
+    c.check("未知文件返回 Unavailable", "result=Unavailable" in line, line)
+    c.check("错误码是 IO_ERROR", "code=IO_ERROR" in line, line)
+    c.check("没有伪造 Shared/Copied", "result=Shared" not in line and "result=Copied" not in line, line)
+    return c.finish()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("cases", nargs="*", help="用例编号，如 A02 A03")

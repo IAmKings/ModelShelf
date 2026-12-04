@@ -14,6 +14,8 @@ import com.modelshelf.core.ModelRef
 import com.modelshelf.core.ModelSource
 import com.modelshelf.core.PackageDetails
 import com.modelshelf.core.PackageState
+import com.modelshelf.core.PathRequirement
+import com.modelshelf.core.PathResult
 import com.modelshelf.core.ProbeInfo
 import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageStatus
@@ -85,6 +87,25 @@ interface ModelLibrary {
     fun cache(ref: ModelRef): CacheResult = CacheResult.Disabled
 
     fun cache(ref: ModelRef, policy: CachePolicy = CachePolicy.Disabled): CacheResult = CacheResult.Disabled
+
+    /**
+     * 预估「给引擎一个绝对路径」要付多少代价。放在用户点「加载模型」之前调用，
+     * 用来决定是否弹「需要复制 X MB」或「去授予全盘权限」。
+     */
+    fun pathRequirement(ref: ModelRef, files: List<String>? = null): PathRequirement? = null
+
+    /**
+     * 取一个可以直接喂给路径型引擎的绝对路径。
+     *
+     * - 有全盘访问权限：返回共享实体的路径，零拷贝；
+     * - 没有：按 [files] 子集（null 为整包）复制到本 App 私有目录，空间不足返回 `NeedsSpace`；
+     * - 阻塞操作，请在 IO 线程调用；[onProgress] 会收到（已复制字节，总字节）。
+     */
+    fun pathFor(
+        ref: ModelRef,
+        files: List<String>? = null,
+        onProgress: ((Long, Long) -> Unit)? = null,
+    ): PathResult = PathResult.Disabled("当前实现不支持路径访问")
 
     suspend fun import(
         ref: ModelRef,

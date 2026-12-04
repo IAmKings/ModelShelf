@@ -71,6 +71,13 @@
 == com.modelshelf.core.PackageState$Missing
 == com.modelshelf.core.PackageState$Partial
 == com.modelshelf.core.PackageState$Ready
+== com.modelshelf.core.PathRequirement
+== com.modelshelf.core.PathResult
+== com.modelshelf.core.PathResult$Copied
+== com.modelshelf.core.PathResult$Disabled
+== com.modelshelf.core.PathResult$NeedsSpace
+== com.modelshelf.core.PathResult$Shared
+== com.modelshelf.core.PathResult$Unavailable
 == com.modelshelf.core.ProbeInfo
 == com.modelshelf.core.QueuedDownload
 == com.modelshelf.core.RetryPolicy
@@ -157,6 +164,12 @@ public abstract kotlinx.coroutines.flow.Flow<com.modelshelf.core.PackageState> o
 public abstract long getSizeBytes();
 public abstract void close();
 public abstract void close();
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
@@ -329,6 +342,12 @@ public com.modelshelf.core.PackageState$Deleting(com.modelshelf.core.ModelRef);
 public com.modelshelf.core.PackageState$Missing(com.modelshelf.core.ModelRef);
 public com.modelshelf.core.PackageState$Partial(com.modelshelf.core.ModelRef, long, long);
 public com.modelshelf.core.PackageState$Ready(com.modelshelf.core.ModelRef, long, long);
+public com.modelshelf.core.PathRequirement(long, int, boolean, boolean);
+public com.modelshelf.core.PathResult$Copied(java.lang.String, long, boolean);
+public com.modelshelf.core.PathResult$Disabled(java.lang.String);
+public com.modelshelf.core.PathResult$NeedsSpace(long, long);
+public com.modelshelf.core.PathResult$Shared(java.lang.String, long);
+public com.modelshelf.core.PathResult$Unavailable(com.modelshelf.core.LibraryError);
 public com.modelshelf.core.ProbeInfo(java.lang.String, long, java.lang.String, int, java.util.List, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, java.lang.Long, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
 public com.modelshelf.core.ProbeInfo(java.lang.String, long, java.lang.String, int, java.util.List<java.lang.String>, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, java.lang.Long, java.lang.String);
 public com.modelshelf.core.QueuedDownload(com.modelshelf.core.ModelRef, java.lang.String, long, long);
@@ -410,9 +429,14 @@ public final boolean component11();
 public final boolean component2();
 public final boolean component3();
 public final boolean component3();
+public final boolean component3();
+public final boolean component3();
+public final boolean component4();
 public final boolean component4();
 public final boolean component9();
+public final boolean getAllFilesAvailable();
 public final boolean getAllowMeteredNetwork();
+public final boolean getCacheReady();
 public final boolean getDidSomething();
 public final boolean getEnabled();
 public final boolean getEnabled();
@@ -423,8 +447,10 @@ public final boolean getRequireChargingOnly();
 public final boolean getRetryable();
 public final boolean getRetryableByDefault();
 public final boolean getReused();
+public final boolean getReused();
 public final boolean getSeekable();
 public final boolean getValue();
+public final boolean getWouldCopy();
 public final boolean getWritable();
 public final boolean isFresh(long, long);
 public final boolean isLowerHex64(java.lang.String);
@@ -494,6 +520,12 @@ public final class com.modelshelf.core.PackageState$Deleting implements com.mode
 public final class com.modelshelf.core.PackageState$Missing implements com.modelshelf.core.PackageState {
 public final class com.modelshelf.core.PackageState$Partial implements com.modelshelf.core.PackageState {
 public final class com.modelshelf.core.PackageState$Ready implements com.modelshelf.core.PackageState {
+public final class com.modelshelf.core.PathRequirement {
+public final class com.modelshelf.core.PathResult$Copied implements com.modelshelf.core.PathResult {
+public final class com.modelshelf.core.PathResult$Disabled implements com.modelshelf.core.PathResult {
+public final class com.modelshelf.core.PathResult$NeedsSpace implements com.modelshelf.core.PathResult {
+public final class com.modelshelf.core.PathResult$Shared implements com.modelshelf.core.PathResult {
+public final class com.modelshelf.core.PathResult$Unavailable implements com.modelshelf.core.PathResult {
 public final class com.modelshelf.core.ProbeInfo {
 public final class com.modelshelf.core.QueuedDownload {
 public final class com.modelshelf.core.RetryPolicy {
@@ -592,6 +624,7 @@ public final com.modelshelf.core.JsonValue$Obj copy(java.util.Map<java.lang.Stri
 public final com.modelshelf.core.JsonValue$Obj of(kotlin.Pair<java.lang.String, ? extends com.modelshelf.core.JsonValue>...);
 public final com.modelshelf.core.JsonValue$Str copy(java.lang.String);
 public final com.modelshelf.core.LibraryError component1();
+public final com.modelshelf.core.LibraryError component1();
 public final com.modelshelf.core.LibraryError component2();
 public final com.modelshelf.core.LibraryError component2();
 public final com.modelshelf.core.LibraryError component2();
@@ -604,6 +637,7 @@ public final com.modelshelf.core.LibraryError component2();
 public final com.modelshelf.core.LibraryError copy(com.modelshelf.core.ErrorCode, java.lang.String, boolean, java.lang.Throwable);
 public final com.modelshelf.core.LibraryError errorOrNull(com.modelshelf.core.EngineVerdict, boolean);
 public final com.modelshelf.core.LibraryError errorOrNull(long, long);
+public final com.modelshelf.core.LibraryError getError();
 public final com.modelshelf.core.LibraryError getError();
 public final com.modelshelf.core.LibraryError getError();
 public final com.modelshelf.core.LibraryError getError();
@@ -668,6 +702,12 @@ public final com.modelshelf.core.PackageState$Deleting copy(com.modelshelf.core.
 public final com.modelshelf.core.PackageState$Missing copy(com.modelshelf.core.ModelRef);
 public final com.modelshelf.core.PackageState$Partial copy(com.modelshelf.core.ModelRef, long, long);
 public final com.modelshelf.core.PackageState$Ready copy(com.modelshelf.core.ModelRef, long, long);
+public final com.modelshelf.core.PathRequirement copy(long, int, boolean, boolean);
+public final com.modelshelf.core.PathResult$Copied copy(java.lang.String, long, boolean);
+public final com.modelshelf.core.PathResult$Disabled copy(java.lang.String);
+public final com.modelshelf.core.PathResult$NeedsSpace copy(long, long);
+public final com.modelshelf.core.PathResult$Shared copy(java.lang.String, long);
+public final com.modelshelf.core.PathResult$Unavailable copy(com.modelshelf.core.LibraryError);
 public final com.modelshelf.core.ProbeInfo component9();
 public final com.modelshelf.core.ProbeInfo copy(java.lang.String, long, java.lang.String, int, java.util.List<java.lang.String>, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, java.lang.Long, java.lang.String);
 public final com.modelshelf.core.ProbeInfo getProbe();
@@ -731,6 +771,7 @@ public final int component2();
 public final int component2();
 public final int component2();
 public final int component2();
+public final int component2();
 public final int component3();
 public final int component3();
 public final int component4();
@@ -744,6 +785,7 @@ public final int getApiLevel();
 public final int getCompatVersion();
 public final int getCompatVersion();
 public final int getCompletedDeletions();
+public final int getFiles();
 public final int getFilesChecked();
 public final int getLibrarySchemaVersion();
 public final int getMaxAttempts();
@@ -770,6 +812,9 @@ public final java.lang.Long getMaxNetworkBytes();
 public final java.lang.Long getReadyAtMillis();
 public final java.lang.Long getTotalBytes();
 public final java.lang.Long getVerifiedAtMillis();
+public final java.lang.String component1();
+public final java.lang.String component1();
+public final java.lang.String component1();
 public final java.lang.String component1();
 public final java.lang.String component1();
 public final java.lang.String component1();
@@ -841,8 +886,11 @@ public final java.lang.String getPackageDigest();
 public final java.lang.String getPath();
 public final java.lang.String getPath();
 public final java.lang.String getPath();
+public final java.lang.String getPath();
+public final java.lang.String getPath();
 public final java.lang.String getPhase();
 public final java.lang.String getProbeId();
+public final java.lang.String getReason();
 public final java.lang.String getReason();
 public final java.lang.String getReason();
 public final java.lang.String getReason();
@@ -927,9 +975,14 @@ public final java.util.Set<java.lang.String> getRootEntries();
 public final long component1();
 public final long component1();
 public final long component1();
+public final long component1();
+public final long component1();
 public final long component10();
 public final long component10();
 public final long component11();
+public final long component2();
+public final long component2();
+public final long component2();
 public final long component2();
 public final long component2();
 public final long component2();
@@ -968,6 +1021,10 @@ public final long component4();
 public final long component5();
 public final long component8();
 public final long delayAfterFailure(int);
+public final long getAvailableBytes();
+public final long getBytes();
+public final long getBytes();
+public final long getBytes();
 public final long getBytes();
 public final long getBytes();
 public final long getBytes();
@@ -996,6 +1053,7 @@ public final long getMaxBytes();
 public final long getMaxDelayMillis();
 public final long getNetworkBytes();
 public final long getOccurredAtMillis();
+public final long getRequiredBytes();
 public final long getResumedFromBytes();
 public final long getSharedBytes();
 public final long getSize();
@@ -1087,6 +1145,12 @@ public int hashCode();
 public int hashCode();
 public int hashCode();
 public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
 public interface com.modelshelf.core.CacheResult {
 public interface com.modelshelf.core.DeleteResult {
 public interface com.modelshelf.core.EngineVerdict {
@@ -1096,6 +1160,7 @@ public interface com.modelshelf.core.ImportResult {
 public interface com.modelshelf.core.JsonValue {
 public interface com.modelshelf.core.ModelHandle extends java.lang.AutoCloseable {
 public interface com.modelshelf.core.PackageState {
+public interface com.modelshelf.core.PathResult {
 public interface com.modelshelf.core.StorageSelection {
 public interface com.modelshelf.core.TaskState {
 public interface com.modelshelf.core.VerifyResult {
@@ -1113,6 +1178,12 @@ public java.lang.String getCode();
 public java.lang.String getCode();
 public java.lang.String getCode();
 public java.lang.String getCode();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
@@ -1254,6 +1325,12 @@ public static com.modelshelf.core.PackageState$Deleting copy$default(com.modelsh
 public static com.modelshelf.core.PackageState$Missing copy$default(com.modelshelf.core.PackageState$Missing, com.modelshelf.core.ModelRef, int, java.lang.Object);
 public static com.modelshelf.core.PackageState$Partial copy$default(com.modelshelf.core.PackageState$Partial, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
 public static com.modelshelf.core.PackageState$Ready copy$default(com.modelshelf.core.PackageState$Ready, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
+public static com.modelshelf.core.PathRequirement copy$default(com.modelshelf.core.PathRequirement, long, int, boolean, boolean, int, java.lang.Object);
+public static com.modelshelf.core.PathResult$Copied copy$default(com.modelshelf.core.PathResult$Copied, java.lang.String, long, boolean, int, java.lang.Object);
+public static com.modelshelf.core.PathResult$Disabled copy$default(com.modelshelf.core.PathResult$Disabled, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.PathResult$NeedsSpace copy$default(com.modelshelf.core.PathResult$NeedsSpace, long, long, int, java.lang.Object);
+public static com.modelshelf.core.PathResult$Shared copy$default(com.modelshelf.core.PathResult$Shared, java.lang.String, long, int, java.lang.Object);
+public static com.modelshelf.core.PathResult$Unavailable copy$default(com.modelshelf.core.PathResult$Unavailable, com.modelshelf.core.LibraryError, int, java.lang.Object);
 public static com.modelshelf.core.ProbeInfo copy$default(com.modelshelf.core.ProbeInfo, java.lang.String, long, java.lang.String, int, java.util.List, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, java.lang.Long, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.core.QueuedDownload copy$default(com.modelshelf.core.QueuedDownload, com.modelshelf.core.ModelRef, java.lang.String, long, long, int, java.lang.Object);
 public static com.modelshelf.core.RetryPolicy copy$default(com.modelshelf.core.RetryPolicy, long, double, long, int, int, java.lang.Object);
@@ -1419,6 +1496,13 @@ public static kotlin.enums.EnumEntries<com.modelshelf.core.ErrorCode> getEntries
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageKind> getEntries();
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageStatus> getEntries();
 public static long peakBytes$default(com.modelshelf.core.SpacePlan, long, long, long, int, java.lang.Object);
+}
+}
+}
+}
+}
+}
+}
 }
 }
 }

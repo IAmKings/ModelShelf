@@ -318,3 +318,42 @@ python3 scripts/gen_hf_manifest.py \
 
 约束：SDK 只探测、不申请权限；`primary:` 之外的卷（SD 卡/OTG）本期不映射；`Android/data` 下拒绝直读；
 真实路径是否可用以 `canonical` 边界 + `canRead()` 实测为准。映射规则有 JVM 单测（`AllFilesPathTest`）。
+
+## 17. 引擎只认绝对路径时：`pathFor`
+
+有些推理引擎（ONNX Runtime 的 `createSession(path)`、TFLite 的 `Interpreter(File)`、jieba 词典等）
+必须拿到文件系统路径，不接受 `FileDescriptor`。这时用：
+
+```kotlin
+// 只复制入口文件，避免为一个 440MB 包复制整包
+val result = library.pathFor(ref, files = listOf(manifestEntry))
+when (result) {
+    is PathResult.Shared -> engine.load(result.path)                 // 有全盘权限，零拷贝
+    is PathResult.Copied -> engine.load(result.path)                 // 已复制到 App 私有目录
+    is PathResult.NeedsSpace -> showDialog(                           // 空间不够，直接问用户
+        "加载模型还需要 ${result.requiredBytes / 1024 / 1024} MB，" +
+            "当前可用 ${result.availableBytes / 1024 / 1024} MB")
+    is PathResult.Unavailable -> showError(result.error)              // 模型缺失/未就绪
+    is PathResult.Disabled -> showError("库未打开或已关闭")
+}
+
+// 更早给用户打预防针：不触发复制，只算账
+val requirement = library.pathRequirement(ref, files = listOf(manifestEntry))
+if (requirement?.wouldCopy == true) {
+    // 可以在这里提示「首次加载会复制 X MB」，或引导用户去设置授予「所有文件访问」
+}
+```
+
+行为约定：
+
+| 条件 | 返回 | 是否复制 |
+| --- | --- | --- |
+| `allowAllFilesPath = true` 且已获 `MANAGE_EXTERNAL_STORAGE` | `Shared` | 否 |
+| 无全盘权限、空间足够 | `Copied`（`reused` 表示命中既有副本） | 是，只复制 `files` 指定的文件 |
+| 无全盘权限、可用空间 < 需要 + 8 MB | `NeedsSpace` | 否 |
+| 包未就绪 / 清单里没有请求的文件 | `Unavailable` | 否 |
+
+`files = null` 表示整包（多文件引擎常用）。`pathFor` 是阻塞调用，请放在 IO 线程；
+`onProgress(已复制, 总字节)` 可用于驱动进度条。返回值里的路径只保证在**当前 App 内**可读，
+不要把它写进日志或传给其它 App。
+

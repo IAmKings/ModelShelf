@@ -1,0 +1,26 @@
+{
+  "case": "A58",
+  "title": "pathFor 对未知文件返回 Unavailable 而不是写半截",
+  "startedAt": "2026-12-04T23:44:17+0800",
+  "finishedAt": "2026-12-04T23:44:33+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "未知文件返回 Unavailable",
+      "ok": true,
+      "detail": "12-04 23:44:32.708 31196  2651 I FIXTURE : 夹具 A 23:44:32 pathForBad result=Unavailable code=IO_ERROR"
+    },
+    {
+      "name": "错误码是 IO_ERROR",
+      "ok": true,
+      "detail": "12-04 23:44:32.708 31196  2651 I FIXTURE : 夹具 A 23:44:32 pathForBad result=Unavailable code=IO_ERROR"
+    },
+    {
+      "name": "没有伪造 Shared/Copied",
+      "ok": true,
+      "detail": "12-04 23:44:32.708 31196  2651 I FIXTURE : 夹具 A 23:44:32 pathForBad result=Unavailable code=IO_ERROR"
+    }
+  ],
+  "notes": "",
+  "logs": {}
+}

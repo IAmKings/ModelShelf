@@ -1,0 +1,41 @@
+{
+  "case": "A57",
+  "title": "路径型引擎：无全盘权限时按子集复制",
+  "startedAt": "2026-12-04T23:45:31+0800",
+  "finishedAt": "2026-12-04T23:45:54+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "需求预估不需要全盘权限",
+      "ok": true,
+      "detail": "12-04 23:45:48.774  2262  4166 I FIXTURE : 夹具 A 23:45:48 pathFor result=Copied path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/payload/weights.bin bytes=66048 reused=false fileBytes=65536 readBytes=65536 digest1M=56aa34ac5be40621"
+    },
+    {
+      "name": "复制到私有路径，返回 entry 文件",
+      "ok": true,
+      "detail": "12-04 23:45:48.774  2262  4166 I FIXTURE : 夹具 A 23:45:48 pathFor result=Copied path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/payload/weights.bin bytes=66048 reused=false fileBytes=65536 readBytes=65536 digest1M=56aa34ac5be40621"
+    },
+    {
+      "name": "能按路径读出内容",
+      "ok": true,
+      "detail": "12-04 23:45:48.774  2262  4166 I FIXTURE : 夹具 A 23:45:48 pathFor result=Copied path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/payload/weights.bin bytes=66048 reused=false fileBytes=65536 readBytes=65536 digest1M=56aa34ac5be40621"
+    },
+    {
+      "name": "首次复制命中 reused=false",
+      "ok": true,
+      "detail": "12-04 23:45:48.774  2262  4166 I FIXTURE : 夹具 A 23:45:48 pathFor result=Copied path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/payload/weights.bin bytes=66048 reused=false fileBytes=65536 readBytes=65536 digest1M=56aa34ac5be40621"
+    },
+    {
+      "name": "第二次命中 reused=true",
+      "ok": true,
+      "detail": "12-04 23:45:53.090  2262  4166 I FIXTURE : 夹具 A 23:45:53 pathFor result=Copied path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/payload/weights.bin bytes=66048 reused=true fileBytes=65536 readBytes=65536 digest1M=56aa34ac5be40621"
+    },
+    {
+      "name": "未知文件显式失败",
+      "ok": true,
+      "detail": "pathForBad"
+    }
+  ],
+  "notes": "",
+  "logs": {}
+}

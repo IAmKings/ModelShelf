@@ -151,3 +151,16 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
   不再复制；`Ready.file(rel)` 语义不变（`path/payload/rel`）。
 - `core.AllFilesPath`：`relativeRootOf(treeDocId)` 与 `resolve(relativeRoot, path, base)`，纯函数，
   拒绝越界与 `Android/data`。
+
+## beta.16 之后的增量：路径访问
+
+| 成员 | 说明 | 兼容性 |
+| --- | --- | --- |
+| `ModelLibrary.pathFor(ref, files, onProgress)` | 取可直接喂给路径型引擎的绝对路径；有全盘权限零拷贝，否则复制子集 | 新增默认方法，旧实现返回 `Disabled` |
+| `ModelLibrary.pathRequirement(ref, files)` | 复制前的预估（字节数、是否需要复制、是否已有缓存） | 新增默认方法，返回 `null` |
+| `PathResult`（`Shared`/`Copied`/`NeedsSpace`/`Unavailable`/`Disabled`） | 路径来源与失败原因；`NeedsSpace` 是数据不是异常 | 新增类型 |
+| `PathRequirement(bytes, files, allFilesAvailable, cacheReady, wouldCopy)` | 供界面提前提示 | 新增类型 |
+
+`pathFor` 复制的是 `:core` 缓存目录里的副本，不改变共享库实体，也不影响 `openModel`/`cache`
+的既有语义。
+

@@ -139,3 +139,6 @@ python3 scripts/acceptance/run_case.py A02
   `MANAGE_EXTERNAL_STORAGE: default; rejectTime=+4h58m18s98ms ago`），A55 只覆盖「未授权回落」；
   授权后的真实路径与零拷贝需按 [全盘权限说明](all_files_permission.md) 第 3 节手动授权后人工确认，
   映射逻辑由 `AllFilesPathTest` 覆盖。
+| A57 | 路径型引擎：无全盘权限时按子集复制，首次 `reused=false`、二次 `reused=true`，返回清单 entry 文件 | `pathFor result=Copied ... weights.bin ... readBytes=65536` |
+| A58 | 请求清单里不存在的文件时返回 `Unavailable(IO_ERROR)`，不产生半截副本 | `pathForBad result=Unavailable code=IO_ERROR` |
+
