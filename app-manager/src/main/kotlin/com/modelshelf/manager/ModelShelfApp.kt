@@ -3,6 +3,7 @@ package com.modelshelf.manager
 import android.app.Application
 import io.github.releasekite.ReleaseKite
 import io.github.releasekite.core.ReleaseKiteConfig
+import io.github.releasekite.core.UpdateDefaults
 
 /**
  * 应用入口只做一件事：把更新器的版本源指到本仓库的 GitHub Release。
@@ -22,6 +23,9 @@ class ModelShelfApp : Application() {
                 apkAssetPattern = Regex("""modelshelf-manager-.*\.apk$"""),
                 // 首版不启用灰度/强制更新；需要时加 `-update.json` 资产再打开。
                 metadataAssetSuffix = null,
+                // 显式选择：直连失败两次后按序回退到大陆公共代理（ReleaseKite 0.2.0 的默认清单）。
+                // 若网络策略不允许第三方代理，改成 `emptyList()` 即恢复「只直连」。
+                downloadMirrors = UpdateDefaults.DEFAULT_DOWNLOAD_MIRRORS,
             ),
         )
     }

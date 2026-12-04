@@ -1,5 +1,7 @@
 # ModelShelf v0.1.0-beta.15
 
+> **已被 `v0.1.0-beta.16` 取代**：更新依赖升级到 ReleaseKite 0.2.0，详见 `docs/release_notes_v0.1.0-beta.16.md`。
+
 日期：2026-12-03
 
 ## 新增

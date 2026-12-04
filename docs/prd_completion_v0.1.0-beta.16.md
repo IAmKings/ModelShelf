@@ -1,4 +1,4 @@
-# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.15）
+# PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.16）
 
 对照文档：`docs/Android_Shared_Model_Library_PRD_v1.0.md`。
 
@@ -55,7 +55,7 @@
 | 界面边缘与品牌（PRD 未单列） | 完成 | 管理 App edge-to-edge + 品牌图标（beta.10） |
 | 应用内更新与主题（PRD 未单列） | 完成 | 管理 App 接入 ReleaseKite 做版本更新；界面支持 Light/Dark/跟随系统（A39/A40） |
 | 清单多源与切源（PRD 未单列，接入方 issue #4） | 完成 | `files[].urls` 有序多源，4xx/5xx/长度/摘要失败逐源切换，全失败聚合原因；contentId 不含 urls（A45–A47） |
-| 工程化（PRD 未单列） | 完成 | `.github/workflows/ci.yml`（check + API 基线 + 消费方工程编译）与 `release.yml`（`v*` tag → Release 资产 + `SHA256SUMS`）；`v0.1.0-beta.7` 起每个 tag 自动发布，最新 `v0.1.0-beta.15` |
+| 工程化（PRD 未单列） | 完成 | `.github/workflows/ci.yml`（check + API 基线 + 消费方工程编译）与 `release.yml`（`v*` tag → Release 资产 + `SHA256SUMS`）；`v0.1.0-beta.7` 起每个 tag 自动发布，最新 `v0.1.0-beta.16` |
 | HF 清单生成（接入方诉求） | 完成 | `scripts/gen_hf_manifest.py`：LFS 用 `lfs.oid` 作 SHA-256（不下载）、`urls` 带 HF + hf-mirror；`HfManifestParityTest` 与 Kotlin `contentId` 对拍（A53） |
 | 镜像回落（接入方诉求） | 完成 | `models.policy.json` 的 `mirrors`/`preferMirror`；4xx 立即切、5xx 退避、长度/摘要不符丢弃该源，全失败聚合原因（A54） |
 | 鉴权头（接入方诉求） | 完成 | `ModelSource(headers=…)` 支持 `Authorization: Bearer`，不写清单/日志（A56） |

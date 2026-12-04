@@ -1673,6 +1673,22 @@ def a39() -> None:
     return c.finish()
 
 
+def grant_install_permission(pkg: str = PKG_MANAGER) -> bool:
+    """重装会清掉 appop；MIUI 允许通过 appops 直接恢复「安装未知应用」。"""
+    shell(f"appops set {pkg} REQUEST_INSTALL_PACKAGES allow")
+    state = shell(f"appops get {pkg} REQUEST_INSTALL_PACKAGES")
+    return "REQUEST_INSTALL_PACKAGES: allow" in state
+
+
+def install_manager(apk: str) -> str:
+    """同签名时用 install -r 保留「安装未知应用」授权；签名不一致才卸载重装。"""
+    out = install(apk)
+    if "Success" not in out:
+        uninstall(PKG_MANAGER)
+        out = install(apk)
+    return out
+
+
 @case
 def a40() -> None:
     """ReleaseKite：真实 GitHub Release 的检查、下载与校验（不覆盖安装）。"""
@@ -1681,8 +1697,10 @@ def a40() -> None:
     normal = subprocess.run(["./gradlew", "-q", ":app-manager:assembleDebug"], cwd=ROOT,
                             capture_output=True, text=True, check=False)
     c.check("正式构建成功", normal.returncode == 0, (normal.stdout + normal.stderr)[-200:])
-    uninstall(PKG_MANAGER)
-    install(str(APK_MANAGER))
+    install_manager(str(APK_MANAGER))
+    # MIUI 的「安装未知应用」授权连重装都不保留时才会走卸载分支，这里再补一次。
+    shell(f"appops set {PKG_MANAGER} REQUEST_INSTALL_PACKAGES allow")
+    shell(f"pm grant {PKG_MANAGER} android.permission.POST_NOTIFICATIONS")
     # 阶段一：与仓库最新版同版本的包，检查应给出「已是最新」。
     start_manager()
     tap("关于")
@@ -1706,29 +1724,48 @@ def a40() -> None:
     lower = ROOT / "app-manager/build/outputs/apk/debug/app-manager-debug.apk"
     uninstall(PKG_MANAGER)
     c.check("装入低版本", "Success" in install(str(lower)), "install")
+    c.check("重新授予安装权限", grant_install_permission(), "appops")
     stop(PKG_MANAGER)
     logcat_clear()
     launch(PKG_MANAGER)
+    latest = re.search(r'SDK_VERSION: String = "([^"]+)"', (ROOT / "core/src/main/kotlin/com/modelshelf/core/SdkContract.kt").read_text())
+    expected = latest.group(1) if latest else "0.1.0-beta."
     found = None
     for _ in range(20):
         time.sleep(2)
         found = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml")
-        if "发现新版本" in found and "0.1.0-beta.7" in found:
+        if "发现新版本" in found and expected in found:
             break
-    c.check("冷启动发现新版本", found is not None and "发现新版本" in found and "0.1.0-beta.7" in found,
+    c.check("冷启动发现新版本", found is not None and "发现新版本" in found and expected in found,
             os_text(found or ""))
     screenshot("A40", "check-available")
 
     # 阶段三：下载并校验。CI 用一次性测试签名，安装器会拒绝覆盖——这正好证明下载与校验已走到安装器。
     handed = False
+    tapped = False
     verdict = ""
-    deadline = time.time() + 200
+    deadline = time.time() + 360
     while time.time() < deadline:
-        if "立即更新" in verdict and "正在下载更新" not in verdict:
+        if not tapped and "立即更新" in verdict:
             tap("立即更新")
+            tapped = True
         time.sleep(2)
         verdict = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml")
         focus = current_focus()
+        if "应用包管理组件" in verdict:
+            # MIUI 的 APK 打开方式选择器：选系统包安装器。
+            tap("应用包管理组件")
+            time.sleep(3)
+            continue
+        if "我已知晓可能存在的风险" in verdict:
+            # MIUI 安全中心对「安装未知应用」的二次确认：先勾选，等倒计时结束再点确定。
+            tap("我已知晓可能存在的风险")
+            time.sleep(8)
+            verdict = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml")
+            if "确定" in verdict:
+                tap("确定")
+            time.sleep(3)
+            continue
         if "始终允许" in verdict:
             tap("始终允许")
             time.sleep(2)
@@ -1764,8 +1801,7 @@ def a40() -> None:
     # 复原：重装正式版本构建，避免影响后续用例。
     back = subprocess.run(["./gradlew", "-q", ":app-manager:assembleDebug"], cwd=ROOT,
                           capture_output=True, text=True, check=False)
-    uninstall(PKG_MANAGER)
-    install(str(APK_MANAGER))
+    install_manager(str(APK_MANAGER))
     c.check("已恢复正式构建", back.returncode == 0, "rebuild")
     snapshot_notes(c, "manager-logcat", "MANAGER")
     return c.finish()

@@ -1,8 +1,8 @@
 {
   "case": "A40",
   "title": "ReleaseKite 更新检查",
-  "startedAt": "2026-11-29T13:45:37+0800",
-  "finishedAt": "2026-11-29T13:46:36+0800",
+  "startedAt": "2026-12-04T02:19:07+0800",
+  "finishedAt": "2026-12-04T02:24:23+0800",
   "passed": true,
   "checks": [
     {
@@ -13,7 +13,7 @@
     {
       "name": "同版本时显示已是最新",
       "ok": true,
-      "detail": "回到 Auto | 更新 | 已是最新 | 检查更新 | 当前版本 0.1.0-beta.7 | 已是最新 | › | 自动检查更新 | 启动时检查（24 小时内不重复） | 开 | 接收预发布版本（Beta） | 可提前体验新功能，但可能不稳定 | 开 | 更新线路 | 直连 GitHub | 重置 | 运行日志 | 同时写入 logcat 标签 MANAGER | 运行日志 | logcat · MANAGER | 13:45:41 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager | 13:45:41 theme mode=SYSTEM | 13:45:41 open status=AVAILABLE kind=APP_PRIVATE opaque=cf805251fc50d213 | 13:45:41 列表 0 项： | 13:45"
+      "detail": "库协议版本 | 1 | 存储契约 | 共享 SAF 目录优先，私有目录仅在用户显式选择时使用 | 本 App 与业务 App 使用同一个 SDK。区别只在于它把选择目录、下载、校验、删除这些动作做成了可点的界面。 | 回到 Auto | 更新 | 已是最新 | 检查更新 | 当前版本 0.1.0-beta.15 | 已是最新 | › | 自动检查更新 | 启动时检查（24 小时内不重复） | 开 | 接收预发布版本（Beta） | 可提前体验新功能，但可能不稳定 | 开 | 更新线路 | 直连 GitHub | 重置 | 运行日志 | 同时写入 logcat 标签 MANAGER | 存储位置 | 模型列表 | 传输 | 导入 | 诊断 | 关于"
     },
     {
       "name": "低版本构建成功",
@@ -26,14 +26,19 @@
       "detail": "install"
     },
     {
+      "name": "重新授予安装权限",
+      "ok": true,
+      "detail": "appops"
+    },
+    {
       "name": "冷启动发现新版本",
       "ok": true,
-      "detail": "发现新版本 | 当前 0.1.0-beta.6 → 新版本 0.1.0-beta.7 | 1.6 MB · 2026-11-28 | 更新内容 | 查看完整说明 | 立即更新 | 稍后"
+      "detail": "发现新版本 | 当前 0.1.0-beta.6 → 新版本 0.1.0-beta.15 | 1.9 MB · 2026-12-03 | 更新内容 | ModelShelf v0.1.0-beta.15&#10;&#10;日期：2026-12-03&#10;&#10;新增&#10;&#10;- HF 清单生成器 scripts/gen_hf_manifest.py：从 HuggingFace 仓库直接生成 ModelShelf 清单，&#10;  LFS 文件用 lfs.oid 作 SHA-256、不下载；urls 自动带 HF 原址 + hf-mirror 备用。&#10;- 镜像回落：models.policy.json 的 mirrors 在失败（404/5xx/超时/长度或摘要不符）时接管，&#10;  preferMirror 可以把它提到原址之前；默认只做回落。&#10;- 鉴权"
     },
     {
       "name": "下载链路可用（配额允许时到安装器）",
       "ok": true,
-      "detail": "更新失败 | 安装包无效或签名不一致，已拒绝安装 | 重试 | 关闭"
+      "detail": "ModelShelf | 版本: 0.1.0-beta.6 -&gt; 0.1.0-beta.15 | 大小:2.0MB | 应用权限 | 8项权限  | 继续更新 | 取消更新"
     },
     {
       "name": "已恢复正式构建",
@@ -43,8 +48,8 @@
   ],
   "notes": "",
   "logs": {
-    "安装器拒绝": "系统安装器回显签名不一致（CI 测试签名 vs 本地 debug）",
-    "下载缓存": "total 0",
-    "manager-logcat": "--------- beginning of main\n11-29 13:46:06.420 15792 15792 I MANAGER : 13:46:06 start sdk=0.1.0-beta.7 pkg=com.modelshelf.manager\n11-29 13:46:06.421 15792 15792 I MANAGER : 13:46:06 theme mode=SYSTEM\n11-29 13:46:06.487 15792 17305 I MANAGER : 13:46:06 open status=AVAILABLE kind=APP_PRIVATE opaque=cf805251fc50d213\n11-29 13:46:06.489 15792 17304 I MANAGER : 13:46:06 列表 0 项：\n11-29 13:46:06.865 15792 15792 I MANAGER : 13:46:06 theme dark=false"
+    "已交给系统安装器": "mCurrentFocus=Window{5dbeaf1 u0 com.miui.packageinstaller/com.miui.packageInstaller.NewInstallerPrepareActivity}",
+    "下载缓存": "total 1980\n-rw------- 1 u0_a641 u0_a641_cache 2027491 2026-12-04 02:24 releasekite-0.1.0-beta.15.apk",
+    "manager-logcat": "--------- beginning of main\n12-04 02:20:04.285  3993  3993 I MANAGER : 02:20:04 start sdk=0.1.0-beta.15 pkg=com.modelshelf.manager\n12-04 02:20:04.287  3993  3993 I MANAGER : 02:20:04 theme mode=SYSTEM\n12-04 02:20:04.294  3993  8159 I MANAGER : 02:20:04 open rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED grants=0 message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate\n12-04 02:20:04.752  3993  3993 I MANAGER : 02:20:04 theme dark=false"
   }
 }
