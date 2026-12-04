@@ -1,6 +1,6 @@
 {
   "title": "用故障注入补齐 A10/A13/A59 真机证据",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
