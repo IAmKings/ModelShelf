@@ -118,6 +118,9 @@ def cmd_tap(args) -> None:
     """
     deadline = time.time() + args.timeout
     width, height = screen_size()
+    # 先回顶部，再只向下找：页面里的按钮顺序是稳定的，单向扫描比来回翻可靠。
+    swipe("down", width, height)
+    swipe("down", width, height)
     misses = 0
     exact_rounds = 0
     while time.time() < deadline:
@@ -132,8 +135,9 @@ def cmd_tap(args) -> None:
         if el is None:
             # Compose 的 LazyColumn 只组合可见项：找不到时向下翻，直到组合出来。
             misses += 1
-            if misses % 3 == 0:
-                swipe("up", width, height)
+            # 目标可能在当前视口的上方也可能在下方：两个方向都要找，
+            # 只往下翻会让「先删包、再回上边点下载」这类流程永远等不到按钮。
+            swipe("up", width, height)
             time.sleep(0.5)
             continue
         if el is not None:

@@ -28,10 +28,10 @@ python3 scripts/acceptance/run_case.py A02
 | A07 | 两 App 并发 ensure 单次传输 | 通过 | 服务端共送出 157,291,226 字节（≈1×），单一 READY，staging 为空 |
 | A08 | 传输中被杀，另一 App 接管续传 | 通过 | `resumedFrom=9437184`，B 补齐成功 |
 | A09 | 服务端四种故障 | 通过 | ranged-200/416 自动修好；坏 206 → `TRANSFER_FAILED`；哈希不符 → `HASH_MISMATCH`，均无 READY |
-| A10 | 杀进程不留半成品 | 通过 | 无 READY、暂存区有断点；重启后补齐 |
+| A10 | 空间不足不产生 READY | 通过 | `ensure` → `INSUFFICIENT_SPACE`，无 `ready.json`；故障解除后完成 |
 | A11 | 两个兼容版本并存 | 通过 | 两个 digest 目录各有 `ready.json`，列表 3 项 |
 | A12 | 持句柄阻止删除 | 通过 | 先 `Busy`，句柄释放后删除成功并可重下 |
-| A13 | 删除期 I/O 失败可重试 | 通过（带限制） | 本机无法注入删除期 I/O 错误，`CLEANUP_PENDING` 分支未在真机触发，见下方限制 |
+| A13 | 删除期 I/O 失败可重试 | 通过 | 注入删除故障 → `Failed code=CLEANUP_PENDING` 且留 `delete.pending`；`cleanup()` 收敛为 `Deleted` |
 | A14 | 进程死亡后锁被内核释放 | 通过 | 跨进程 Busy → force-stop → 3.5s 内删除成功 |
 | A15 | 授权丢失时状态可区分 | 通过 | `AUTH_REQUIRED` 与「悄悄退回私有目录」明确区分；重新授权后恢复 |
 | A16 | 复用零网络 + FD 直读 + 单份实体 | 通过 | 共享目录 590.7 MiB、私有 0 KiB，复用 `network=0` |
@@ -72,10 +72,8 @@ python3 scripts/acceptance/run_case.py A02
 
 ## 已知限制（在本期范围内接受，接入试点前需补）
 
-1. **A13 删除期 I/O 错误**：设备为 Android 14 + `externalstorage` 提供方，`chmod` 无法让 `DocumentsProvider` 的删除失败；
    `CLEANUP_PENDING` 只由代码路径与单元测试保证，未在真机触发。
 2. **A15 不支持提供方 / 拔卡 / 同名目录**：真机只有系统外部存储一个提供方，这三类状态未实测。
-3. **A10 低磁盘**：本机可用 700 GB 以上，`INSUFFICIENT_SPACE` 分支未实测。
 4. **A20/A31 多签名**：本期交付 SDK + 中心 App + **三个夹具（alpha/beta/gamma）**，共 **4 个不同签名**，A31 已证明四签名共存；PRD 要求的四个「真实业务 App」签名仍随接入试点补齐。
 5. **Android 14 以下**：`minSdk 26` 是编译约束，实测只在 Android 14 上做过。
 6. **暂停只活在进程内**：`TransferControl` 是内存状态，进程被杀后不会自动恢复；重新调用 `ensure` 时靠检查点续传（A08 已覆盖该路径）。
@@ -140,5 +138,6 @@ python3 scripts/acceptance/run_case.py A02
   授权后的真实路径与零拷贝需按 [全盘权限说明](all_files_permission.md) 第 3 节手动授权后人工确认，
   映射逻辑由 `AllFilesPathTest` 覆盖。
 | A57 | 路径型引擎：无全盘权限时按子集复制，首次 `reused=false`、二次 `reused=true`，返回清单 entry 文件 | `pathFor result=Copied ... weights.bin ... readBytes=65536` |
+| A59 | `pathFor` 空间不足返回 `NeedsSpace(required, available)`，不写副本；故障消除后可复制 | 通过 | `required=66048 available=0` → `Copied` |
 | A58 | 请求清单里不存在的文件时返回 `Unavailable(IO_ERROR)`，不产生半截副本 | `pathForBad result=Unavailable code=IO_ERROR` |
 

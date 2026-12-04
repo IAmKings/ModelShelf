@@ -579,6 +579,27 @@ open class FixtureActivity : ComponentActivity() {
         }.onFailure { log("realEngine model=$modelKey mode=cache result=FAILED error=${it.javaClass.simpleName}:${it.message}") }
     }
 
+    fun faultSpace(shortfallBytes: Long) {
+        com.modelshelf.sdk.internal.Faults.spaceShortfallBytes = shortfallBytes
+        log("faults spaceShortfall=$shortfallBytes")
+    }
+
+    fun faultDelete() {
+        com.modelshelf.sdk.internal.Faults.failNextDeletion = true
+        log("faults deletionFailure=true")
+    }
+
+    fun retryCleanup() {
+        val lib = library ?: return log("cleanup result=NO_LIBRARY")
+        scope.io {
+            val result = lib.cleanup()
+            log(
+                "cleanup staging=${result.removedStaging} deletions=${result.completedDeletions} " +
+                    "freed=${result.freedBytes} skipped=${result.skipped}",
+            )
+        }
+    }
+
     fun readPolicy() {
         val lib = library ?: return log("policy result=NO_LIBRARY")
         val model = "smoke-tiny"
@@ -1011,6 +1032,16 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::readPolicy, modifier = Modifier.weight(1f)) { Text("读取策略") }
                 Button(onClick = ::pathProbe, modifier = Modifier.weight(1f)) { Text("路径复制") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { faultSpace(Long.MAX_VALUE / 2) }, modifier = Modifier.weight(1f)) {
+                    Text("注入空间不足")
+                }
+                Button(onClick = { faultSpace(0) }, modifier = Modifier.weight(1f)) { Text("消除空间故障") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::faultDelete, modifier = Modifier.weight(1f)) { Text("注入删除故障") }
+                Button(onClick = ::retryCleanup, modifier = Modifier.weight(1f)) { Text("重试清理") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = ::nativeFdProbe, modifier = Modifier.weight(1f)) { Text("原生路径") }

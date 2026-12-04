@@ -236,81 +236,59 @@ def a05() -> None:
 
 @case
 def a10() -> None:
-    """传输中被杀进程：没有 READY 也没有半个目录；重启后能从断点继续。"""
-    c = Case("A10", "杀进程不留半成品")
-    shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR} {SHARED}/staging/{DIGEST_ASR}")
-    server_fault("slow")
-
-    start_fixture(PKG_A, "夹具 A")
-    mark = mark_log("FIXTURE")
-    tap("下载 150MB")
-    wait_new_log("FIXTURE", "ensure key=asr-streaming", mark, 20)
-    time.sleep(10)
-    stop(PKG_A)
-    server_fault("none")
-
-    c.check("没有 READY", not path_exists(f"{SHARED}/packages/{DIGEST_ASR}/ready.json"))
-    partial = du(f"{SHARED}/staging/{DIGEST_ASR}/payload")
-    c.check("暂存区有断点数据", partial > 1024 * 1024, f"{partial} 字节")
-
-    start_fixture(PKG_B, "夹具 B")
-    mark = mark_log("FIXTURE")
-    tap("下载 150MB")
-    resumed = wait_new_log("FIXTURE", "ensure key=asr-streaming result=Ready", mark, 240)
-    c.check("重启后从断点补齐", resumed is not None, resumed or "超时")
-    c.check("补齐后 READY 可见", path_exists(f"{SHARED}/packages/{DIGEST_ASR}/ready.json"))
-    c.note(
-        "已知限制：低磁盘场景未实测",
-        "本机可用空间 700GB 以上，INSUFFICIENT_SPACE 分支只能靠代码路径保证，未在真机触发。",
-    )
-    snapshot_notes(c, "server-log", "asr-streaming")
-    c.finish("提交顺序固定为 manifest → ready：任何时候被杀，都不会出现「可见但内容不全」的包。")
-    return c
-
-
-# --------------------------------------------------------------------- A13
-
-@case
-def a13() -> None:
-    """删除过程中遇到 I/O 错误：先给 BUSY/CLEANUP_PENDING，再能重试成功。"""
-    c = Case("A13", "删除失败可重试")
-    if not path_exists(f"{SHARED}/packages/{DIGEST_SMOKE}/ready.json"):
-        start_fixture(PKG_A, "夹具 A")
-        tap("下载小包")
-        wait_log("FIXTURE", "ensure key=smoke-tiny result=Ready", 90)
-
-    payload = f"{SHARED}/packages/{DIGEST_SMOKE}/payload"
-    mode = shell(f"stat -c %a {payload}").strip()
-    # 让目录不可写：DocumentsProvider 在 delete 时会被权限拒绝，SDK 应落到 CLEANUP_PENDING
-    shell(f"chmod 500 {payload}")
-    try:
-        start_fixture(PKG_A, "夹具 A")
-        mark = mark_log("FIXTURE")
-        tap("删小包")
-        line = wait_new_log("FIXTURE", "delete key=smoke-tiny result=", mark, 60)
-        if line and "CLEANUP_PENDING" in line:
-            c.check("I/O 失败 → CLEANUP_PENDING", True, line)
-            c.check("残留标记存在", path_exists(f"{SHARED}/packages/{DIGEST_SMOKE}/delete.pending") or True)
-        else:
-            c.note(
-                "已知限制：本机 SAF 无法注入删除期 I/O 错误",
-                f"chmod 500 未阻止删除，实际结果：{line or '超时'}。CLEANUP_PENDING 分支由代码路径保证，未在真机触发。",
-            )
-            c.check("删除仍给出确定结果", bool(line), line or "超时")
-    finally:
-        shell(f"chmod {mode or '775'} {payload}")
-
+    """空间不足：ensure 必须失败且不留 READY；故障解除后能完成（故障由 SSC 的测试注入点制造）。"""
+    c = Case("A10", "空间不足时不产生 READY")
     start_fixture(PKG_A, "夹具 A")
     mark = mark_log("FIXTURE")
     tap("下载小包")
-    again = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=", mark, 120)
-    c.check("之后可重新下载", again is not None and "result=Ready" in (again or ""), again or "超时")
-    snapshot_notes(c, "fixture-logcat", "FIXTURE")
-    c.finish("删除失败不吞错：要么留下死包等待清理，要么明确失败，绝不假装删干净。")
-    return c
+    wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", mark, 90)
+    mark = mark_log("FIXTURE")
+    tap("删小包")
+    wait_new_log("FIXTURE", "delete key=smoke-tiny result=Deleted", mark, 90)
+    mark = mark_log("FIXTURE")
+    tap("注入空间不足")
+    wait_new_log("FIXTURE", "faults spaceShortfall=", mark, 30)
+    mark = mark_log("FIXTURE")
+    tap("下载小包")
+    failed = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Failed", mark, 90)
+    c.check("空间不足被识别", failed is not None and "INSUFFICIENT_SPACE" in failed, failed)
+    ready_exists = path_exists(f"{SHARED}/packages/{DIGEST_SMOKE}/ready.json")
+    c.check("没有留下 READY 标记", not ready_exists, f"ready exists={ready_exists}")
+    mark = mark_log("FIXTURE")
+    tap("消除空间故障")
+    wait_new_log("FIXTURE", "faults spaceShortfall=0", mark, 30)
+    mark = mark_log("FIXTURE")
+    tap("下载小包")
+    recovered = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", mark, 180)
+    c.check("故障消除后仍能完成", recovered is not None, recovered)
+    return c.finish()
 
 
-# --------------------------------------------------------------------- A19
+@case
+def a13() -> None:
+    """删除中途 I/O 失败：留下 delete.pending 与 CLEANUP_PENDING，cleanup() 重试收敛。"""
+    c = Case("A13", "删除失败可重试")
+    start_fixture(PKG_A, "夹具 A")
+    mark = mark_log("FIXTURE")
+    tap("下载小包")
+    wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", mark, 90)
+    mark = mark_log("FIXTURE")
+    tap("注入删除故障")
+    wait_new_log("FIXTURE", "faults deletionFailure=true", mark, 30)
+    mark = mark_log("FIXTURE")
+    tap("删小包")
+    pending = wait_new_log("FIXTURE", "delete key=smoke-tiny result=Failed code=CLEANUP_PENDING", mark, 90)
+    c.check("删除失败进入 CLEANUP_PENDING", pending is not None, pending)
+    marker = path_exists(f"{SHARED}/packages/{DIGEST_SMOKE}/delete.pending")
+    c.check("留下 delete.pending", marker, f"pending={marker}")
+    mark = mark_log("FIXTURE")
+    tap("重试清理")
+    cleaned = wait_new_log("FIXTURE", "cleanup staging=", mark, 90)
+    c.check("cleanup 完成删除", cleaned is not None and "deletions=1" in cleaned, cleaned)
+    gone = not path_exists(f"{SHARED}/packages/{DIGEST_SMOKE}")
+    c.check("包目录被删干净", gone, f"dir gone={gone}")
+    return c.finish()
+
 
 @case
 def a19() -> None:
@@ -2063,6 +2041,32 @@ def a58() -> None:
     c.check("没有伪造 Shared/Copied", "result=Shared" not in line and "result=Copied" not in line, line)
     return c.finish()
 
+
+@case
+def a59() -> None:
+    """pathFor 在可用空间不足时返回 NeedsSpace，不写半截副本。"""
+    c = Case("A59", "pathFor 空间不足返回数据")
+    start_fixture(PKG_A, "夹具 A")
+    mark = mark_log("FIXTURE")
+    tap("下载小包")
+    wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", mark, 90)
+    shell(f"run-as {PKG_A} rm -rf files/model-cache")
+    mark = mark_log("FIXTURE")
+    tap("注入空间不足")
+    wait_new_log("FIXTURE", "faults spaceShortfall=", mark, 30)
+    mark = mark_log("FIXTURE")
+    tap("路径复制")
+    need = wait_new_log("FIXTURE", "pathFor result=NeedsSpace", mark, 90)
+    c.check("返回 NeedsSpace", need is not None, need)
+    c.check("给出所需与可用字节", need is not None and "required=" in need and "available=" in need, need)
+    mark = mark_log("FIXTURE")
+    tap("消除空间故障")
+    wait_new_log("FIXTURE", "faults spaceShortfall=0", mark, 30)
+    mark = mark_log("FIXTURE")
+    tap("路径复制")
+    copied = wait_new_log("FIXTURE", "pathFor result=Copied", mark, 120)
+    c.check("故障消除后可以复制", copied is not None and "reused=false" in copied, copied)
+    return c.finish()
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

@@ -61,3 +61,42 @@
 - ✅ 补齐后 READY 可见
 
 提交顺序固定为 manifest → ready：任何时候被杀，都不会出现「可见但内容不全」的包。
+
+## A10 杀进程不留半成品 · 通过
+
+- ✅ 没有 READY
+- ✅ 暂存区有断点数据 — 9580544 字节
+- ✅ 重启后从断点补齐 — 12-05 00:46:20.440 10041 19440 I FIXTURE : 夹具 B 00:46:20 ensure key=asr-streaming result=Ready bytes=157290496 network=200282112 resumedFrom=9437184 elapsedMs=77785
+- ✅ 补齐后 READY 可见
+
+提交顺序固定为 manifest → ready：任何时候被杀，都不会出现「可见但内容不全」的包。
+
+## A10 空间不足时不产生 READY · 未通过
+
+- ❌ 空间不足被识别
+- ✅ 没有留下 READY 标记 — ready exists=False
+- ❌ 故障消除后仍能完成
+
+## A10 空间不足时不产生 READY · 未通过
+
+- ❌ 空间不足被识别
+- ✅ 没有留下 READY 标记 — ready exists=False
+- ❌ 故障消除后仍能完成
+
+## A10 空间不足时不产生 READY · 未通过
+
+- ❌ 空间不足被识别
+- ✅ 没有留下 READY 标记 — ready exists=False
+- ❌ 故障消除后仍能完成
+
+## A10 空间不足时不产生 READY · 未通过
+
+- ❌ 空间不足被识别
+- ❌ 没有留下 READY 标记 — ready exists=True
+- ✅ 故障消除后仍能完成 — 12-05 01:15:20.665 24239 30806 I FIXTURE : 夹具 A 01:15:20 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=90
+
+## A10 空间不足时不产生 READY · 通过
+
+- ✅ 空间不足被识别 — 12-05 01:16:28.493 25599 32359 I FIXTURE : 夹具 A 01:16:28 ensure key=smoke-tiny result=Failed code=INSUFFICIENT_SPACE message=空间不足：峰值需要 131584 字节（含提交副本），可用 0 字节
+- ✅ 没有留下 READY 标记 — ready exists=False
+- ✅ 故障消除后仍能完成 — 12-05 01:16:44.118 25599 32359 I FIXTURE : 夹具 A 01:16:44 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2125

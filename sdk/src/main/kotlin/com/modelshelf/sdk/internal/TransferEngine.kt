@@ -129,7 +129,7 @@ internal class TransferEngine(
         val checkpoint = DownloadCheckpoint.read(store, ref.packageDigest)
         val resumedFrom = checkpoint?.currentFileBytes ?: 0L
         var networkBytes = 0L
-        val available = runCatching { store.availableBytes() }.getOrNull()
+        val available = runCatching { store.availableBytes() }.getOrNull()?.let(Faults::availableBytes)
         if (available != null) {
             // 峰值 = 已落盘 + 包体 + 最大单文件（提交复制阶段），不是「包体 - 已下载」（PRD §5.2）
             val staged = checkpoint?.let { completedBytes(manifest, it) } ?: 0L

@@ -304,8 +304,8 @@ internal class SafeModelLibrary(
         if (shared != null) return@withIo PathResult.Shared(shared, total)
 
         // 2) 没有全盘权限：复制到 App 私有目录，先算空间再说。
-        val available = context.filesDir.usableSpace
-        if (available in 1 until total + MIN_SPARE_BYTES) {
+        val available = Faults.availableBytes(context.filesDir.usableSpace)
+        if (available < total + MIN_SPARE_BYTES) {
             return@withIo PathResult.NeedsSpace(total, available)
         }
         val policy = CachePolicy(
@@ -576,6 +576,9 @@ internal class SafeModelLibrary(
 
     /** 删除的收尾步骤；[cleanup] 与 [delete] 共用，保证顺序一致（ready 先删，目录最后删）。 */
     private fun finishDeletion(digest: String) {
+        if (Faults.consumeDeletionFailure()) {
+            throw LibraryException(LibraryError.of(ErrorCode.IO_ERROR, "注入的删除故障：留给 cleanup() 重试"))
+        }
         JsonDocuments.deleteIfExists(store, LibraryLayout.packageReady(digest))
         if (store.exists(LibraryLayout.packagePayload(digest))) {
             store.deleteTree(LibraryLayout.packagePayload(digest))

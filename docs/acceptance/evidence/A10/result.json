@@ -1,34 +1,26 @@
 {
   "case": "A10",
-  "title": "杀进程不留半成品",
-  "startedAt": "2026-11-28T18:10:36+0800",
-  "finishedAt": "2026-11-28T18:12:24+0800",
+  "title": "空间不足时不产生 READY",
+  "startedAt": "2026-12-05T01:16:03+0800",
+  "finishedAt": "2026-12-05T01:16:42+0800",
   "passed": true,
   "checks": [
     {
-      "name": "没有 READY",
+      "name": "空间不足被识别",
       "ok": true,
-      "detail": ""
+      "detail": "12-05 01:16:28.493 25599 32359 I FIXTURE : 夹具 A 01:16:28 ensure key=smoke-tiny result=Failed code=INSUFFICIENT_SPACE message=空间不足：峰值需要 131584 字节（含提交副本），可用 0 字节"
     },
     {
-      "name": "暂存区有断点数据",
+      "name": "没有留下 READY 标记",
       "ok": true,
-      "detail": "9580544 字节"
+      "detail": "ready exists=False"
     },
     {
-      "name": "重启后从断点补齐",
+      "name": "故障消除后仍能完成",
       "ok": true,
-      "detail": "11-28 18:12:23.775 15478 16186 I FIXTURE : 夹具 B 18:12:23 ensure key=asr-streaming result=Ready bytes=157290496 network=200282112 resumedFrom=9437184 elapsedMs=68422"
-    },
-    {
-      "name": "补齐后 READY 可见",
-      "ok": true,
-      "detail": ""
+      "detail": "12-05 01:16:44.118 25599 32359 I FIXTURE : 夹具 A 01:16:44 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2125"
     }
   ],
-  "notes": "提交顺序固定为 manifest → ready：任何时候被杀，都不会出现「可见但内容不全」的包。",
-  "logs": {
-    "已知限制：低磁盘场景未实测": "本机可用空间 700GB 以上，INSUFFICIENT_SPACE 分支只能靠代码路径保证，未在真机触发。",
-    "server-log": ""
-  }
+  "notes": "",
+  "logs": {}
 }

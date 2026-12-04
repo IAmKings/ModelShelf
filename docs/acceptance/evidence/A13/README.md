@@ -47,3 +47,31 @@
 - ✅ 之后可重新下载 — 11-28 18:16:01.079 17161 18883 I FIXTURE : 夹具 A 18:16:01 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1576
 
 删除失败不吞错：要么留下死包等待清理，要么明确失败，绝不假装删干净。
+
+## A13 删除失败可重试 · 通过
+
+- ✅ 删除仍给出确定结果 — 12-05 00:46:25.920 10662 20155 I FIXTURE : 夹具 A 00:46:25 delete key=smoke-tiny result=Deleted
+- ✅ 之后可重新下载 — 12-05 00:46:32.661 19036 20326 I FIXTURE : 夹具 A 00:46:32 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1786
+
+删除失败不吞错：要么留下死包等待清理，要么明确失败，绝不假装删干净。
+
+## A13 删除失败可重试 · 未通过
+
+- ❌ 删除失败进入 CLEANUP_PENDING
+- ✅ 留下 delete.pending — pending=True
+- ✅ cleanup 完成删除 — 12-05 00:54:55.181 20216 23132 I FIXTURE : 夹具 A 00:54:55 cleanup staging=1 deletions=1 freed=239049566 skipped=[]
+- ✅ 包目录被删干净 — dir gone=True
+
+## A13 删除失败可重试 · 未通过
+
+- ❌ 删除失败进入 CLEANUP_PENDING
+- ✅ 留下 delete.pending — pending=True
+- ❌ cleanup 完成删除
+- ❌ 包目录被删干净 — dir gone=False
+
+## A13 删除失败可重试 · 通过
+
+- ✅ 删除失败进入 CLEANUP_PENDING — 12-05 01:29:26.783  6652  8903 I FIXTURE : 夹具 A 01:29:26 delete key=smoke-tiny result=Failed code=CLEANUP_PENDING
+- ✅ 留下 delete.pending — pending=True
+- ✅ cleanup 完成删除 — 12-05 01:29:37.252  6652  8903 I FIXTURE : 夹具 A 01:29:37 cleanup staging=0 deletions=1 freed=66048 skipped=[]
+- ✅ 包目录被删干净 — dir gone=True

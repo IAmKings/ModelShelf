@@ -1,24 +1,31 @@
 {
   "case": "A13",
   "title": "删除失败可重试",
-  "startedAt": "2026-11-28T18:15:49+0800",
-  "finishedAt": "2026-11-28T18:16:01+0800",
+  "startedAt": "2026-12-05T01:29:01+0800",
+  "finishedAt": "2026-12-05T01:29:36+0800",
   "passed": true,
   "checks": [
     {
-      "name": "删除仍给出确定结果",
+      "name": "删除失败进入 CLEANUP_PENDING",
       "ok": true,
-      "detail": "11-28 18:15:54.597 16246 18722 I FIXTURE : 夹具 A 18:15:54 delete key=smoke-tiny result=Deleted"
+      "detail": "12-05 01:29:26.783  6652  8903 I FIXTURE : 夹具 A 01:29:26 delete key=smoke-tiny result=Failed code=CLEANUP_PENDING"
     },
     {
-      "name": "之后可重新下载",
+      "name": "留下 delete.pending",
       "ok": true,
-      "detail": "11-28 18:16:01.079 17161 18883 I FIXTURE : 夹具 A 18:16:01 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1576"
+      "detail": "pending=True"
+    },
+    {
+      "name": "cleanup 完成删除",
+      "ok": true,
+      "detail": "12-05 01:29:37.252  6652  8903 I FIXTURE : 夹具 A 01:29:37 cleanup staging=0 deletions=1 freed=66048 skipped=[]"
+    },
+    {
+      "name": "包目录被删干净",
+      "ok": true,
+      "detail": "dir gone=True"
     }
   ],
-  "notes": "删除失败不吞错：要么留下死包等待清理，要么明确失败，绝不假装删干净。",
-  "logs": {
-    "已知限制：本机 SAF 无法注入删除期 I/O 错误": "chmod 500 未阻止删除，实际结果：11-28 18:15:54.597 16246 18722 I FIXTURE : 夹具 A 18:15:54 delete key=smoke-tiny result=Deleted。CLEANUP_PENDING 分支由代码路径保证，未在真机触发。",
-    "fixture-logcat": "--------- beginning of main\n11-28 18:15:55.509 17161 17161 I FIXTURE : 夹具 A 18:15:55 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:15:55.644 17161 18883 I FIXTURE : 夹具 A 18:15:55 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:15:55.874 17161 17161 I FIXTURE : 夹具 A 18:15:55 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:15:55.963 17161 18883 I FIXTURE : 夹具 A 18:15:55 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:16:01.079 17161 18883 I FIXTURE : 夹具 A 18:16:01 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1576"
-  }
+  "notes": "",
+  "logs": {}
 }
