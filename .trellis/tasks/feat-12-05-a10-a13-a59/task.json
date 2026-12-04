@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "review",
+    "stage": "check",
     "execution_lane": "quick"
   },
   "description": "为「空间不足」「删除中途 I/O 失败」「pathFor 空间不足」三类只能靠环境制造的故障加测试注入点，在真机上跑出 A10/A13/A59 证据。"
