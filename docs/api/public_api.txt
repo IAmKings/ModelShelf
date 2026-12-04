@@ -411,6 +411,8 @@ public default com.modelshelf.core.ModelHandle openFile(com.modelshelf.core.Mode
 public default com.modelshelf.core.ModelHandle openModel(com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
 public default com.modelshelf.core.ModelPolicy policy();
 public default com.modelshelf.core.PackageDetails details(com.modelshelf.core.ModelRef);
+public default com.modelshelf.core.PathRequirement pathRequirement(com.modelshelf.core.ModelRef, java.util.List<java.lang.String>);
+public default com.modelshelf.core.PathResult pathFor(com.modelshelf.core.ModelRef, java.util.List<java.lang.String>, kotlin.jvm.functions.Function2<? super java.lang.Long, ? super java.lang.Long, kotlin.Unit>);
 public default int nativeFd();
 public default java.io.InputStream nativeStream();
 public default java.lang.Object ensure(com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1<? super com.modelshelf.core.TransferProgress, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
@@ -1325,7 +1327,15 @@ public static com.modelshelf.core.PackageState$Deleting copy$default(com.modelsh
 public static com.modelshelf.core.PackageState$Missing copy$default(com.modelshelf.core.PackageState$Missing, com.modelshelf.core.ModelRef, int, java.lang.Object);
 public static com.modelshelf.core.PackageState$Partial copy$default(com.modelshelf.core.PackageState$Partial, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
 public static com.modelshelf.core.PackageState$Ready copy$default(com.modelshelf.core.PackageState$Ready, com.modelshelf.core.ModelRef, long, long, int, java.lang.Object);
+public static com.modelshelf.core.PathRequirement access$pathRequirement$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.util.List);
 public static com.modelshelf.core.PathRequirement copy$default(com.modelshelf.core.PathRequirement, long, int, boolean, boolean, int, java.lang.Object);
+public static com.modelshelf.core.PathRequirement pathRequirement$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.util.List, int, java.lang.Object);
+public static com.modelshelf.core.PathRequirement pathRequirement$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.util.List, int, java.lang.Object);
+public static com.modelshelf.core.PathRequirement pathRequirement(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.util.List<java.lang.String>);
+public static com.modelshelf.core.PathResult access$pathFor$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.util.List, kotlin.jvm.functions.Function2);
+public static com.modelshelf.core.PathResult pathFor$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.util.List, kotlin.jvm.functions.Function2, int, java.lang.Object);
+public static com.modelshelf.core.PathResult pathFor$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.util.List, kotlin.jvm.functions.Function2, int, java.lang.Object);
+public static com.modelshelf.core.PathResult pathFor(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.util.List<java.lang.String>, kotlin.jvm.functions.Function2<? super java.lang.Long, ? super java.lang.Long, kotlin.Unit>);
 public static com.modelshelf.core.PathResult$Copied copy$default(com.modelshelf.core.PathResult$Copied, java.lang.String, long, boolean, int, java.lang.Object);
 public static com.modelshelf.core.PathResult$Disabled copy$default(com.modelshelf.core.PathResult$Disabled, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.core.PathResult$NeedsSpace copy$default(com.modelshelf.core.PathResult$NeedsSpace, long, long, int, java.lang.Object);
