@@ -1,10 +1,10 @@
 {
   "title": "升级 ReleaseKite 到 v0.2.0 并显式配置镜像",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "standard"
   }
 }
