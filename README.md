@@ -95,6 +95,12 @@ python3 scripts/gen_models.py && python3 scripts/gen_real_models.py   # 几秒�
 
 ## 发布
 
+> **从 `beta.13` 及更早版本升级**：那一批包用一次性签名，装 `beta.16` 前需先
+> `adb uninstall com.modelshelf.manager` 再装；共享目录里的模型不会丢，重新授权即可。
+> `beta.14` 起共用项目签名，可直接覆盖。细节见
+> [docs/release_notes_v0.1.0-beta.16.md](docs/release_notes_v0.1.0-beta.16.md)。
+
+
 推 `v*` tag 即触发 [release workflow](.github/workflows/release.yml)：构建 AAR、core jar
 与 demo APK，生成 `SHA256SUMS`，发布到 GitHub Release。细节见
 [docs/ci_and_release.md](docs/ci_and_release.md)。
