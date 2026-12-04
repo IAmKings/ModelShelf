@@ -18,11 +18,11 @@
 
 | 文件 | 字节 |
 | --- | --- |
-| `modelshelf-core-0.1.0-beta.16.jar` | 208,970 左右 |
-| `modelshelf-manager-0.1.0-beta.16.apk` | 2,027,491 左右 |
-| `modelshelf-sdk-0.1.0-beta.16.aar` | 189,857 左右 |
+| `modelshelf-core-0.1.0-beta.16.jar` | 213,207 |
+| `modelshelf-manager-0.1.0-beta.16.apk` | 2,027,491 |
+| `modelshelf-sdk-0.1.0-beta.16.aar` | 189,838 |
 
-本地构建哈希（CI 重签后 manager 会不同，以 Release 为准）：
+发布资产哈希（`dist/` 已按 Release 同步）：
 
 ```
 fbd88103cd6d7140d49c2fa4ebee0f487b44b68e09e26059b77dbbbd35efc5d7  core
