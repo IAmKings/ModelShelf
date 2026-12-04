@@ -60,6 +60,6 @@ python3 scripts/acceptance/run_case.py A22 A12 A07 A14
 
 ## 已知限制
 
-与 beta.1 相同，见 [内测邀请](invitation_v0.1.0-beta.2.md) 与 [验收索引](acceptance/README.md)：
+与 beta.1 相同，见 [内测邀请](invitation_v0.1.0-beta.16.md) 与 [验收索引](acceptance/README.md)：
 模型是合成数据（不能跑真实推理）、Android 14 以下未实测、A10/A13/A15 的低磁盘与注入类场景降级记录、
 A20 只有 3 个签名。
