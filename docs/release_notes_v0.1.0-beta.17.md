@@ -45,9 +45,9 @@ when (result) {
 
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `modelshelf-manager-0.1.0-beta.17.apk` | 1.9 MB | `76e6f1e1a38beffa…` |
+| `modelshelf-manager-0.1.0-beta.17.apk` | 1.9 MB | `d63513f98b58…` |
 | `modelshelf-sdk-0.1.0-beta.17.aar` | 191 KB | `746adc8c7cefcab1…` |
-| `modelshelf-core-0.1.0-beta.17.jar` | 202 KB | `fbd88103cd6d7140…` |
+| `modelshelf-core-0.1.0-beta.17.jar` | 202 KB | `91694092bca5…` |
 
 `SHA256SUMS` 随附。夹具 APK 不随 Release 分发，需要时用 `./gradlew :fixtures:alpha:assembleDebug` 自建。
 
