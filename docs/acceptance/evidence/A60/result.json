@@ -1,0 +1,36 @@
+{
+  "case": "A60",
+  "title": "管理 App 的 pathFor 进度",
+  "startedAt": "2026-12-05T17:22:12+0800",
+  "finishedAt": "2026-12-05T17:22:41+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "管理 App 已绑定共享库根",
+      "ok": true,
+      "detail": "12-05 17:22:22.964 25241 26057 I MANAGER : 17:22:22 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
+    },
+    {
+      "name": "开始准备路径",
+      "ok": true,
+      "detail": "12-05 17:22:35.674 25241 26057 I MANAGER : 17:22:35 pathFor 开始 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2"
+    },
+    {
+      "name": "复制完成并返回 Copied",
+      "ok": true,
+      "detail": "12-05 17:22:36.514 25241 26057 I MANAGER : 17:22:36 pathFor key=asr-streaming result=Copied reused=false bytes=157290496 path=/data/user/0/com.modelshelf.manager/files/model-cache/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2/payload/encoder.onnx elapsedMs=838 text=复制完成 150.0 MiB"
+    },
+    {
+      "name": "界面给出复制结果文案",
+      "ok": true,
+      "detail": "12-05 17:22:36.514 25241 26057 I MANAGER : 17:22:36 pathFor key=asr-streaming result=Copied reused=false bytes=157290496 path=/data/user/0/com.modelshelf.manager/files/model-cache/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2/payload/encoder.onnx elapsedMs=838 text=复制完成 150.0 MiB"
+    },
+    {
+      "name": "第二次复用缓存",
+      "ok": true,
+      "detail": "12-05 17:22:40.851 25241 26057 I MANAGER : 17:22:40 pathFor key=asr-streaming result=Copied reused=true bytes=157290496 path=/data/user/0/com.modelshelf.manager/files/model-cache/98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2/payload/encoder.onnx elapsedMs=135 text=已复用私有副本"
+    }
+  ],
+  "notes": "",
+  "logs": {}
+}

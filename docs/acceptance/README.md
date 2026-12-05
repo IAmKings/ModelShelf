@@ -140,4 +140,5 @@ python3 scripts/acceptance/run_case.py A02
 | A57 | 路径型引擎：无全盘权限时按子集复制，首次 `reused=false`、二次 `reused=true`，返回清单 entry 文件 | `pathFor result=Copied ... weights.bin ... readBytes=65536` |
 | A59 | `pathFor` 空间不足返回 `NeedsSpace(required, available)`，不写副本；故障消除后可复制 | 通过 | `required=66048 available=0` → `Copied` |
 | A58 | 请求清单里不存在的文件时返回 `Unavailable(IO_ERROR)`，不产生半截副本 | `pathForBad result=Unavailable code=IO_ERROR` |
+| A60 | 管理 App 展示 `pathFor` 复制进度：首次 `reused=false`、二次 `reused=true`，150MB 包路径可读 | `pathFor key=asr-streaming result=Copied reused=false bytes=157290496` |
 

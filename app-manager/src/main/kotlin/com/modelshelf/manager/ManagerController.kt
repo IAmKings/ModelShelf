@@ -484,7 +484,16 @@ internal class ManagerController(private val appContext: Context) {
                 is com.modelshelf.core.PathResult.Unavailable -> "不可用：${result.error.code}"
                 is com.modelshelf.core.PathResult.Disabled -> "库已关闭"
             }
-            log("pathFor key=$key result=${result::class.simpleName} elapsedMs=$elapsed text=$pathProgressText")
+            val detail = when (result) {
+                is com.modelshelf.core.PathResult.Copied ->
+                    "reused=${result.reused} bytes=${result.bytes} path=${result.path}"
+                is com.modelshelf.core.PathResult.Shared -> "bytes=${result.bytes} path=${result.path}"
+                is com.modelshelf.core.PathResult.NeedsSpace ->
+                    "required=${result.requiredBytes} available=${result.availableBytes}"
+                is com.modelshelf.core.PathResult.Unavailable -> "code=${result.error.code}"
+                is com.modelshelf.core.PathResult.Disabled -> "reason=${result.reason}"
+            }
+            log("pathFor key=$key result=${result::class.simpleName} $detail elapsedMs=$elapsed text=$pathProgressText")
         }
     }
 
