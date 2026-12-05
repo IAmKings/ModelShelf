@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "impl",
+    "stage": "review",
     "execution_lane": "standard"
   },
   "description": "处理接入方 issue #5/#6：库身份冲突改为结构化返回，新增带确认的打开入口"
