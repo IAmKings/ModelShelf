@@ -73,6 +73,9 @@ internal class ManagerController(private val appContext: Context) {
     var serverBase by mutableStateOf("http://127.0.0.1:8080")
     var selectedModel by mutableStateOf("embedding-large")
     var progressText by mutableStateOf("—")
+    var pathProgressText by mutableStateOf("—")
+        private set
+    var pathProgressFraction by mutableStateOf(0f)
         private set
     /** 下载前的确认态：非空表示界面上正等用户点「确认下载」。 */
     var pendingDownload by mutableStateOf<ModelTarget?>(null)
@@ -448,6 +451,40 @@ internal class ManagerController(private val appContext: Context) {
                         "${it.bytesWritten}/${it.totalBytes} age=${((now - it.updatedAtMillis) / 1000).coerceAtLeast(0)}s"
                 },
             )
+        }
+    }
+
+    /**
+     * 为「只认绝对路径」的引擎准备路径。素材小的时候会一闪而过，
+     * 大包（150MB / 440MB）才看得到进度，所以界面上显示的是节流后的字节数。
+     */
+    fun preparePath(key: String) {
+        val lib = library ?: return log("路径：库未打开")
+        io {
+            val target = fetchTarget(key) ?: return@io
+            pathProgressText = "准备中 0%"
+            pathProgressFraction = 0f
+            log("pathFor 开始 ${target.ref}")
+            val started = System.currentTimeMillis()
+            val result = lib.pathFor(target.ref) { copied, total ->
+                if (total > 0) {
+                    val fraction = copied.toFloat() / total.toFloat()
+                    pathProgressFraction = fraction.coerceIn(0f, 1f)
+                    pathProgressText = "复制中 ${describeBytes(copied)} / ${describeBytes(total)}"
+                }
+            }
+            val elapsed = System.currentTimeMillis() - started
+            pathProgressFraction = if (result is com.modelshelf.core.PathResult.Copied) 1f else 0f
+            pathProgressText = when (result) {
+                is com.modelshelf.core.PathResult.Shared -> "共享路径可用（未复制）"
+                is com.modelshelf.core.PathResult.Copied ->
+                    if (result.reused) "已复用私有副本" else "复制完成 ${describeBytes(result.bytes)}"
+                is com.modelshelf.core.PathResult.NeedsSpace ->
+                    "空间不足：需要 ${describeBytes(result.requiredBytes)}，可用 ${describeBytes(result.availableBytes)}"
+                is com.modelshelf.core.PathResult.Unavailable -> "不可用：${result.error.code}"
+                is com.modelshelf.core.PathResult.Disabled -> "库已关闭"
+            }
+            log("pathFor key=$key result=${result::class.simpleName} elapsedMs=$elapsed text=$pathProgressText")
         }
     }
 

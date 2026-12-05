@@ -2068,6 +2068,36 @@ def a59() -> None:
     c.check("故障消除后可以复制", copied is not None and "reused=false" in copied, copied)
     return c.finish()
 
+
+@case
+def a60() -> None:
+    """管理 App 展示 pathFor 的复制进度，并在第二次命中缓存。"""
+    c = Case("A60", "管理 App 的 pathFor 进度")
+    start_fixture(PKG_A, "夹具 A")
+    mark = mark_log("FIXTURE")
+    tap("下载 150MB")
+    wait_new_log("FIXTURE", "ensure key=asr-streaming result=Ready", mark, 240)
+    opened = start_manager()
+    if "kind=SHARED_TREE" not in opened:
+        opened = grant_shared_to_manager() or ""
+    c.check("管理 App 已绑定共享库根", "kind=SHARED_TREE" in opened, opened)
+    tap("模型列表")
+    shell(f"run-as {PKG_MANAGER} rm -rf files/model-cache")
+    mark = mark_log("MANAGER")
+    tap("asr-streaming", timeout=60)
+    tap("准备路径", timeout=60)
+    started = wait_new_log("MANAGER", "pathFor 开始", mark, 90)
+    c.check("开始准备路径", started is not None, started)
+    done = wait_new_log("MANAGER", "pathFor key=asr-streaming result=Copied", mark, 240)
+    c.check("复制完成并返回 Copied", done is not None and "reused=false" in done, done)
+    progress = wait_new_log("MANAGER", "pathFor key=asr-streaming", mark, 10)
+    c.check("界面给出复制结果文案", progress is not None and "elapsedMs=" in progress, progress)
+    mark = mark_log("MANAGER")
+    tap("准备路径", timeout=60)
+    again = wait_new_log("MANAGER", "pathFor key=asr-streaming result=Copied", mark, 120)
+    c.check("第二次复用缓存", again is not None and "已复用私有副本" in again, again)
+    return c.finish()
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("cases", nargs="*", help="用例编号，如 A02 A03")

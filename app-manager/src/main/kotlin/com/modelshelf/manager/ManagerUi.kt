@@ -208,6 +208,13 @@ private fun ModelsPage(controller: ManagerController) {
             "删除所选" to { controller.delete(controller.selectedModel) },
             "查看详情" to { controller.showDetails(controller.selectedModel) },
         )
+        ActionRow(
+            "准备路径" to { controller.preparePath(controller.selectedModel) },
+        )
+        if (controller.pathProgressFraction > 0f || controller.pathProgressText != "—") {
+            PanelNote(controller.pathProgressText)
+            NativeProgressRibbon(controller.pathProgressFraction)
+        }
         NativeDivider()
         if (controller.models.isEmpty()) {
             NativeRow("尚未读取", subtitle = "点「刷新列表」从共享目录读取")
