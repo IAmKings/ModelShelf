@@ -1,6 +1,6 @@
 {
   "title": "结构化身份确认并新增 openWithConfirmation",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
