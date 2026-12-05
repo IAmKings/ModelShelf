@@ -94,6 +94,7 @@ class MainActivity : Activity() {
                 }
                 is LibraryOpen.Rejected -> show("打不开：${result.status} ${result.error.code}")
                 is LibraryOpen.RequiresConfirmation -> show("目录里有无关文件，需要确认：${result.foreignEntries.take(3)}")
+                is LibraryOpen.RequiresIdentityConfirmation -> show("目录的库身份变了，需要确认后继续")
             }
         }
     }

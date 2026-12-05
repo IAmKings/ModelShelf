@@ -60,6 +60,12 @@ val opened = ModelLibrarySdk.openWithConfirmation(context, selection) { confirma
 
 `SHA256SUMS` 随资产发布，`shasum -a 256 -c` 三条通过；manager/core 因 CI 重签与本地不同，以 Release 为准。
 
+## 升级提示（源码级）
+
+`LibraryOpen` 是 sealed 类型：如果你对所有分支做穷举、没有 `else`，升级后 `when` 会要求补
+`RequiresIdentityConfirmation` 分支。加一个分支或 `else` 即可，**不是运行期破坏**，已安装的
+旧 APK 也不需要立即改。`samples/consumer` 就是这么被 CI 抓到的。
+
 ## 已知限制
 
 - `openWithConfirmation` 不弹 UI，弹窗仍由接入方负责（SDK 不引 Compose）。

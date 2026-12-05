@@ -371,6 +371,7 @@ when (opened) {
     is LibraryOpen.RequiresConfirmation,
     is LibraryOpen.RequiresIdentityConfirmation -> showLater(opened)   // 用户拒绝：保留现场，稍后再问
     is LibraryOpen.Rejected -> showError(opened.error)
+    else -> showError(...)   // sealed 类型新增分支时，else 能让你的 when 不被编译打断
 }
 ```
 
