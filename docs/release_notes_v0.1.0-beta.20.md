@@ -54,11 +54,11 @@ val opened = ModelLibrarySdk.openWithConfirmation(context, selection) { confirma
 
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `modelshelf-manager-0.1.0-beta.20.apk` | 见 Release | 见 Release |
-| `modelshelf-sdk-0.1.0-beta.20.aar` | 见 Release | 见 Release |
-| `modelshelf-core-0.1.0-beta.20.jar` | 见 Release | 见 Release |
+| `modelshelf-manager-0.1.0-beta.20.apk` | 2,027,491 | `aba7693d81b720921c619c5e3f5089c4e679bd18176fd31739b349e6ff7ef250` |
+| `modelshelf-sdk-0.1.0-beta.20.aar` | 209,031 | `7abfa0578dd4d1718eaebe9bca6944cb1343f34cb1b00b92fe6abd78042e051f` |
+| `modelshelf-core-0.1.0-beta.20.jar` | 223,326 | `6f097add864f059b3f9f635697a92a9d6257148fa1e33e476fe5e3c5e0d4e840` |
 
-`SHA256SUMS` 随资产发布；以 **Release 资产**为准（CI 重签会让 manager/core 与本地不同）。
+`SHA256SUMS` 随资产发布，`shasum -a 256 -c` 三条通过；manager/core 因 CI 重签与本地不同，以 Release 为准。
 
 ## 已知限制
 
