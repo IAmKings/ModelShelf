@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "impl",
+    "stage": "review",
     "execution_lane": "quick"
   },
   "description": "把 ModelLibrary.pathFor 的复制进度接进管理 App 的模型页：显示复制中字节数/百分比，完成后展示路径与复用状态，并补 A60 真机用例。"
