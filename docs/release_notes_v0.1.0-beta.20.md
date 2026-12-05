@@ -1,0 +1,66 @@
+# ModelShelf v0.1.0-beta.20（内测）
+
+发布日期：2026-12-05。这一版处理接入方 issue #5/#6，**纯新增 API，无破坏性变更**。
+
+## 这一版改了什么
+
+### 1. 库身份冲突有了自己的类型（#5）
+
+以前「目录被换掉过」和「目录暂时不可达」共用 `Rejected(DIRECTORY_UNAVAILABLE)`，调用方只能
+匹配中文文案，或者对所有 `DIRECTORY_UNAVAILABLE` 盲目带 `confirmIdentity = true`。
+
+```kotlin
+when (val opened = ModelLibrarySdk.open(context, selection)) {
+    is LibraryOpen.RequiresIdentityConfirmation -> {
+        // opened.location / opened.storedLibraryId / opened.currentLibraryId
+        // 确认后：open(context, selection, confirmIdentity = true)
+    }
+    is LibraryOpen.Rejected -> // DIRECTORY_UNAVAILABLE 现在只表示目录不可达
+}
+```
+
+### 2. 新增 `openWithConfirmation`（#6）
+
+把「问用户 → 带标志重开」的往返收进 SDK，调用方只需要回答是/否：
+
+```kotlin
+val opened = ModelLibrarySdk.openWithConfirmation(context, selection) { confirmation ->
+    when (confirmation) {
+        is LibraryConfirmation.ForeignEntries -> askUser(...)
+        is LibraryConfirmation.IdentityChanged -> askUser(...)
+    }
+}
+```
+
+- 内部复用同一个 `selection`，不需要从 `location` 反推；
+- 拒绝时原样返回 `Requires*`，仍可自行展示或延后；
+- 最多重试 2 次；`onConfirm` 可能在任意线程，KDoc 已写明；
+- 旧 `open(...)` 四个重载全部保留，两条路并存。
+
+### 3. 管理 App
+
+收到身份冲突时显示「确认库身份并继续」，确认后重开；不再只给一句「模型库不可用」。
+
+## 验证
+
+| 用例 | 结果 |
+| --- | --- |
+| A61 | `identityOpen result=RequiresIdentityConfirmation` → `confirmOpen accept=true result=Ready` |
+| A62 | 拒绝时原样返回 `RequiresIdentityConfirmation`，且没有打开库 |
+| `./gradlew check` | 绿 |
+| 公开 API | 1700 行一致（含新增类型与 `openWithConfirmation`） |
+
+## 产物
+
+| 文件 | 大小 | SHA-256 |
+| --- | --- | --- |
+| `modelshelf-manager-0.1.0-beta.20.apk` | 见 Release | 见 Release |
+| `modelshelf-sdk-0.1.0-beta.20.aar` | 见 Release | 见 Release |
+| `modelshelf-core-0.1.0-beta.20.jar` | 见 Release | 见 Release |
+
+`SHA256SUMS` 随资产发布；以 **Release 资产**为准（CI 重签会让 manager/core 与本地不同）。
+
+## 已知限制
+
+- `openWithConfirmation` 不弹 UI，弹窗仍由接入方负责（SDK 不引 Compose）。
+- 其余限制见 `docs/acceptance/README.md` 的「已知限制」。
