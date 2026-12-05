@@ -23,11 +23,13 @@
 
 | 文件 | 大小 |
 | --- | --- |
-| `modelshelf-manager-0.1.0-beta.19.apk` | 见 Release |
-| `modelshelf-sdk-0.1.0-beta.19.aar` | 见 Release |
-| `modelshelf-core-0.1.0-beta.19.jar` | 见 Release |
+| 文件 | 大小 | SHA-256 |
+| --- | --- | --- |
+| `modelshelf-manager-0.1.0-beta.19.apk` | 2,027,491 | `81f8d96e8934fbbdcfaffa545925873f3f8eead0280eea9c877705bdd3d5e74d` |
+| `modelshelf-sdk-0.1.0-beta.19.aar` | 196,913 | `3ae2c467226dc07a5ef602d26cc6c4d9b681e78dbb5d0c782408191e6b8c775f` |
+| `modelshelf-core-0.1.0-beta.19.jar` | 223,327 | `05dd924986d7ad461adab9a790978c1a0b2cf182605abddac2eff6dab87154cd` |
 
-`SHA256SUMS` 随资产发布；哈希以 **Release 资产**为准（CI 重签会使 manager/core 与本地不同）。
+`SHA256SUMS` 随资产发布，`shasum -a 256 -c` 三条通过；manager/core 因 CI 重签与本地不同，以 Release 为准。
 
 ## 已知限制
 
