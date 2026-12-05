@@ -1,4 +1,4 @@
-# ModelShelf 共享模型库 · v0.1.0-beta.18 内测邀请
+# ModelShelf 共享模型库 · v0.1.0-beta.19 内测邀请
 
 你好，ModelShelf 的内测包更新到 beta.16 了。它要解决的仍然只有一件：**让 440 MB 级的 embedding 与 150 MB 级的语音模型在设备上只存在一份，多个不同签名的 App 读同一份内容**——第二个 App 复用不出网、不复制、约 90 ms 完成。
 
@@ -18,7 +18,7 @@
 
 ```bash
 adb uninstall com.modelshelf.manager
-adb install modelshelf-manager-0.1.0-beta.18.apk
+adb install modelshelf-manager-0.1.0-beta.19.apk
 ```
 
 重装后重新点一次「选择共享目录」授权即可。主题、库根记录、服务端地址、自动更新偏好会回到默认值；共享目录里的模型实体原样保留。`beta.14` 起所有版本共用同一把项目签名钥匙，以后不会再要求卸载。
@@ -29,14 +29,14 @@ adb install modelshelf-manager-0.1.0-beta.18.apk
 
 | 文件 | 是什么 | 字节 | SHA-256（完整值见 `SHA256SUMS`） |
 | --- | --- | --- | --- |
-| `modelshelf-manager-0.1.0-beta.18.apk` | 中心管理 App：绑目录、模型列表与详情、下载/暂停/队列、清理残留、探针、诊断、应用内更新、主题 | 2,027,491 | `fe896865edba74a5…` |
-| `modelshelf-sdk-0.1.0-beta.18.aar` | 接入用 SDK（契约面见 `docs/api_contract_v0.1.0.md`，公开 API 基线 1554 行） | 189,838 | `eb3342840db357ca…` |
-| `modelshelf-core-0.1.0-beta.18.jar` | `:core` 的独立坐标，AAR 与 jar 一起用 | 213,207 | `bf8ecdb560f219f7…` |
+| `modelshelf-manager-0.1.0-beta.19.apk` | 中心管理 App：绑目录、模型列表与详情、下载/暂停/队列、清理残留、探针、诊断、应用内更新、主题 | 2,027,491 | `fe896865edba74a5…` |
+| `modelshelf-sdk-0.1.0-beta.19.aar` | 接入用 SDK（契约面见 `docs/api_contract_v0.1.0.md`，公开 API 基线 1554 行） | 189,838 | `eb3342840db357ca…` |
+| `modelshelf-core-0.1.0-beta.19.jar` | `:core` 的独立坐标，AAR 与 jar 一起用 | 213,207 | `bf8ecdb560f219f7…` |
 | `SHA256SUMS` | 上面三项的校验清单 | 302 | — |
 
 ```bash
 shasum -a 256 -c SHA256SUMS        # 三条都应是 OK
-apksigner verify --print-certs modelshelf-manager-0.1.0-beta.18.apk
+apksigner verify --print-certs modelshelf-manager-0.1.0-beta.19.apk
 # 证书 SHA-256 应为 cd1485c5af451ba4708b928e597fcb2640542f2cb8b115eabd66b53275fe1fd4
 ```
 
@@ -54,7 +54,7 @@ apksigner verify --print-certs modelshelf-manager-0.1.0-beta.18.apk
 **方式一（工程师，能完整走通下载）**
 
 ```bash
-adb install -r modelshelf-manager-0.1.0-beta.18.apk
+adb install -r modelshelf-manager-0.1.0-beta.19.apk
 adb install -r fixtures/alpha/build/outputs/apk/debug/alpha-debug.apk
 
 # 本机起一个模型服务端（合成模型由 scripts/gen_models.py 生成，约 1.2 GB）
@@ -146,5 +146,5 @@ adb shell run-as com.modelshelf.manager cat files/diagnostics/<报告文件名> 
 
 ---
 
-产物与代码在同一仓库，tag `v0.1.0-beta.18`；验收证据在 `docs/acceptance/evidence/`，可复跑：
+产物与代码在同一仓库，tag `v0.1.0-beta.19`；验收证据在 `docs/acceptance/evidence/`，可复跑：
 `python3 scripts/acceptance/run_case.py --all`。签名与迁移细节见 `docs/release_signing.md`。
