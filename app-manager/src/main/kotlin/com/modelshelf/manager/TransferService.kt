@@ -145,6 +145,10 @@ class TransferService : Service() {
                 null
             }
             is LibraryOpen.RequiresConfirmation -> null
+            is LibraryOpen.RequiresIdentityConfirmation -> {
+                log("后台服务 open requires identity confirmation")
+                null
+            }
         }
     }
 

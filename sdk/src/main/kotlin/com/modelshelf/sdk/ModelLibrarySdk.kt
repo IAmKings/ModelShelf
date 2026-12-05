@@ -2,6 +2,7 @@ package com.modelshelf.sdk
 
 import android.content.Context
 import com.modelshelf.core.SdkContract
+import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageSelection
 import com.modelshelf.sdk.internal.LibraryOpener
 
@@ -11,6 +12,24 @@ import com.modelshelf.sdk.internal.LibraryOpener
  * 刻意不做成 `object` 单例：同一个进程可能同时打开共享库与私有库（例如管理 App 的迁移流程），
  * 每次打开都是独立会话，各自持有自己的目录缓存与锁状态。
  */
+/**
+ * [ModelLibrarySdk.openWithConfirmation] 交给调用方确认的两类情况。
+ * 只带对外标识（`location`/`libraryId`），不带真实路径。
+ */
+sealed interface LibraryConfirmation {
+
+    data class ForeignEntries(
+        val location: StorageLocation,
+        val entries: List<String>,
+    ) : LibraryConfirmation
+
+    data class IdentityChanged(
+        val location: StorageLocation,
+        val storedLibraryId: String,
+        val currentLibraryId: String,
+    ) : LibraryConfirmation
+}
+
 object ModelLibrarySdk {
 
     /** SDK 版本，随 AAR 发布；诊断报告里也会带上它。 */
@@ -43,6 +62,52 @@ object ModelLibrarySdk {
      * 全盘权限零拷贝（P4）：只有显式开启且已拿到 `MANAGE_EXTERNAL_STORAGE` 才生效。
      * 单独一个五参重载，避免改动旧签名的二进制形态（契约「只增不改」）。
      */
+    /**
+     * 带确认的打开：把「问用户 → 带标志重开」的往返收进库，调用方只需要回答是/否。
+     *
+     * - `onConfirm` 返回 `true` 才重试，返回 `false` 时**原样返回**该 `Requires*` 结果，
+     *   调用方仍可自己展示列表/延后决定。
+     * - `selection` 由本方法持有并复用，调用方不需要、也不应该从 `location` 反推。
+     * - `onConfirm` 可能在任意线程被调用；需要弹窗的调用方自行切主线程。
+     * - 不要在持有库锁时调用；`BUSY` 语义不变。
+     * - 最多重试 2 次（外来内容 + 身份各一次），超出返回最后一次结果。
+     */
+    suspend fun openWithConfirmation(
+        context: Context,
+        selection: StorageSelection = StorageSelection.Auto,
+        onConfirm: suspend (LibraryConfirmation) -> Boolean,
+    ): LibraryOpen {
+        var confirmForeign = false
+        var confirmIdentity = false
+        var last: LibraryOpen = open(context, selection, confirmForeign, confirmIdentity)
+        repeat(2) {
+            last = when (val current = last) {
+                is LibraryOpen.RequiresConfirmation -> {
+                    val accepted = onConfirm(
+                        LibraryConfirmation.ForeignEntries(current.location, current.foreignEntries),
+                    )
+                    if (!accepted) return current
+                    confirmForeign = true
+                    open(context, selection, confirmForeign, confirmIdentity)
+                }
+                is LibraryOpen.RequiresIdentityConfirmation -> {
+                    val accepted = onConfirm(
+                        LibraryConfirmation.IdentityChanged(
+                            current.location,
+                            current.storedLibraryId,
+                            current.currentLibraryId,
+                        ),
+                    )
+                    if (!accepted) return current
+                    confirmIdentity = true
+                    open(context, selection, confirmForeign, confirmIdentity)
+                }
+                else -> return current
+            }
+        }
+        return last
+    }
+
     fun open(
         context: Context,
         selection: StorageSelection,

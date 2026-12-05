@@ -164,3 +164,13 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 `pathFor` 复制的是 `:core` 缓存目录里的副本，不改变共享库实体，也不影响 `openModel`/`cache`
 的既有语义。
 
+## beta.20 增量（issue #5/#6）
+
+| 变化 | 说明 |
+| --- | --- |
+| `LibraryOpen.RequiresIdentityConfirmation(location, storedLibraryId, currentLibraryId)` | 库身份变化不再混在 `Rejected(DIRECTORY_UNAVAILABLE)` 里；确认后带 `confirmIdentity = true` 重开 |
+| `LibraryConfirmation.ForeignEntries / IdentityChanged` | 交给 `openWithConfirmation` 的确认描述，只含对外标识 |
+| `ModelLibrarySdk.openWithConfirmation(context, selection, onConfirm)` | suspend；内部复用同一个 `selection` 重试，最多 2 次；拒绝时原样返回 `Requires*` |
+| `ModelLibrary.open` 语义 | 不变；`DIRECTORY_UNAVAILABLE` 现在只表示目录不可达 |
+
+兼容性：纯新增；`open(...)` 的四个重载都保留。

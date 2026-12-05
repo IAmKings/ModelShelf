@@ -129,15 +129,21 @@
 == com.modelshelf.sdk.LegacySource
 == com.modelshelf.sdk.LegacySource$AppPrivate
 == com.modelshelf.sdk.LegacySource$SharedTree
+== com.modelshelf.sdk.LibraryConfirmation
+== com.modelshelf.sdk.LibraryConfirmation$ForeignEntries
+== com.modelshelf.sdk.LibraryConfirmation$IdentityChanged
 == com.modelshelf.sdk.LibraryOpen
 == com.modelshelf.sdk.LibraryOpen$Ready
 == com.modelshelf.sdk.LibraryOpen$Rejected
 == com.modelshelf.sdk.LibraryOpen$RequiresConfirmation
+== com.modelshelf.sdk.LibraryOpen$RequiresIdentityConfirmation
 == com.modelshelf.sdk.ModelLibrary
 == com.modelshelf.sdk.ModelLibrary$DefaultImpls
 == com.modelshelf.sdk.ModelLibrarySdk
+== com.modelshelf.sdk.ModelLibrarySdk$openWithConfirmation$1
 == com.modelshelf.sdk.QueueCodec
 == com.modelshelf.sdk.TransferControl
+final class com.modelshelf.sdk.ModelLibrarySdk$openWithConfirmation$1 extends kotlin.coroutines.jvm.internal.ContinuationImpl {
 public abstract com.modelshelf.core.DeleteResult delete(com.modelshelf.core.ModelRef);
 public abstract com.modelshelf.core.DiagnosticReport diagnose();
 public abstract com.modelshelf.core.JsonValue toJson();
@@ -164,6 +170,9 @@ public abstract kotlinx.coroutines.flow.Flow<com.modelshelf.core.PackageState> o
 public abstract long getSizeBytes();
 public abstract void close();
 public abstract void close();
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
@@ -396,9 +405,12 @@ public com.modelshelf.core.VerifyResult$Invalid(com.modelshelf.core.ModelRef, co
 public com.modelshelf.core.VerifyResult$Valid(com.modelshelf.core.ModelRef, long, int);
 public com.modelshelf.sdk.LegacySource$AppPrivate(java.lang.String);
 public com.modelshelf.sdk.LegacySource$SharedTree(java.lang.String);
+public com.modelshelf.sdk.LibraryConfirmation$ForeignEntries(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
+public com.modelshelf.sdk.LibraryConfirmation$IdentityChanged(com.modelshelf.core.StorageLocation, java.lang.String, java.lang.String);
 public com.modelshelf.sdk.LibraryOpen$Ready(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus);
 public com.modelshelf.sdk.LibraryOpen$Rejected(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
 public com.modelshelf.sdk.LibraryOpen$RequiresConfirmation(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
+public com.modelshelf.sdk.LibraryOpen$RequiresIdentityConfirmation(com.modelshelf.core.StorageLocation, java.lang.String, java.lang.String);
 public com.modelshelf.sdk.TransferControl();
 public default boolean clearTelemetry();
 public default boolean configureTelemetry(com.modelshelf.core.TelemetryPolicy);
@@ -575,9 +587,12 @@ public final class com.modelshelf.core.VerifyResult$Invalid implements com.model
 public final class com.modelshelf.core.VerifyResult$Valid implements com.modelshelf.core.VerifyResult {
 public final class com.modelshelf.sdk.LegacySource$AppPrivate implements com.modelshelf.sdk.LegacySource {
 public final class com.modelshelf.sdk.LegacySource$SharedTree implements com.modelshelf.sdk.LegacySource {
+public final class com.modelshelf.sdk.LibraryConfirmation$ForeignEntries implements com.modelshelf.sdk.LibraryConfirmation {
+public final class com.modelshelf.sdk.LibraryConfirmation$IdentityChanged implements com.modelshelf.sdk.LibraryConfirmation {
 public final class com.modelshelf.sdk.LibraryOpen$Ready implements com.modelshelf.sdk.LibraryOpen {
 public final class com.modelshelf.sdk.LibraryOpen$Rejected implements com.modelshelf.sdk.LibraryOpen {
 public final class com.modelshelf.sdk.LibraryOpen$RequiresConfirmation implements com.modelshelf.sdk.LibraryOpen {
+public final class com.modelshelf.sdk.LibraryOpen$RequiresIdentityConfirmation implements com.modelshelf.sdk.LibraryOpen {
 public final class com.modelshelf.sdk.ModelLibrary$DefaultImpls {
 public final class com.modelshelf.sdk.ModelLibrarySdk {
 public final class com.modelshelf.sdk.QueueCodec {
@@ -721,9 +736,15 @@ public final com.modelshelf.core.RetryPolicy getRetry();
 public final com.modelshelf.core.StorageKind component1();
 public final com.modelshelf.core.StorageKind getKind();
 public final com.modelshelf.core.StorageLocation component1();
+public final com.modelshelf.core.StorageLocation component1();
+public final com.modelshelf.core.StorageLocation component1();
+public final com.modelshelf.core.StorageLocation component1();
 public final com.modelshelf.core.StorageLocation component2();
 public final com.modelshelf.core.StorageLocation component4();
 public final com.modelshelf.core.StorageLocation copy(com.modelshelf.core.StorageKind, java.lang.String, java.lang.String);
+public final com.modelshelf.core.StorageLocation getLocation();
+public final com.modelshelf.core.StorageLocation getLocation();
+public final com.modelshelf.core.StorageLocation getLocation();
 public final com.modelshelf.core.StorageLocation getLocation();
 public final com.modelshelf.core.StorageLocation getLocation();
 public final com.modelshelf.core.StorageLocation getLocation();
@@ -755,12 +776,15 @@ public final com.modelshelf.core.VerifyResult$Invalid copy(com.modelshelf.core.M
 public final com.modelshelf.core.VerifyResult$Valid copy(com.modelshelf.core.ModelRef, long, int);
 public final com.modelshelf.sdk.LegacySource$AppPrivate copy(java.lang.String);
 public final com.modelshelf.sdk.LegacySource$SharedTree copy(java.lang.String);
+public final com.modelshelf.sdk.LibraryConfirmation$ForeignEntries copy(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
+public final com.modelshelf.sdk.LibraryConfirmation$IdentityChanged copy(com.modelshelf.core.StorageLocation, java.lang.String, java.lang.String);
 public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection);
 public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean);
 public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean, boolean);
 public final com.modelshelf.sdk.LibraryOpen$Ready copy(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus);
 public final com.modelshelf.sdk.LibraryOpen$Rejected copy(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
 public final com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
+public final com.modelshelf.sdk.LibraryOpen$RequiresIdentityConfirmation copy(com.modelshelf.core.StorageLocation, java.lang.String, java.lang.String);
 public final com.modelshelf.sdk.ModelLibrary component1();
 public final com.modelshelf.sdk.ModelLibrary getLibrary();
 public final double component2();
@@ -814,6 +838,8 @@ public final java.lang.Long getMaxNetworkBytes();
 public final java.lang.Long getReadyAtMillis();
 public final java.lang.Long getTotalBytes();
 public final java.lang.Long getVerifiedAtMillis();
+public final java.lang.Object invokeSuspend(java.lang.Object);
+public final java.lang.Object openWithConfirmation(android.content.Context, com.modelshelf.core.StorageSelection, kotlin.jvm.functions.Function2<? super com.modelshelf.sdk.LibraryConfirmation, ? super kotlin.coroutines.Continuation<? super java.lang.Boolean>, ? extends java.lang.Object>, kotlin.coroutines.Continuation<? super com.modelshelf.sdk.LibraryOpen>);
 public final java.lang.String component1();
 public final java.lang.String component1();
 public final java.lang.String component1();
@@ -845,6 +871,10 @@ public final java.lang.String component2();
 public final java.lang.String component2();
 public final java.lang.String component2();
 public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component2();
+public final java.lang.String component3();
+public final java.lang.String component3();
 public final java.lang.String component3();
 public final java.lang.String component3();
 public final java.lang.String component3();
@@ -866,6 +896,8 @@ public final java.lang.String encode(com.modelshelf.core.JsonValue);
 public final java.lang.String encode(java.util.List<com.modelshelf.core.QueuedDownload>);
 public final java.lang.String getCode();
 public final java.lang.String getCode();
+public final java.lang.String getCurrentLibraryId();
+public final java.lang.String getCurrentLibraryId();
 public final java.lang.String getDigestPrefix();
 public final java.lang.String getDisplayName();
 public final java.lang.String getDisplayName();
@@ -902,6 +934,8 @@ public final java.lang.String getSdkVersion();
 public final java.lang.String getSdkVersion();
 public final java.lang.String getSha256();
 public final java.lang.String getStorageKind();
+public final java.lang.String getStoredLibraryId();
+public final java.lang.String getStoredLibraryId();
 public final java.lang.String getTaskId();
 public final java.lang.String getTreeUri();
 public final java.lang.String getTreeUri();
@@ -952,12 +986,14 @@ public final java.util.List<com.modelshelf.core.QueuedDownload> remove(java.util
 public final java.util.List<com.modelshelf.core.TaskState> component8();
 public final java.util.List<com.modelshelf.core.TaskState> getTaskStates();
 public final java.util.List<java.lang.String> component2();
+public final java.util.List<java.lang.String> component2();
 public final java.util.List<java.lang.String> component3();
 public final java.util.List<java.lang.String> component3();
 public final java.util.List<java.lang.String> component4();
 public final java.util.List<java.lang.String> component5();
 public final java.util.List<java.lang.String> component5();
 public final java.util.List<java.lang.String> getCodes();
+public final java.util.List<java.lang.String> getEntries();
 public final java.util.List<java.lang.String> getErrorCodes();
 public final java.util.List<java.lang.String> getForeignEntries();
 public final java.util.List<java.lang.String> getMirrors();
@@ -1153,6 +1189,9 @@ public int hashCode();
 public int hashCode();
 public int hashCode();
 public int hashCode();
+public int hashCode();
+public int hashCode();
+public int hashCode();
 public interface com.modelshelf.core.CacheResult {
 public interface com.modelshelf.core.DeleteResult {
 public interface com.modelshelf.core.EngineVerdict {
@@ -1167,6 +1206,7 @@ public interface com.modelshelf.core.StorageSelection {
 public interface com.modelshelf.core.TaskState {
 public interface com.modelshelf.core.VerifyResult {
 public interface com.modelshelf.sdk.LegacySource {
+public interface com.modelshelf.sdk.LibraryConfirmation {
 public interface com.modelshelf.sdk.LibraryOpen {
 public interface com.modelshelf.sdk.ModelLibrary {
 public java.lang.String getCode();
@@ -1180,6 +1220,9 @@ public java.lang.String getCode();
 public java.lang.String getCode();
 public java.lang.String getCode();
 public java.lang.String getCode();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
@@ -1369,10 +1412,13 @@ public static com.modelshelf.core.VerifyResult$Invalid copy$default(com.modelshe
 public static com.modelshelf.core.VerifyResult$Valid copy$default(com.modelshelf.core.VerifyResult$Valid, com.modelshelf.core.ModelRef, long, int, int, java.lang.Object);
 public static com.modelshelf.sdk.LegacySource$AppPrivate copy$default(com.modelshelf.sdk.LegacySource$AppPrivate, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.sdk.LegacySource$SharedTree copy$default(com.modelshelf.sdk.LegacySource$SharedTree, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryConfirmation$ForeignEntries copy$default(com.modelshelf.sdk.LibraryConfirmation$ForeignEntries, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryConfirmation$IdentityChanged copy$default(com.modelshelf.sdk.LibraryConfirmation$IdentityChanged, com.modelshelf.core.StorageLocation, java.lang.String, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen open$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Ready copy$default(com.modelshelf.sdk.LibraryOpen$Ready, com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Rejected copy$default(com.modelshelf.sdk.LibraryOpen$Rejected, com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy$default(com.modelshelf.sdk.LibraryOpen$RequiresConfirmation, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryOpen$RequiresIdentityConfirmation copy$default(com.modelshelf.sdk.LibraryOpen$RequiresIdentityConfirmation, com.modelshelf.core.StorageLocation, java.lang.String, java.lang.String, int, java.lang.Object);
 public static final com.modelshelf.core.AllFilesPath INSTANCE;
 public static final com.modelshelf.core.CachePlan INSTANCE;
 public static final com.modelshelf.core.CachePolicy access$getDisabled$cp();
@@ -1492,6 +1538,7 @@ public static java.lang.Object ensure$suspendImpl(com.modelshelf.sdk.ModelLibrar
 public static java.lang.Object ensure(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1<? super com.modelshelf.core.TransferProgress, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
 public static java.lang.Object import$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, boolean, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.Object import$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, boolean, kotlin.coroutines.Continuation, int, java.lang.Object);
+public static java.lang.Object openWithConfirmation$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, kotlin.jvm.functions.Function2, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.String access$nativePath$jd(com.modelshelf.core.ModelHandle);
 public static java.lang.String nativePath(com.modelshelf.core.ModelHandle);
 public static java.util.List access$probes$jd(com.modelshelf.sdk.ModelLibrary);
@@ -1506,6 +1553,11 @@ public static kotlin.enums.EnumEntries<com.modelshelf.core.ErrorCode> getEntries
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageKind> getEntries();
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageStatus> getEntries();
 public static long peakBytes$default(com.modelshelf.core.SpacePlan, long, long, long, int, java.lang.Object);
+}
+}
+}
+}
+}
 }
 }
 }

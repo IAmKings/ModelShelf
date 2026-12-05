@@ -78,6 +78,8 @@ internal class ManagerController(private val appContext: Context) {
     var pathProgressFraction by mutableStateOf(0f)
         private set
     /** 下载前的确认态：非空表示界面上正等用户点「确认下载」。 */
+    var pendingIdentity by mutableStateOf<LibraryOpen.RequiresIdentityConfirmation?>(null)
+        private set
     var pendingDownload by mutableStateOf<ModelTarget?>(null)
         private set
     var wifiOnly by mutableStateOf(true)
@@ -183,8 +185,17 @@ internal class ManagerController(private val appContext: Context) {
         grantCount = appContext.contentResolver.persistedUriPermissions.size
         io {
             when (val result = ModelLibrarySdk.open(appContext, selection, confirmForeign, confirmIdentity)) {
+                is LibraryOpen.RequiresIdentityConfirmation -> {
+                    pendingIdentity = result
+                    library = null
+                    statusText = "需要确认库身份"
+                    locationText = "该目录上次记录的身份 ${result.storedLibraryId.take(8)}… 与当前 " +
+                        "${result.currentLibraryId.take(8)}… 不一致，确认后才继续"
+                    log("open result=RequiresIdentityConfirmation stored=${result.storedLibraryId.take(8)}")
+                }
                 is LibraryOpen.Ready -> {
                     library = result.library
+                    pendingIdentity = null
                     openErrorCode = null
                     openErrorHint = null
                     statusText = result.status.name
@@ -342,6 +353,15 @@ internal class ManagerController(private val appContext: Context) {
             log("policy saved model=$selectedModel ok=$ok enabled=$policyEnabled defaultVersion=${version ?: "default"} mirrors=${mirrors.size}")
             loadPolicy()
         }
+    }
+
+    /** 用户在存储页确认「这个目录还是我的」后继续打开。 */
+    fun confirmIdentity() {
+        val pending = pendingIdentity ?: return log("确认库身份：没有待确认的目录")
+        val saved = openSharedFromPrefs()
+        if (saved == null) return log("确认库身份：没有保存的目录")
+        log("确认库身份 opaque=${pending.location.opaqueRootId}")
+        open(StorageSelection.SharedTree(saved), confirmIdentity = true)
     }
 
     fun revokeShare() {

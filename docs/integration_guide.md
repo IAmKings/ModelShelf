@@ -357,3 +357,22 @@ if (requirement?.wouldCopy == true) {
 `onProgress(已复制, 总字节)` 可用于驱动进度条。返回值里的路径只保证在**当前 App 内**可读，
 不要把它写进日志或传给其它 App。
 
+## 18. 打开库时要确认的两件事（推荐写法）
+
+```kotlin
+val opened = ModelLibrarySdk.openWithConfirmation(context, StorageSelection.Auto) { confirmation ->
+    when (confirmation) {
+        is LibraryConfirmation.ForeignEntries -> askUser("这个目录里已有别的文件：${confirmation.entries}")
+        is LibraryConfirmation.IdentityChanged -> askUser("目录的库身份变了，继续吗？")
+    }
+}
+when (opened) {
+    is LibraryOpen.Ready -> use(opened.library)
+    is LibraryOpen.RequiresConfirmation,
+    is LibraryOpen.RequiresIdentityConfirmation -> showLater(opened)   // 用户拒绝：保留现场，稍后再问
+    is LibraryOpen.Rejected -> showError(opened.error)
+}
+```
+
+`onConfirm` 可能在任意线程被调用；需要弹窗请自行 `withContext(Dispatchers.Main)`。
+不要在持有库锁时调用；`BUSY` 语义不变。

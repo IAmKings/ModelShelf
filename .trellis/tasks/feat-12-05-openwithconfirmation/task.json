@@ -1,0 +1,11 @@
+{
+  "title": "结构化身份确认并新增 openWithConfirmation",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  },
+  "description": "处理接入方 issue #5/#6：库身份冲突改为结构化返回，新增带确认的打开入口"
+}

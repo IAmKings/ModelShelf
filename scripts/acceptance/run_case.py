@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import pathlib
 import re
 import subprocess
 import sys
@@ -2069,6 +2070,29 @@ def a59() -> None:
     return c.finish()
 
 
+
+def _library_id_path() -> str:
+    return SHARED + "/sdk-library.json"
+
+
+def _set_library_id(new_id: str) -> str:
+    """把库身份改成给定值，返回原始 JSON 文本（供恢复）。"""
+    import json as _json
+    local = "/tmp/modelshelf-library-id.json"
+    sh("pull", _library_id_path(), local)
+    original = pathlib.Path(local).read_text()
+    data = _json.loads(original)
+    data["libraryId"] = new_id
+    pathlib.Path(local).write_text(_json.dumps(data, ensure_ascii=False, indent=2))
+    sh("push", local, _library_id_path())
+    return original
+
+
+def _restore_library_id(original: str) -> None:
+    local = "/tmp/modelshelf-library-id-restore.json"
+    pathlib.Path(local).write_text(original)
+    sh("push", local, _library_id_path())
+
 @case
 def a60() -> None:
     """管理 App 展示 pathFor 的复制进度，并在第二次命中缓存。"""
@@ -2097,6 +2121,46 @@ def a60() -> None:
     again = wait_new_log("MANAGER", "pathFor key=asr-streaming result=Copied", mark, 120)
     c.check("第二次复用缓存", again is not None and "已复用私有副本" in again, again)
     return c.finish()
+@case
+def a61() -> None:
+    """库身份冲突返回结构化结果，带确认后重开成功。"""
+    c = Case("A61", "身份冲突结构化确认")
+    start_fixture(PKG_A, "夹具 A")
+    original = _set_library_id("bogus-identity-a61")
+    try:
+        mark = mark_log("FIXTURE")
+        tap("身份冲突打开")
+        seen = wait_new_log("FIXTURE", "identityOpen result=RequiresIdentityConfirmation", mark, 60)
+        c.check("返回 RequiresIdentityConfirmation", seen is not None, seen or "超时")
+        mark = mark_log("FIXTURE")
+        tap("带确认打开")
+        asked = wait_new_log("FIXTURE", "confirmRequest type=IdentityChanged", mark, 60)
+        c.check("确认回调收到 IdentityChanged", asked is not None, asked or "超时")
+        opened = wait_new_log("FIXTURE", "confirmOpen accept=true result=Ready", mark, 120)
+        c.check("确认后重开成功", opened is not None, opened or "超时")
+    finally:
+        _restore_library_id(original)
+    return c.finish()
+
+
+@case
+def a62() -> None:
+    """拒绝确认时原样返回 Requires*，不打开库。"""
+    c = Case("A62", "拒绝身份确认")
+    start_fixture(PKG_A, "夹具 A")
+    original = _set_library_id("bogus-identity-a62")
+    try:
+        mark = mark_log("FIXTURE")
+        tap("带确认拒绝")
+        asked = wait_new_log("FIXTURE", "confirmRequest type=IdentityChanged", mark, 60)
+        c.check("确认回调收到 IdentityChanged", asked is not None, asked or "超时")
+        returned = wait_new_log("FIXTURE", "confirmOpen accept=false result=RequiresIdentityConfirmation", mark, 60)
+        c.check("拒绝后原样返回", returned is not None, returned or "超时")
+        c.check("没有打开库", wait_new_log("FIXTURE", "confirmOpen accept=false result=Ready", mark, 2) is None)
+    finally:
+        _restore_library_id(original)
+    return c.finish()
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

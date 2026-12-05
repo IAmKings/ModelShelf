@@ -227,6 +227,50 @@ open class FixtureActivity : ComponentActivity() {
         open(StorageSelection.SharedTree(saved))
     }
 
+    /** 身份冲突时的结构化结果：不确认，直接看返回类型。 */
+    private fun identityOpen() {
+        val saved = prefs.getString(KEY_TREE, null)
+        if (saved == null) return log("identityOpen skipped reason=no_saved_tree")
+        scope.io {
+            when (val result = ModelLibrarySdk.open(this, StorageSelection.SharedTree(saved))) {
+                is LibraryOpen.RequiresIdentityConfirmation -> log(
+                    "identityOpen result=RequiresIdentityConfirmation " +
+                        "stored=${result.storedLibraryId.take(8)} current=${result.currentLibraryId.take(8)}",
+                )
+                is LibraryOpen.Ready -> log("identityOpen result=Ready")
+                is LibraryOpen.Rejected -> log("identityOpen result=Rejected code=${result.error.code}")
+                is LibraryOpen.RequiresConfirmation -> log("identityOpen result=RequiresConfirmation")
+            }
+        }
+    }
+
+    /** 走 openWithConfirmation：`accept` 决定要不要替用户点「继续」。 */
+    private fun confirmOpen(accept: Boolean) {
+        val saved = prefs.getString(KEY_TREE, null)
+        if (saved == null) return log("confirmOpen skipped reason=no_saved_tree")
+        scope.io {
+            val result = ModelLibrarySdk.openWithConfirmation(
+                this,
+                StorageSelection.SharedTree(saved),
+            ) { confirmation ->
+                log("confirmRequest type=${confirmation::class.simpleName} accept=$accept")
+                accept
+            }
+            when (result) {
+                is LibraryOpen.Ready -> {
+                    library = result.library
+                    log("confirmOpen accept=$accept result=Ready status=${result.status}")
+                }
+                is LibraryOpen.RequiresIdentityConfirmation ->
+                    log("confirmOpen accept=$accept result=RequiresIdentityConfirmation")
+                is LibraryOpen.RequiresConfirmation ->
+                    log("confirmOpen accept=$accept result=RequiresConfirmation")
+                is LibraryOpen.Rejected ->
+                    log("confirmOpen accept=$accept result=Rejected code=${result.error.code}")
+            }
+        }
+    }
+
     private fun open(selection: StorageSelection) {
         scope.io {
             when (val result = ModelLibrarySdk.open(this, selection)) {
@@ -245,6 +289,10 @@ open class FixtureActivity : ComponentActivity() {
                         "open selection=$selection rejected status=${result.status} code=${result.error.code} " +
                             "message=${result.error.message}",
                     )
+                }
+                is LibraryOpen.RequiresIdentityConfirmation -> {
+                    statusLine = "身份冲突：确认后重开"
+                    log("open result=RequiresIdentityConfirmation stored=${result.storedLibraryId.take(8)}")
                 }
                 is LibraryOpen.RequiresConfirmation -> {
                     library = null
@@ -366,6 +414,7 @@ open class FixtureActivity : ComponentActivity() {
             when (val opened = ModelLibrarySdk.open(this@FixtureActivity, selection, false, false, true)) {
                 is LibraryOpen.Rejected -> log("allFiles open=REJECTED code=${opened.error.code}")
                 is LibraryOpen.RequiresConfirmation -> log("allFiles open=REQUIRES_CONFIRM")
+                is LibraryOpen.RequiresIdentityConfirmation -> log("allFiles open=REQUIRES_IDENTITY")
                 is LibraryOpen.Ready -> {
                     library = opened.library
                     val lib = opened.library
@@ -982,6 +1031,11 @@ open class FixtureActivity : ComponentActivity() {
                 Button(onClick = ::listStates, modifier = Modifier.weight(1f)) { Text("列出状态") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::identityOpen, modifier = Modifier.weight(1f)) { Text("身份冲突打开") }
+                Button(onClick = { confirmOpen(true) }, modifier = Modifier.weight(1f)) { Text("带确认打开") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { confirmOpen(false) }, modifier = Modifier.weight(1f)) { Text("带确认拒绝") }
                 Button(onClick = ::openSavedExplicitly, modifier = Modifier.weight(1f)) { Text("显式共享库") }
                 Button(onClick = ::revokeOwnGrants, modifier = Modifier.weight(1f)) { Text("撤销授权") }
                 Button(onClick = ::revokeAndInspect, modifier = Modifier.weight(1f)) { Text("撤销后自检") }

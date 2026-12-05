@@ -1,0 +1,26 @@
+{
+  "case": "A61",
+  "title": "身份冲突结构化确认",
+  "startedAt": "2026-12-05T22:19:06+0800",
+  "finishedAt": "2026-12-05T22:19:19+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "返回 RequiresIdentityConfirmation",
+      "ok": true,
+      "detail": "12-05 22:19:12.626  5890 19462 I FIXTURE : 夹具 A 22:19:12 identityOpen result=RequiresIdentityConfirmation stored=3c63cd1d current=bogus-id"
+    },
+    {
+      "name": "确认回调收到 IdentityChanged",
+      "ok": true,
+      "detail": "12-05 22:19:18.527  5890 19462 I FIXTURE : 夹具 A 22:19:18 confirmRequest type=IdentityChanged accept=true"
+    },
+    {
+      "name": "确认后重开成功",
+      "ok": true,
+      "detail": "12-05 22:19:18.628  5890 19462 I FIXTURE : 夹具 A 22:19:18 confirmOpen accept=true result=Ready status=AVAILABLE"
+    }
+  ],
+  "notes": "",
+  "logs": {}
+}

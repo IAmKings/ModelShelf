@@ -240,4 +240,15 @@ sealed interface LibraryOpen {
         val location: StorageLocation,
         val foreignEntries: List<String>,
     ) : LibraryOpen
+
+    /**
+     * 同一个目录重新授权后，库身份与上次记录不一致。PRD §2.2 要求先让用户确认，
+     * 确认后带 `confirmIdentity = true` 重新打开即可继续；只有 [libraryId] 是对外标识，
+     * 不暴露真实路径。
+     */
+    data class RequiresIdentityConfirmation(
+        val location: StorageLocation,
+        val storedLibraryId: String,
+        val currentLibraryId: String,
+    ) : LibraryOpen
 }

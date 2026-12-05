@@ -50,12 +50,24 @@ internal object LibraryOpener {
                 }
             }
             probe(store)?.let { return it }
-            val library = initialize(context, store, confirmIdentity)
-            LibraryOpen.Ready(
+            when (val init = initialize(context, store, confirmIdentity)) {
+                is InitResult.Conflict -> {
+                    runCatching { store.close() }
+                    return LibraryOpen.RequiresIdentityConfirmation(
+                        init.location,
+                        init.storedLibraryId,
+                        init.currentLibraryId,
+                    )
+                }
+                is InitResult.Opened -> {
+                    val library = init.library
+                    return LibraryOpen.Ready(
                 library = library,
                 location = library.location,
-                status = StorageStatus.AVAILABLE,
-            )
+                        status = StorageStatus.AVAILABLE,
+                    )
+                }
+            }
         } catch (error: LibraryException) {
             val status = statusFor(error.error.code)
             runCatching { store.close() }
@@ -180,7 +192,16 @@ internal object LibraryOpener {
         opaqueRootId = store.opaqueRootId,
     )
 
-    private fun initialize(context: Context, store: PathStore, confirmIdentity: Boolean): SafeModelLibrary {
+    private sealed interface InitResult {
+        data class Opened(val library: SafeModelLibrary) : InitResult
+        data class Conflict(
+            val location: StorageLocation,
+            val storedLibraryId: String,
+            val currentLibraryId: String,
+        ) : InitResult
+    }
+
+    private fun initialize(context: Context, store: PathStore, confirmIdentity: Boolean): InitResult {
         val path = LibraryLayout.LIBRARY_JSON
         val lock = LockFile(store, LibraryLayout.LIBRARY_LOCK).exclusiveOrBusy()
         val identity = try {
@@ -206,12 +227,7 @@ internal object LibraryOpener {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val knownId = prefs.getString(keyFor(store), null)
             if (knownId != null && knownId != currentId && !confirmIdentity) {
-                throw LibraryException(
-                    LibraryError.of(
-                        ErrorCode.DIRECTORY_UNAVAILABLE,
-                        "该目录里的库身份已变化（可能是同名目录被替换），请确认后再继续",
-                    ),
-                )
+                return InitResult.Conflict(locationOf(store), knownId, currentId)
             }
             prefs.edit().putString(keyFor(store), currentId).apply()
         }
@@ -219,7 +235,9 @@ internal object LibraryOpener {
         val location = locationOf(store)
         // 私有目录不是「共享」，但也不是错误：诊断报告里会标注 APP_PRIVATE_ONLY，
         // 避免用户以为多 App 共享已经生效（不做静默降级）。
-        return SafeModelLibrary(store, identity, location, StorageStatus.AVAILABLE, context)
+        return InitResult.Opened(
+            SafeModelLibrary(store, identity, location, StorageStatus.AVAILABLE, context),
+        )
     }
 
     private fun createIdentity(store: PathStore, path: String): JSONObject {
