@@ -1,43 +1,30 @@
-# Feature Design
+# 设计：结构化身份确认
 
-status: draft   # draft | approved
-execution_lane: standard   # quick | standard
+## 类型
 
-## 目标与非目标
-### 目标（Goals）
-- 
-
-### 非目标（Non-goals）
-- 
-
-## 需求拆解与实现方案
-### 涉及模块与边界
-- （本任务涉及的模块/层/文件/挂载点）
-
-### 核心数据流与逻辑拆解
-```text
-（输入 -> 处理 -> 状态变更 -> 产物/呈现）
+```kotlin
+sealed interface LibraryOpen {
+    data class RequiresIdentityConfirmation(
+        val location: StorageLocation,
+        val storedLibraryId: String,
+        val currentLibraryId: String,
+    ) : LibraryOpen
+}
 ```
 
-### 契约变更
-- （新增/修改的公开接口、事件、配置、存储结构，无则填无）
+`LibraryOpener.initialize` 由「返回库或抛异常」改为 `InitResult { Opened, Conflict }`；
+`open()` 在 `Conflict` 时关闭 store 并返回结构化结果，不再借用 `DIRECTORY_UNAVAILABLE`。
 
-### 关键技术选型与取舍
-- （实现路径权衡，为什么选择该方案）
+## 便捷入口
 
-## 验证计划
-- 每项验收标准对应的**可执行验证命令**（编译/测试/运行入口，按项目配置的规范文件与质量门）：
-  1. 
-- 若存在需要独立测试验证的步骤，请在任务步骤清单（`trellis_task_update` 的 `steps`/`step`）中
-  标注 `verification: 'ai'`；若存在需要人工验收的步骤，标注 `verification: 'human'`。
-- 验证证据在 `trellis-check` 阶段记录；涉及产物验收的改动**必须**提供验证证据，否则不得进入
-  code review。
+`openWithConfirmation` 是一个循环：`open()` → 若是 `Requires*` 调 `onConfirm` → true 则置对应
+标志重开，false 则原样返回；最多 2 次。`selection` 留在本地，杜绝「从 location 反推 selection」。
 
-## 风险与回滚
-- 风险点（外部依赖、缓存生命周期、契约破坏、数据语义等）：
-  1. 
-- 回滚策略（git revert 点 / 特性开关 / 数据回滚路径）：
+## 管理 App
 
-## 人审检查点
-- [ ] 需求拆解完整，实现方案清晰
-- [ ] 设计已获用户确认（status=approved）后再进入实现
+`pendingIdentity` 保存冲突结果，存储页出现「确认库身份并继续」，点击后带 `confirmIdentity=true` 重开。
+
+## 取舍
+
+- 不改 `open()` 的签名：四个重载全保留，接入方升级 SDK 不需要改代码。
+- `onConfirm` 是 suspend 但可能跑在任意线程：KDoc 明确要求 UI 自行切主线程，SDK 不引入 Android 主线程依赖。

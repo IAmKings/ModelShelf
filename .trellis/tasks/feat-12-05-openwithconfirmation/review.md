@@ -1,19 +1,7 @@
-# Feature Code Review
+# 评审：结构化身份确认
 
-status: missing   # missing | passed | blocking
-
-## Diff 范围
--
-
-## 发现
-| 级别 | 问题 | 文件 | 建议 |
-|------|------|------|------|
-| | | | |
-
-## 验证证据
-- `trellis-check`：
-- 项目质量门（编译/测试/运行验证，按项目配置的规范文件（`.trellis/doc.json` 的 files；无配置时使用 root 默认目录））：
-
-## 结论
-- [ ] 通过（含 `trellis-check` 与任务要求的验证）
-- [ ] 需修复后重审
+- 新增类型只含对外 ID（`take(8)` 打印），不暴露路径。
+- `DIRECTORY_UNAVAILABLE` 语义收敛为「目录不可达」；管理 App 的 `hintFor` 文案无需再猜身份冲突。
+- `openWithConfirmation` 最多两次重试，避免「忘了带标志 → 无限循环」。
+- 旧 `open` 重载保留，纯新增。
+- 测试：A61/A62；`check` 绿；基线 1700 行。
