@@ -1,6 +1,6 @@
 {
   "title": "在管理 App 展示 pathFor 的复制进度",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
