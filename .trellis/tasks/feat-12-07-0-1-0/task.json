@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "impl",
+    "stage": "review",
     "execution_lane": "standard"
   },
   "description": "对全仓库做发布前质量审查：构建、测试、静态检查、契约兼容、安全与隐私、文档与发布清单；修复阻断正式版的问题，产出 0.1.0 发布就绪结论。"
