@@ -81,3 +81,11 @@ buildscript { dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugi
 已在独立工程（`compileSdk 37.1` + AGP 9.5.2 + JDK 21）实测：引用 Release 里的
 `modelshelf-sdk-*.aar` 与 `modelshelf-core-*.jar` 后 `assembleDebug` 通过，
 `ModelLibrarySdk.open` / `LibraryOpen` / `TransferPolicy` 可直接调用。
+
+## versionCode 规则
+
+`versionCode = (major*10000 + minor*100 + patch) * 10 + 通道位`，通道位 `beta=0 / rc=1 / 正式=2`。
+由 `scripts/package_release.sh` 计算，`-PmodelshelfVersionCode` 可覆盖（仅用于演练）。
+
+示例：`0.1.0-beta.20` → 100，`0.1.0-rc.3` → 1001，`0.1.0` → 1002，`0.1.1-beta.1` → 1010。
+这样正式版一定高于同号 beta，下一条 beta 也高于上一个正式版，升级链不倒退。

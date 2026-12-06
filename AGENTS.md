@@ -37,7 +37,7 @@ Android 共享模型库：一个 Kotlin SDK（`:sdk`，AAR）+ 一个中心管�
 
 - **提交标题必须含中文**：`.githooks/commit-msg` 强制，克隆后执行
   `git config core.hooksPath .githooks`。
-- **版本号**：`versionCode = major*10000 + minor*100 + patch`（`0.1.0-beta.1` → 100）。
+- **版本号**：`versionName = major.minor.patch[-通道]`；`versionCode = (major*10000 + minor*100 + patch) * 10 + 通道位`，通道位 beta=0 / rc=1 / 正式=2（`0.1.0` → 1002，`0.1.0-beta.20` → 100）。由 `scripts/package_release.sh` 计算。
 - **签名**：从根目录 `keystore.properties` 读取（不入库）。缺失时产出**未签名**产物，
   绝不静默回落到 debug 证书；验收夹具使用与业务 App、管理 App 都不同的钥匙。
 - **不做静默降级**：任何「本以为共享、其实私有」「本以为校验过、其实没校验」的路径，
@@ -61,5 +61,5 @@ Android 共享模型库：一个 Kotlin SDK（`:sdk`，AAR）+ 一个中心管�
 
 ## 验收证据
 
-`docs/acceptance/` 保存 A01–A40 的证据索引，每条含：执行命令、结果摘要、日志摘录、
+`docs/acceptance/` 保存 A01–A62 的证据索引，每条含：执行命令、结果摘要、日志摘录、
 已知限制。没有证据的验收项不得标记通过。

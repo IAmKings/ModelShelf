@@ -17,19 +17,32 @@ OUT="$ROOT/dist/$TAG"
 
 VERSION_CODE="${MODELSHELF_VERSION_CODE:-$(python3 - "$VERSION" <<'PY'
 import re, sys
-base = re.split(r"[-+]", sys.argv[1])[0]
+tag = sys.argv[1]
+base = re.split(r"[-+]", tag)[0]
 parts = [int(p) for p in base.split(".")] + [0, 0, 0]
-print(parts[0] * 10000 + parts[1] * 100 + parts[2])
+# versionCode 单调规则：base * 10 + 通道位。
+# 通道位：beta=0、rc=1、正式版=2。这样 0.1.0 正式版(1002) > 0.1.0-beta(1000)，
+# 且下一条 0.1.1-beta(1010) > 上一个正式版，升级链不会倒退。
+if "-beta" in tag:
+    channel = 0
+elif "-rc" in tag:
+    channel = 1
+else:
+    channel = 2
+print((parts[0] * 10000 + parts[1] * 100 + parts[2]) * 10 + channel)
 PY
 )}"
 
 echo "== 打包 ${TAG}（versionName=${VERSION} versionCode=${VERSION_CODE}） =="
 cd "$ROOT"
+TASKS=":core:jar :sdk:assembleRelease :app-manager:assembleRelease"
+if [ "$WITH_FIXTURES" = "--with-fixtures" ]; then
+  TASKS="$TASKS :fixtures:alpha:assembleRelease :fixtures:beta:assembleRelease :fixtures:gamma:assembleRelease"
+fi
 ./gradlew --no-daemon \
   -PmodelshelfVersionName="$VERSION" \
   -PmodelshelfVersionCode="$VERSION_CODE" \
-  :core:jar :sdk:assembleRelease :app-manager:assembleRelease \
-  :fixtures:alpha:assembleRelease :fixtures:beta:assembleRelease :fixtures:gamma:assembleRelease
+  $TASKS
 
 rm -rf "$OUT"
 mkdir -p "$OUT"

@@ -424,7 +424,13 @@ internal class SafeModelLibrary(
         val manifest = readManifestOrNull(ref.packageDigest)
             ?: return@withIo VerifyResult.Invalid(
                 ref,
-                LibraryError.of(ErrorCode.MODEL_MISSING, "清单缺失，无法校验"),
+                // 「清单不存在」与「清单存在但读不出来」是两件事：前者可能只是没下载，
+                // 后者说明目录被外部破坏，必须报 IO_ERROR 而不是伪装成缺失（AUD-01）。
+                if (store.exists(LibraryLayout.packageManifest(ref.packageDigest))) {
+                    LibraryError.of(ErrorCode.IO_ERROR, "清单存在但无法读取或解析，目录可能已被破坏")
+                } else {
+                    LibraryError.of(ErrorCode.MODEL_MISSING, "清单缺失，无法校验")
+                },
             )
         var bytes = 0L
         var checked = 0
