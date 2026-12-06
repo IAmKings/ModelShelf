@@ -162,3 +162,80 @@
 - ✅ 取消后没有发起下载 — 0 条清单请求
 
 取消选择后库状态不变，也没有触发任何目录写入或下载。
+
+## A03 取消目录选择不触发下载且给出指引 · 通过
+
+- ✅ 夹具 A 已打开共享库 — 12-07 02:24:56.521 26432 28433 I FIXTURE : 夹具 A 02:24:56 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 选择器确实被取消关闭 — mCurrentFocus=Window{d5ae4ac u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}
+- ✅ 记录到取消 — 12-07 02:25:08.124 26432 26432 I FIXTURE : 夹具 A 02:25:08 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 取消时给出可见指引 — 12-07 02:25:08.124 26432 26432 I FIXTURE : 夹具 A 02:25:08 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 库仍可用，未被降级
+- ✅ 取消后没有发起下载 — 0 条清单请求
+
+取消选择后库状态不变，也没有触发任何目录写入或下载。
+
+## A03 取消目录选择不触发下载且给出指引 · 通过
+
+- ✅ 夹具 A 已打开共享库 — 12-07 02:33:34.333 31490  4358 I FIXTURE : 夹具 A 02:33:34 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 选择器确实被取消关闭 — mCurrentFocus=Window{fb939e9 u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}
+- ✅ 记录到取消 — 12-07 02:33:45.301 31490 31490 I FIXTURE : 夹具 A 02:33:45 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 取消时给出可见指引 — 12-07 02:33:45.301 31490 31490 I FIXTURE : 夹具 A 02:33:45 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 库仍可用，未被降级
+- ✅ 取消后没有发起下载 — 0 条清单请求
+
+取消选择后库状态不变，也没有触发任何目录写入或下载。
+
+## A03 取消目录选择不触发下载且给出指引 · 通过
+
+- ✅ 夹具 A 已打开共享库 — 12-07 02:45:56.940  7300  9906 I FIXTURE : 夹具 A 02:45:56 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 选择器确实被取消关闭 — mCurrentFocus=Window{4d4041f u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}
+- ✅ 记录到取消 — 12-07 02:46:08.744  7300  7300 I FIXTURE : 夹具 A 02:46:08 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 取消时给出可见指引 — 12-07 02:46:08.744  7300  7300 I FIXTURE : 夹具 A 02:46:08 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 库仍可用，未被降级
+- ✅ 取消后没有发起下载 — 0 条清单请求
+
+取消选择后库状态不变，也没有触发任何目录写入或下载。
+
+## A03 取消目录选择不触发下载且给出指引 · 通过
+
+- ✅ 夹具 A 已打开共享库 — 12-07 02:51:25.251 14704 15111 I FIXTURE : 夹具 A 02:51:25 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 选择器确实被取消关闭 — mCurrentFocus=Window{f861822 u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}
+- ✅ 记录到取消 — 12-07 02:51:35.408 14704 14704 I FIXTURE : 夹具 A 02:51:35 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 取消时给出可见指引 — 12-07 02:51:35.408 14704 14704 I FIXTURE : 夹具 A 02:51:35 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 库仍可用，未被降级
+- ✅ 取消后没有发起下载 — 0 条清单请求
+
+取消选择后库状态不变，也没有触发任何目录写入或下载。
+
+## A03 取消目录选择不触发下载且给出指引 · 通过
+
+- ✅ 夹具 A 已打开共享库 — 12-07 03:04:47.790 22355 24366 I FIXTURE : 夹具 A 03:04:47 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 选择器确实被取消关闭 — mCurrentFocus=Window{d1756df u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}
+- ✅ 记录到取消 — 12-07 03:04:58.084 22355 22355 I FIXTURE : 夹具 A 03:04:58 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 取消时给出可见指引 — 12-07 03:04:58.084 22355 22355 I FIXTURE : 夹具 A 03:04:58 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 库仍可用，未被降级
+- ✅ 取消后没有发起下载 — 0 条清单请求
+
+取消选择后库状态不变，也没有触发任何目录写入或下载。
+
+## A03 取消目录选择不触发下载且给出指引 · 通过
+
+- ✅ 夹具 A 已打开共享库 — 12-07 03:13:14.001 29138 29391 I FIXTURE : 夹具 A 03:13:14 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 选择器确实被取消关闭 — mCurrentFocus=Window{bdd5c11 u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}
+- ✅ 记录到取消 — 12-07 03:13:24.058 29138 29138 I FIXTURE : 夹具 A 03:13:24 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 取消时给出可见指引 — 12-07 03:13:24.058 29138 29138 I FIXTURE : 夹具 A 03:13:24 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 库仍可用，未被降级
+- ✅ 取消后没有发起下载 — 0 条清单请求
+
+取消选择后库状态不变，也没有触发任何目录写入或下载。
+
+## A03 取消目录选择不触发下载且给出指引 · 通过
+
+- ✅ 夹具 A 已打开共享库 — 12-07 03:57:59.405 27608 27905 I FIXTURE : 夹具 A 03:57:59 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 选择器确实被取消关闭 — mCurrentFocus=Window{2de5f29 u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}
+- ✅ 记录到取消 — 12-07 03:58:11.044 27608 27608 I FIXTURE : 夹具 A 03:58:11 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 取消时给出可见指引 — 12-07 03:58:11.044 27608 27608 I FIXTURE : 夹具 A 03:58:11 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择
+- ✅ 库仍可用，未被降级
+- ✅ 取消后没有发起下载 — 0 条清单请求
+
+取消选择后库状态不变，也没有触发任何目录写入或下载。

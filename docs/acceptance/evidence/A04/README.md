@@ -219,3 +219,68 @@
 - ✅ B 可重新授权
 
 持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 未通过
+
+- ✅ A 打开共享库 — 12-07 02:25:10.257 26919 28671 I FIXTURE : 夹具 A 02:25:10 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ✅ B 打开同一个共享库 — 12-07 02:25:17.076 28013 28831 I FIXTURE : 夹具 B 02:25:17 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 12-07 02:25:27.377 28013 28831 I FIXTURE : 夹具 B 02:25:27 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效
+- ✅ A 仍持有授权 — 12-07 02:25:28.155 28501 29181 I FIXTURE : 夹具 A 02:25:28 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ❌ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 未通过
+
+- ✅ A 打开共享库 — 12-07 02:51:37.569 14845 15541 I FIXTURE : 夹具 A 02:51:37 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ✅ B 打开同一个共享库 — 12-07 02:51:44.475 14847 15909 I FIXTURE : 夹具 B 02:51:44 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 12-07 02:51:53.844 14847 15909 I FIXTURE : 夹具 B 02:51:53 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效
+- ✅ A 仍持有授权 — 12-07 02:51:54.599 15207 16355 I FIXTURE : 夹具 A 02:51:54 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ❌ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 未通过
+
+- ✅ A 打开共享库 — 12-07 03:05:00.259 23325 24621 I FIXTURE : 夹具 A 03:05:00 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ❌ B 打开同一个共享库 — 12-07 03:05:07.185 23326 24807 I FIXTURE : 夹具 B 03:05:07 open selection=Auto rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate
+- ❌ B 撤销自己的授权
+- ❌ B 显式打开被拒 — 超时
+- ✅ A 仍持有授权 — 12-07 03:08:09.332 24424 26194 I FIXTURE : 夹具 A 03:08:09 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ❌ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 通过
+
+- ✅ A 打开共享库 — 12-07 03:13:26.359 29231 29618 I FIXTURE : 夹具 A 03:13:26 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ✅ B 打开同一个共享库 — 12-07 03:13:33.306 29232 29817 I FIXTURE : 夹具 B 03:13:33 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 12-07 03:13:43.355 29232 29817 I FIXTURE : 夹具 B 03:13:43 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效
+- ✅ A 仍持有授权 — 12-07 03:13:44.109 29440 30018 I FIXTURE : 夹具 A 03:13:44 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ✅ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 通过
+
+- ✅ A 打开共享库 — 12-07 03:58:13.287 27726 28135 I FIXTURE : 夹具 A 03:58:13 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ✅ B 打开同一个共享库 — 12-07 03:58:20.158 27729 28338 I FIXTURE : 夹具 B 03:58:20 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 12-07 03:58:30.213 27729 28338 I FIXTURE : 夹具 B 03:58:30 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效
+- ✅ A 仍持有授权 — 12-07 03:58:30.945 27951 28543 I FIXTURE : 夹具 A 03:58:30 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ✅ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。

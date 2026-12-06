@@ -69,7 +69,7 @@ def logcat_clear() -> None:
 
 
 def logcat(tag: str, lines: int = 400) -> str:
-    out = sh("logcat", "-d", "-s", f"{tag}:I")
+    out = sh("logcat", "-d", "-b", "main", "-t", "3000", "-s", f"{tag}:I")
     kept = [line for line in out.splitlines() if line.strip()]
     return "\n".join(kept[-lines:])
 

@@ -1,29 +1,29 @@
 {
   "case": "A01",
   "title": "私有库离线可用",
-  "startedAt": "2026-11-28T17:58:31+0800",
-  "finishedAt": "2026-11-28T17:58:50+0800",
+  "startedAt": "2026-12-07T02:30:29+0800",
+  "finishedAt": "2026-12-07T02:30:51+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 已启动",
       "ok": true,
-      "detail": "11-28 17:58:31.966  6165  8045 I FIXTURE : 夹具 A 17:58:31 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-07 02:30:29.422 30144 32542 I FIXTURE : 夹具 A 02:30:29 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "切到私有目录成功",
       "ok": true,
-      "detail": "11-28 17:58:35.731  6165  8045 I FIXTURE : 夹具 A 17:58:35 open selection=AppPrivate status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate"
+      "detail": "12-07 02:30:34.469 30144 32542 I FIXTURE : 夹具 A 02:30:34 open selection=AppPrivate status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate"
     },
     {
       "name": "私有库可下载",
       "ok": true,
-      "detail": "11-28 17:58:39.274  6165  8045 I FIXTURE : 夹具 A 17:58:39 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=117"
+      "detail": "12-07 02:30:38.810 30144 32542 I FIXTURE : 夹具 A 02:30:38 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=11"
     },
     {
       "name": "飞行模式下 FD 直读成功",
       "ok": true,
-      "detail": "11-28 17:58:44.665  6165  8045 I FIXTURE : 夹具 A 17:58:44 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=0"
+      "detail": "12-07 02:30:44.959 30144 32542 I FIXTURE : 夹具 A 02:30:44 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=2"
     },
     {
       "name": "离线读取零网络",
@@ -38,6 +38,6 @@
   ],
   "notes": "私有库路径不依赖共享目录；离线读取只碰本地文件。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-28 17:58:31.831  6165  6165 I FIXTURE : 夹具 A 17:58:31 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:58:31.966  6165  8045 I FIXTURE : 夹具 A 17:58:31 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:58:32.206  6165  6165 I FIXTURE : 夹具 A 17:58:32 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 17:58:32.291  6165  8045 I FIXTURE : 夹具 A 17:58:32 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 17:58:35.731  6165  8045 I FIXTURE : 夹具 A 17:58:35 open selection=AppPrivate status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate\n11-28 17:58:39.274  6165  8045 I FIXTURE : 夹具 A 17:58:39 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=117\n11-28 17:58:44.665  6165  8045 I FIXTURE : 夹具 A 17:58:44 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=0\n11-28 17:58:49.830  6165  8045 I FIXTURE : 夹具 A 17:58:49 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    "fixture-logcat": "--------- beginning of main\n12-07 02:30:29.286 30144 30144 I FIXTURE : 夹具 A 02:30:29 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 02:30:29.422 30144 32542 I FIXTURE : 夹具 A 02:30:29 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n12-07 02:30:29.749 30144 30144 I FIXTURE : 夹具 A 02:30:29 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 02:30:29.837 30144 32542 I FIXTURE : 夹具 A 02:30:29 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n12-07 02:30:34.469 30144 32542 I FIXTURE : 夹具 A 02:30:34 open selection=AppPrivate status=AVAILABLE kind=APP_PRIVATE opaqueRoot=ccdfd5b9cfea0d51 display=AppPrivate\n12-07 02:30:38.810 30144 32542 I FIXTURE : 夹具 A 02:30:38 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=11\n12-07 02:30:44.959 30144 32542 I FIXTURE : 夹具 A 02:30:44 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=2\n12-07 02:30:51.281 30144 32542 I FIXTURE : 夹具 A 02:30:51 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
   }
 }

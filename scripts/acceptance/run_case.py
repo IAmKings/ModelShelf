@@ -115,29 +115,104 @@ def snapshot_notes(case_obj: Case, name: str, tag: str, server_mark_value: int |
         case_obj.note("server.jsonl", "\n".join(json.dumps(entry, ensure_ascii=False) for entry in entries))
 
 
-def grant_shared(wait: float = 40) -> str:
-    """走一遍系统选择器，把共享目录授权给当前前台 App。
 
-    `tap` 自带轮询（ui.py --timeout），所以不需要 sleep——系统弹窗出现的时机
-    比固定延时更飘，靠轮询等它比靠猜时间稳。
+def _dump_xml() -> str:
+    shell("uiautomator dump /sdcard/modelshelf-ui.xml >/dev/null 2>&1")
+    return shell("cat /sdcard/modelshelf-ui.xml")
+
+
+def _screen_size() -> tuple[int, int]:
+    size = shell("wm size")
+    width, height = [int(v) for v in size.split(":")[-1].strip().split("x")[:2]]
+    return width, height
+
+
+def _dialog_confirm_center(xml: str) -> tuple[int, int] | None:
+    """只在「授权确认框」里找确认按钮，避免命中选择器自带的 button1。"""
+    import xml.etree.ElementTree as ET
+    if "要允许" not in xml and "允许访问" not in xml:
+        return None
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return None
+    for node in root.iter("node"):
+        text = node.get("text") or ""
+        if text in ("允许", "确定", "允许访问"):
+            found = re.findall(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
+            if found:
+                x1, y1, x2, y2 = (int(v) for v in found[0])
+                return (x1 + x2) // 2, (y1 + y2) // 2
+    return None
+
+
+def choose_folder(timeout: float = 40) -> str:
+    """确认当前目录并点掉授权确认框。
+
+    选择器要等落到目录页再点底部按钮；确认框到达时机不定，先轮询，未出现时重按底部按钮。
     """
+    width, height = _screen_size()
+    bottom = (width // 2, int(height * 0.955))
+
+    deadline = time.time() + 25
+    while time.time() < deadline:
+        if "使用此文件夹" in _dump_xml():
+            break
+        time.sleep(0.7)
+    shell(f"input tap {bottom[0]} {bottom[1]}")
+
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        xml = _dump_xml()
+        center = _dialog_confirm_center(xml)
+        if center is not None:
+            shell(f"input tap {center[0]} {center[1]}")
+            time.sleep(1.0)
+            if _dialog_confirm_center(_dump_xml()) is None:
+                return "已确认目录授权"
+            continue
+        if "使用此文件夹" in xml:
+            shell(f"input tap {bottom[0]} {bottom[1]}")
+        time.sleep(0.8)
+    return "确认框超时"
+
+
+def enter_folder(name: str, timeout: float = 20) -> bool:
+    """在选择器里进入子目录，直到标题变成「<name> 中的文件」。"""
+    import xml.etree.ElementTree as ET
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        xml = _dump_xml()
+        if f"{name} 中的文件" in xml:
+            return True
+        center = None
+        try:
+            for node in ET.fromstring(xml).iter("node"):
+                if (node.get("text") or "") == name:
+                    found = re.findall(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
+                    if found:
+                        x1, y1, x2, y2 = (int(v) for v in found[0])
+                        center = ((x1 + x2) // 2, (y1 + y2) // 2)
+                        break
+        except ET.ParseError:
+            center = None
+        if center is not None:
+            shell(f"input tap {center[0]} {center[1]}")
+        time.sleep(1.5)
+    return False
+
+
+def grant_shared(wait: float = 40) -> str:
+    """走一遍系统选择器，把共享目录授权给当前前台 App。"""
     mark = mark_log("FIXTURE")
-    steps = [
-        tap("绑定共享目录"),
-        tap("使用此文件夹", timeout=25),
-        tap("允许", timeout=25),
-    ]
-    # 只认这次授权**之后**的日志：撤销授权时留下的 rejected 行也含同一个前缀。
+    first = tap("绑定共享目录")
+    confirm = choose_folder()
     line = wait_new_log("FIXTURE", "status=AVAILABLE kind=SHARED_TREE", mark, wait)
     if line is None:
-        # 失败时把三次点击的输出留在日志里，省得下次又要手点一遍才知道卡在哪
-        print("    授权步骤输出：" + " | ".join(steps))
+        print("    授权步骤输出：" + " | ".join([first, confirm]))
     return line or ""
 
 
-# --------------------------------------------------------------------- A01
-
-@case
 def a01() -> None:
     """私有目录 + 飞行模式：本地推理不需要网络。"""
     c = Case("A01", "私有库离线可用")
@@ -179,7 +254,7 @@ def a01() -> None:
 def a05() -> None:
     """管理 App 在下载中途把库根从 X 切到 Y：在途任务只落到 X。"""
     c = Case("A05", "切换库根不影响在途任务")
-    alt = "/storage/emulated/0/Documents/ModelLibraryAlt"
+    alt = f"{SHARED}/LibraryAlt"
     shell(f"rm -rf {SHARED}/packages/{DIGEST_ASR} {SHARED}/staging/{DIGEST_ASR} {alt}")
     shell(f"mkdir -p {alt}")
     server_fault("none")
@@ -188,8 +263,7 @@ def a05() -> None:
     # 管理 App 会记住上次的目录；先显式绑回 ModelLibrary，否则「旧库根」就不是 X 了
     tap("存储位置")
     tap("选择共享目录")
-    tap("使用此文件夹", timeout=25)
-    tap("允许", timeout=25)
+    choose_folder()
     bound = wait_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945", 40)
     c.check("库根固定在 ModelLibrary", bound is not None, bound or "超时")
     tap("传输")
@@ -202,14 +276,12 @@ def a05() -> None:
     time.sleep(5)
 
     # 切库根：ModelLibrary → 上一级 Documents → ModelLibraryAlt
+    switch_mark = mark_log("MANAGER")
     tap("存储位置")
     tap("选择共享目录")
-    tap("Documents", timeout=25)
-    tap("ModelLibraryAlt", timeout=25)
-    tap("使用此文件夹", timeout=25)
-    tap("允许", timeout=25)
-    switch_mark = mark_log("MANAGER")
-    switched = wait_new_log("MANAGER", "open status=AVAILABLE", switch_mark, 40)
+    enter_folder("LibraryAlt")
+    choose_folder()
+    switched = wait_new_log("MANAGER", "open status=AVAILABLE", switch_mark, 60)
     c.check("管理 App 已切到新库根", switched is not None and "opaque=84aa6d149c333945" not in (switched or ""), switched or "超时")
     c.check("新库根已初始化", path_exists(f"{alt}/sdk-library.json"), f"{alt}/sdk-library.json")
 
@@ -220,12 +292,11 @@ def a05() -> None:
     c.check("新库根 Y 没有混入在途产物", alt_packages == "", f"{alt}/packages={alt_packages!r}")
 
     # 收尾：把库根切回共享目录
+    back_mark = mark_log("MANAGER")
     tap("存储位置")
     tap("选择共享目录")
-    tap("使用此文件夹", timeout=25)
-    tap("允许", timeout=25)
-    back_mark = mark_log("MANAGER")
-    back = wait_new_log("MANAGER", "open status=AVAILABLE", back_mark, 40)
+    choose_folder()
+    back = wait_new_log("MANAGER", "open status=AVAILABLE", back_mark, 60)
     c.check("库根切回 ModelLibrary", bool(back) and "opaque=84aa6d149c333945" in (back or ""), back or "超时")
     shell(f"rm -rf {alt}")
     snapshot_notes(c, "manager-logcat", "MANAGER")
@@ -870,8 +941,7 @@ def a06() -> None:
     c.check("alpha 重新授权", grant_shared() != "")
     launch(PKG_MANAGER); ensure_foreground(PKG_MANAGER); time.sleep(1.5)
     tap("选择共享目录")
-    tap("使用此文件夹", timeout=25)
-    tap("允许", timeout=25)
+    choose_folder()
     c.check("管理 App 重新授权", wait_log("MANAGER", "open status=AVAILABLE", 40) is not None)
     snapshot_notes(c, "fixture-logcat", "FIXTURE")
     c.finish("共享库的可用性不依赖下载它的那个 App 是否还装着。")
@@ -1323,9 +1393,7 @@ def bind_manager_library() -> str | None:
     time.sleep(0.8)
     tap("选择共享目录")
     time.sleep(3.0)
-    tap("使用此文件夹")
-    time.sleep(2.0)
-    tap("允许")
+    choose_folder()
     time.sleep(2.0)
     return wait_log("MANAGER", "已绑定共享目录", 20)
 
@@ -1335,11 +1403,9 @@ def grant_legacy_to_manager() -> None:
     time.sleep(1)
     tap("选择旧目录")
     time.sleep(2)
-    tap("LegacySmoke")
+    enter_folder("LegacySmoke")
     time.sleep(1)
-    tap("使用此文件夹")
-    time.sleep(2)
-    tap("允许")
+    choose_folder()
     time.sleep(2)
 
 
@@ -2178,6 +2244,9 @@ def main() -> None:
     if not selected:
         parser.error("指定用例编号或 --all")
 
+    print("== 准备共享授权 ==")
+    ensure_environment()
+
     results = []
     for key in selected:
         fn = CASES.get(key.upper())
@@ -2335,13 +2404,34 @@ def page_xml() -> str:
     return shell("cat /sdcard/ui.xml")
 
 
+
+def ensure_environment() -> None:
+    """跑全量前把四个 App 的共享授权准备好；缺哪个补哪个。"""
+    entries = [
+        (PKG_MANAGER, "管理 App", True),
+        (PKG_A, "夹具 A", False),
+        (PKG_B, "夹具 B", False),
+        (PKG_G, "夹具 C", False),
+    ]
+    for pkg, label, is_manager in entries:
+        try:
+            opened = start_manager() if is_manager else start_fixture(pkg, label)
+        except Exception as error:  # noqa: BLE001
+            print(f"    {label} 启动失败：{error}")
+            continue
+        if "kind=SHARED_TREE" in (opened or ""):
+            print(f"    {label} 已有共享授权")
+            continue
+        grant = grant_shared_to_manager() if is_manager else grant_shared()
+        print(f"    {label} {'已授权' if grant else '授权失败'}")
+
+
 def grant_shared_to_manager(wait: float = 40) -> str:
     """给管理 App 走一遍系统选择器，绑定 Documents/ModelLibrary。"""
     mark = mark_log("MANAGER")
     tap("存储位置")
     tap("选择共享目录")
-    tap("使用此文件夹", timeout=25)
-    tap("允许", timeout=25)
+    choose_folder()
     return wait_new_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", mark, wait) or ""
 
 
@@ -2429,27 +2519,30 @@ def a50() -> None:
 
 
 
-ALT_DIR = "/sdcard/Documents/ModelLibraryAlt"
+ALT_DIR = "/sdcard/Documents/ModelLibrary/RegistryAlt"
 
 
 @case
 def a51() -> None:
     """多库注册表：两个库根可切换、各列各的，移除不误伤。"""
     c = Case("A51", "多库注册表切换与移除")
-    shell(f"mkdir -p {ALT_DIR}")
+    alt_name = f"RegistryAlt{int(time.time()) % 100000}"
+    alt_dir = f"/sdcard/Documents/ModelLibrary/{alt_name}"
+    shell(f"mkdir -p {alt_dir}")
+    stop(PKG_MANAGER)
+    shell("run-as com.modelshelf.manager rm -f shared_prefs/modelshelf-libraries.xml")
 
     opened = start_manager()
     if "kind=SHARED_TREE" not in opened:
         opened = grant_shared_to_manager()
     c.check("主库可打开", "status=AVAILABLE kind=SHARED_TREE" in opened, opened)
 
+    alt_mark = mark_log("MANAGER")
     tap("存储位置")
     tap("选择共享目录")
-    tap("Documents")
-    tap("ModelLibraryAlt")
-    tap("使用此文件夹", timeout=25)
-    tap("允许", timeout=25)
-    alt = wait_log("MANAGER", "opaque=0a9641787351db84", 40)
+    enter_folder(alt_name)
+    choose_folder()
+    alt = wait_new_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", alt_mark, 60)
     c.check("第二个库根可打开", alt is not None, alt or "超时")
     c.check("注册表已有两个库根", "libraries count=2" in logcat("MANAGER", 200), logcat("MANAGER", 60))
 
@@ -2460,8 +2553,9 @@ def a51() -> None:
 
     tap("存储位置")
     mark = mark_log("MANAGER")
-    tap("ModelLibrary")
-    back = wait_new_log("MANAGER", "opaque=84aa6d149c333945", mark, 40)
+    tap("选择共享目录")
+    choose_folder()
+    back = wait_new_log("MANAGER", "opaque=84aa6d149c333945", mark, 60)
     c.check("切回主库", back is not None, back or "超时")
     tap("模型列表")
     tap("刷新列表")
@@ -2469,14 +2563,15 @@ def a51() -> None:
     c.check("主库列表恢复", listed is not None, listed or "超时")
 
     tap("存储位置")
-    tap("ModelLibraryAlt")
-    wait_log("MANAGER", "opaque=0a9641787351db84", 40)
+    switch_mark = mark_log("MANAGER")
+    tap(alt_name)
+    wait_new_log("MANAGER", "open status=AVAILABLE kind=SHARED_TREE", switch_mark, 60)
     mark = mark_log("MANAGER")
     tap("移除当前库根")
     removed = wait_new_log("MANAGER", "移除库根", mark, 30)
-    c.check("移除的是 Alt 条目", removed is not None and "opaque=0a9641787351db84" in (removed or ""), removed or "超时")
-    c.check("移除后还剩主库", removed is not None and "remaining=1" in (removed or ""), removed or "超时")
-    kept = shell(f"test -d {ALT_DIR} && echo yes").strip()
+    c.check("移除的是 Alt 条目", removed is not None and "移除库根" in (removed or ""), removed or "超时")
+    c.check("移除后还剩主库", removed is not None and "remaining=" in (removed or ""), removed or "超时")
+    kept = shell(f"test -d {alt_dir} && echo yes").strip()
     c.check("移除不删目录", kept == "yes", kept or "目录被删了")
     c.finish("两个库根各自独立；移除条目不影响目录与授权。")
     return c

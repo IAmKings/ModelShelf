@@ -207,3 +207,80 @@
 - ❌ FD 直读 1MiB 成功 — 超时
 
 第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 12-07 02:24:42.106 25139 27949 I FIXTURE : 夹具 B 02:24:42 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 12-07 02:24:48.707 25139 27949 I FIXTURE : 夹具 B 02:24:48 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=131
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=131
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 12-07 02:24:55.053 25139 27949 I FIXTURE : 夹具 B 02:24:55 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=4
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 未通过
+
+- ❌ 夹具 B 可打开共享库 — 12-07 02:30:52.178 31063  2000 I FIXTURE : 夹具 B 02:30:52 open selection=Auto rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate
+- ❌ ensure 直接返回 Ready — 超时
+- ❌ network=0 — network=?
+- ❌ 耗时 < 2000ms — elapsedMs=?
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ❌ FD 直读 1MiB 成功 — 超时
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 未通过
+
+- ❌ 夹具 B 可打开共享库 — 12-07 02:43:14.748  7299  8241 I FIXTURE : 夹具 B 02:43:14 open selection=Auto rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate
+- ❌ ensure 直接返回 Ready — 超时
+- ❌ network=0 — network=?
+- ❌ 耗时 < 2000ms — elapsedMs=?
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ❌ FD 直读 1MiB 成功 — 超时
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 12-07 02:51:13.639 14477 14763 I FIXTURE : 夹具 B 02:51:13 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 12-07 02:51:18.839 14477 14763 I FIXTURE : 夹具 B 02:51:18 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=106
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=106
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 12-07 02:51:23.809 14477 14763 I FIXTURE : 夹具 B 02:51:23 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 未通过
+
+- ❌ 夹具 B 可打开共享库 — 12-07 03:02:06.681 22354 23270 I FIXTURE : 夹具 B 03:02:06 open selection=Auto rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate
+- ❌ ensure 直接返回 Ready — 超时
+- ❌ network=0 — network=?
+- ❌ 耗时 < 2000ms — elapsedMs=?
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ❌ FD 直读 1MiB 成功 — 超时
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 12-07 03:13:02.260 29002 29172 I FIXTURE : 夹具 B 03:13:02 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 12-07 03:13:07.398 29002 29172 I FIXTURE : 夹具 B 03:13:07 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=113
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=113
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 12-07 03:13:12.514 29002 29172 I FIXTURE : 夹具 B 03:13:12 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 12-07 03:57:46.697 27468 27642 I FIXTURE : 夹具 B 03:57:46 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 12-07 03:57:52.015 27468 27642 I FIXTURE : 夹具 B 03:57:52 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=123
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=123
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 12-07 03:57:57.970 27468 27642 I FIXTURE : 夹具 B 03:57:57 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。

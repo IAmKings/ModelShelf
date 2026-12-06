@@ -176,3 +176,55 @@
 - ✅ 库根切回 ModelLibrary — 11-29 03:11:51.967 12430 13066 I MANAGER : 03:11:51 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
 
 库根是「打开库时」的参数：切库根不会改变已在跑的传输的目标目录。
+
+## A05 切换库根不影响在途任务 · 未通过
+
+- ✅ 库根固定在 ModelLibrary — 12-07 03:14:09.526 29679 30439 I MANAGER : 03:14:09 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 下载已开始 — 12-07 03:14:44.651 29679 30430 I MANAGER : 03:14:44 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）
+- ❌ 管理 App 已切到新库根 — 超时
+- ✅ 新库根已初始化 — /storage/emulated/0/Documents/ModelLibraryAlt/sdk-library.json
+- ✅ 在途任务照常完成 — 12-07 03:15:28.257 29679 30440 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
+- ✅ 产物落在旧库根 X
+- ✅ 新库根 Y 没有混入在途产物 — /storage/emulated/0/Documents/ModelLibraryAlt/packages=''
+- ❌ 库根切回 ModelLibrary — 超时
+
+库根是「打开库时」的参数：切库根不会改变已在跑的传输的目标目录。
+
+## A05 切换库根不影响在途任务 · 未通过
+
+- ✅ 库根固定在 ModelLibrary — 12-07 03:22:28.701  5092  5255 I MANAGER : 03:22:28 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 下载已开始 — 12-07 03:23:02.572  5092  5239 I MANAGER : 03:23:02 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）
+- ❌ 管理 App 已切到新库根 — 超时
+- ✅ 新库根已初始化 — /storage/emulated/0/Documents/ModelLibraryAlt/sdk-library.json
+- ✅ 在途任务照常完成 — 12-07 03:23:46.250  5092  5239 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
+- ✅ 产物落在旧库根 X
+- ✅ 新库根 Y 没有混入在途产物 — /storage/emulated/0/Documents/ModelLibraryAlt/packages=''
+- ❌ 库根切回 ModelLibrary — 超时
+
+库根是「打开库时」的参数：切库根不会改变已在跑的传输的目标目录。
+
+## A05 切换库根不影响在途任务 · 未通过
+
+- ✅ 库根固定在 ModelLibrary — 12-07 03:26:37.778  7319  7495 I MANAGER : 03:26:37 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 下载已开始 — 12-07 03:27:11.535  7319  7487 I MANAGER : 03:27:11 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）
+- ❌ 管理 App 已切到新库根 — 超时
+- ✅ 新库根已初始化 — /storage/emulated/0/Documents/ModelLibraryAlt/sdk-library.json
+- ✅ 在途任务照常完成 — 12-07 03:27:55.650  7319  7487 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
+- ✅ 产物落在旧库根 X
+- ✅ 新库根 Y 没有混入在途产物 — /storage/emulated/0/Documents/ModelLibraryAlt/packages=''
+- ✅ 库根切回 ModelLibrary — 12-07 03:29:02.826  7319  7487 I MANAGER : 03:29:02 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+
+库根是「打开库时」的参数：切库根不会改变已在跑的传输的目标目录。
+
+## A05 切换库根不影响在途任务 · 通过
+
+- ✅ 库根固定在 ModelLibrary — 12-07 03:35:34.644 12309 12593 I MANAGER : 03:35:34 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 下载已开始 — 12-07 03:36:10.721 12309 12576 I MANAGER : 03:36:10 开始下载 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ← http://127.0.0.1:8080/models/asr-streaming/1/manifest.json（前台服务）
+- ✅ 管理 App 已切到新库根 — 12-07 03:36:36.751 12309 12597 I MANAGER : 03:36:36 open status=AVAILABLE kind=SHARED_TREE opaque=a28125394aadc848
+- ✅ 新库根已初始化 — /storage/emulated/0/Documents/ModelLibrary/LibraryAlt/sdk-library.json
+- ✅ 在途任务照常完成 — 12-07 03:36:57.556 12309 12595 I MANAGER : 下载完成 asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 bytes=157290496 network=157290496 resumedFrom=0
+- ✅ 产物落在旧库根 X
+- ✅ 新库根 Y 没有混入在途产物 — /storage/emulated/0/Documents/ModelLibrary/LibraryAlt/packages=''
+- ✅ 库根切回 ModelLibrary — 12-07 03:37:15.183 12309 12595 I MANAGER : 03:37:15 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+
+库根是「打开库时」的参数：切库根不会改变已在跑的传输的目标目录。
