@@ -211,6 +211,7 @@ internal class TransferEngine(
                     ),
                 )
 
+                var oversizedRetries = 0
                 while (true) {
                     if (control?.isPaused == true) {
                         emitProgress(finishedBytes + position)
@@ -329,10 +330,18 @@ internal class TransferEngine(
                         break
                     }
                     if (actualSize > file.size) {
-                        failures += "$label $url：长度超出（$actualSize > ${file.size}）"
+                        // 暂存文件比清单还长：多半是被杀进程的写入晚到叠加。丢掉重下一次，
+                        // 但不把「可自愈的本地残渣」记成源失败。
+                        oversizedRetries++
+                        if (oversizedRetries > 2) {
+                            failures += "$label $url：长度超出（$actualSize > ${file.size}）"
+                            break
+                        }
+                        store.delete(target)
                         store.createFile(target)
                         position = 0
-                        break
+                        attempt = 0
+                        continue
                     }
                     if (!policy.retry.allowsAttempt(attempt)) {
                         failures += "$label $url：未下载完整（$actualSize / ${file.size}）"

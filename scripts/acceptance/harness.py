@@ -115,7 +115,8 @@ def wait_log(tag: str, needle: str, timeout: float = 90) -> str | None:
 
 def mark_log(tag: str) -> str:
     """记录当前时刻，用于「只认此后新增的日志」（比行号稳，缓冲区滚动也不影响）。"""
-    return time.strftime("%m-%d %H:%M:%S")
+    now = time.time()
+    return time.strftime("%m-%d %H:%M:%S", time.localtime(now)) + ".%03d" % int((now % 1) * 1000)
 
 
 def wait_new_log(tag: str, needle: str, mark: str, timeout: float = 90) -> str | None:
@@ -123,7 +124,7 @@ def wait_new_log(tag: str, needle: str, mark: str, timeout: float = 90) -> str |
     deadline = time.time() + timeout
     while time.time() < deadline:
         for line in logcat(tag, 4000).splitlines():
-            if len(line) >= 18 and line[:14] >= mark and needle in line:
+            if len(line) >= 18 and line[:18] >= mark and needle in line:
                 return line.strip()
         time.sleep(0.7)
     return None

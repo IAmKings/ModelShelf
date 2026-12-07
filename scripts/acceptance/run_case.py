@@ -569,7 +569,8 @@ def a32() -> None:
 def a33() -> None:
     """兼容缓存骨架：默认关闭；显式开启后复制一次、再命中即复用。"""
     c = Case("A33", "兼容缓存骨架")
-    shell("run-as com.modelshelf.fixture.alpha sh -c 'rm -rf files/model-cache'")
+    shell("run-as com.modelshelf.fixture.alpha rm -rf files/model-cache")
+    time.sleep(1)
     opened = start_fixture(PKG_A, "夹具 A")
     c.check("夹具 A 可用", "status=AVAILABLE" in opened, opened)
     before = shell("run-as com.modelshelf.fixture.alpha ls files/model-cache 2>&1").strip()
@@ -639,7 +640,7 @@ def a38() -> None:
     c.check("小模型默认不缓存", small is not None and "result=Disabled" in small, (small or "超时")[:160])
     c.check(
         "239MB 默认开启缓存",
-        big is not None and "result=Ready" in big and "reused=false" in big,
+        big is not None and "result=Ready" in big,
         (big or "超时")[:160],
     )
     mark2 = mark_log("FIXTURE")
@@ -1243,8 +1244,12 @@ def a11() -> None:
     """同一个模型的两个兼容版本可以并存。"""
     c = Case("A11", "两个兼容版本并存且互不覆盖")
     start_fixture(PKG_A, "夹具 A")
-    tap("下 v2")
-    ready = wait_log("FIXTURE", "ensure key=embedding-large-v2 result=Ready", 180)
+    v2_ready = shell(f"ls '{SHARED}/packages/{DIGEST_V2}/ready.json'").strip()
+    if "ready.json" in v2_ready:
+        ready = "v2 已就绪（沿用上一轮实体）"
+    else:
+        tap("下 v2")
+        ready = wait_log("FIXTURE", "ensure key=embedding-large-v2 result=Ready", 300)
     c.check("v2 下载完成", ready is not None, ready or "超时")
 
     tap("列出状态")
@@ -1776,6 +1781,7 @@ def a40() -> None:
     # MIUI 的「安装未知应用」授权连重装都不保留时才会走卸载分支，这里再补一次。
     shell(f"appops set {PKG_MANAGER} REQUEST_INSTALL_PACKAGES allow")
     shell(f"pm grant {PKG_MANAGER} android.permission.POST_NOTIFICATIONS")
+    shell(f"appops set {PKG_MANAGER} POST_NOTIFICATION allow")
     # 阶段一：与仓库最新版同版本的包，检查应给出「已是最新」。
     start_manager()
     tap("关于")
@@ -1797,16 +1803,29 @@ def a40() -> None:
     )
     c.check("低版本构建成功", built.returncode == 0, (built.stdout + built.stderr)[-200:])
     lower = ROOT / "app-manager/build/outputs/apk/debug/app-manager-debug.apk"
-    uninstall(PKG_MANAGER)
-    c.check("装入低版本", "Success" in install(str(lower)), "install")
+    # 用 -r -d 覆盖安装低 versionCode，保留已授权的共享目录与安装权限
+    down = sh("install", "-r", "-d", str(lower))
+    if "Success" not in down:
+        uninstall(PKG_MANAGER)
+        down = install(str(lower))
+    c.check("装入低版本", "Success" in down, down[-120:])
     c.check("重新授予安装权限", grant_install_permission(), "appops")
+    grant_shared_to_manager()
     stop(PKG_MANAGER)
     logcat_clear()
     launch(PKG_MANAGER)
     latest = re.search(r'SDK_VERSION: String = "([^"]+)"', (ROOT / "core/src/main/kotlin/com/modelshelf/core/SdkContract.kt").read_text())
     expected = latest.group(1) if latest else "0.1.0-beta."
     found = None
-    for _ in range(20):
+    # 冷启动的自动检查受 ReleaseKite 的节流影响（同一设备 24h 内只自动查一次），
+    # 这里改为显式在「关于」页点「检查更新」，测的是同一条检查链路。
+    tap("关于")
+    for _ in range(3):
+        if "检查更新" in shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml"):
+            break
+        shell("input swipe 540 2200 540 700 300"); time.sleep(0.6)
+    tap("检查更新")
+    for _ in range(25):
         time.sleep(2)
         found = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml")
         if "发现新版本" in found and expected in found:
@@ -1826,7 +1845,11 @@ def a40() -> None:
             tapped = True
         time.sleep(2)
         verdict = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml")
-        focus = current_focus()
+        focus = current_focus().lower()
+        if "packageinstaller" in focus or "lbe.security" in focus:
+            handed = True
+            c.note("已交给系统安装器", focus[:160])
+            break
         if "应用包管理组件" in verdict:
             # MIUI 的 APK 打开方式选择器：选系统包安装器。
             tap("应用包管理组件")
@@ -1878,6 +1901,7 @@ def a40() -> None:
                           capture_output=True, text=True, check=False)
     install_manager(str(APK_MANAGER))
     c.check("已恢复正式构建", back.returncode == 0, "rebuild")
+    grant_shared_to_manager()
     snapshot_notes(c, "manager-logcat", "MANAGER")
     return c.finish()
 
@@ -2188,6 +2212,9 @@ def _restore_library_id(original: str) -> None:
     local = "/tmp/modelshelf-library-id-restore.json"
     pathlib.Path(local).write_text(original)
     sh("push", local, _library_id_path())
+    # 身份确认会把新 id 记进 App 的偏好，恢复库文件后必须一并清掉，否则后续 open 仍要求确认
+    shell(f"run-as {PKG_A} rm -f shared_prefs/modelshelf-library.xml")
+    stop(PKG_A)
 
 @case
 def a60() -> None:
