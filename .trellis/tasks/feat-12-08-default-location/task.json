@@ -1,6 +1,6 @@
 {
   "title": "公开默认共享目录常量与按路径打开入口",
-  "status": "planning",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
