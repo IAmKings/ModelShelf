@@ -10,11 +10,11 @@
 
 | 文件 | 字节 | SHA-256 |
 | --- | --- | --- |
-| `modelshelf-core-0.1.0.jar` | 223,326 | `6f097add864f059b3f9f635697a92a9d6257148fa1e33e476fe5e3c5e0d4e840` |
-| `modelshelf-manager-0.1.0.apk` | 1,604,851 | `7ca104bcab704f09bc166fc9b61363a29d420d6206cc83ef6ebb9a48f6f41131` |
+| `modelshelf-core-0.1.0.jar` | 223,319 | `efeeab5970a3f189201e7cca36d13bde8578850b2a7e257356b83187ace46771` |
+| `modelshelf-manager-0.1.0.apk` | 1,604,851 | `9d3cba0aaacf48142b63190451dc18d2a5d4becb8653e19b56d03719abd44dcc` |
 | `modelshelf-sdk-0.1.0.aar` | 209,181 | `f6c80f9db75c3bcede054a1268164649ddb92e9cf866fab3a95913de6313a037` |
 
-CI 会重签、重建，Release 上的字节与本地 `dist/` 可能不同；以 Release 资产和随附 `SHA256SUMS` 为准。
+上表是 Release 上的实际产物；`dist/v0.1.0/` 已按 Release 同步并用 `SHA256SUMS` 校验。本地重跑打包会因时间戳与重签得到不同字节，属正常。
 
 ## 这一版包含什么
 
