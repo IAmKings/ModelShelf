@@ -1,0 +1,11 @@
+{
+  "title": "公开默认共享目录常量与按路径打开入口",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  },
+  "description": "暴露公开的默认共享位置常量与按路径打开入口：DefaultLocation（brandDir/relativeDir/treeUri/filePath）+ ModelLibrarySdk.openSharedAtDefaultPath（仅 MANAGE_EXTERNAL_STORAGE 可用）+ 管理 App 的 DEFAULT_TREE 改用它 + A67 用例。"
+}
