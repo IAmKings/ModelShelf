@@ -39,9 +39,9 @@ lib.migrations().forEach { println("${it.packageName} ${it.modelId} ${it.state}"
 
 | 文件 | 字节 | SHA-256 |
 | --- | --- | --- |
-| `modelshelf-core-0.1.1.jar` | 见 Release | `6f097add864f059b3f9f635697a92a9d6257148fa1e33e476fe5e3c5e0d4e840` |
-| `modelshelf-manager-0.1.1.apk` | 见 Release | `eac06090748547bd9cae2ce1bfa00642e34ec23a3eaf43f4c7d4cec41270647a` |
-| `modelshelf-sdk-0.1.1.aar` | 见 Release | `956d5404695edd1d71ac58d78daf34f445f213c9e1c7454cdd3c31cb8b3e07e6` |
+| `modelshelf-core-0.1.1.jar` | 231,498 | `94f315e36b3d8fec9df361889ebd101cffabb440285c153be1a68b209843b9be` |
+| `modelshelf-manager-0.1.1.apk` | 1,621,235 | `6e4068e2d715da6fed1c65128d930f06885d558b5fd48f4a9204bb639de5762d` |
+| `modelshelf-sdk-0.1.1.aar` | 218,624 | `956d5404695edd1d71ac58d78daf34f445f213c9e1c7454cdd3c31cb8b3e07e6` |
 | `SHA256SUMS` | — | 以 Release 附件为准 |
 
 签名证书 `cd1485c5…fe1fd4`（与 0.1.0、0.1.0-beta.14 及以后一致，可覆盖安装）。
