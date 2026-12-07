@@ -1,0 +1,36 @@
+{
+  "case": "A65",
+  "title": "私有库检测共享授权",
+  "startedAt": "2026-12-08T03:22:53+0800",
+  "finishedAt": "2026-12-08T03:24:28+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "切到私有库",
+      "ok": true,
+      "detail": "12-08 03:23:24.964  9411  9623 I MANAGER : 03:23:24 open status=AVAILABLE kind=APP_PRIVATE opaque=cf805251fc50d213"
+    },
+    {
+      "name": "检测到可升级的共享位置",
+      "ok": true,
+      "detail": "12-08 03:23:24.967  9411  9623 I MANAGER : 03:23:24 upgrade available=e97ede9619f1db6e name=ModelLibrary"
+    },
+    {
+      "name": "私有库里有模型",
+      "ok": true,
+      "detail": "manifest.json\npayload\nready.json"
+    },
+    {
+      "name": "迁移成功并切到共享库",
+      "ok": true,
+      "detail": "12-08 03:24:27.013  9411  9623 I MANAGER : 03:24:27 upgrade migrated imported=0 skipped=1 failed=0 bytes=0"
+    },
+    {
+      "name": "迁移记录可见",
+      "ok": true,
+      "detail": "12-08 03:24:27.093  9411  9630 I MANAGER : 03:24:27 migrations count=2 com.modelshelf.manager:smoke-tiny:completed;com.modelshelf.fixture.alpha:smoke-tiny:completed"
+    }
+  ],
+  "notes": "私有库不主动切换；检测到共享授权才提示，用户选择后才迁移并复用共享实体。",
+  "logs": {}
+}

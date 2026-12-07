@@ -146,3 +146,6 @@ python3 scripts/acceptance/run_case.py A02
 | A63 | 首屏推荐共享目录：共享库显示模型数；撤销后出现「推荐：共享目录 · Documents/ModelLibrary」与「使用推荐目录」，取消不自动授权 | ✅ 2026-12-07 |
 | A62 | 拒绝身份确认时原样返回 `Requires*`，不打开库 | `confirmRequest type=IdentityChanged accept=false` → `confirmOpen accept=false result=RequiresIdentityConfirmation` |
 
+
+| A65 | 私有库检测共享授权并迁移切换 | `python3 scripts/acceptance/run_case.py A65` | `evidence/A65/` |
+| A66 | 无授权时不提示迁移 | `python3 scripts/acceptance/run_case.py A66` | `evidence/A66/` |

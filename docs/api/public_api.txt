@@ -144,9 +144,11 @@
 == com.modelshelf.sdk.ModelLibrary
 == com.modelshelf.sdk.ModelLibrary$DefaultImpls
 == com.modelshelf.sdk.ModelLibrarySdk
+== com.modelshelf.sdk.ModelLibrarySdk$autoMigrate$1
 == com.modelshelf.sdk.ModelLibrarySdk$openWithConfirmation$1
 == com.modelshelf.sdk.QueueCodec
 == com.modelshelf.sdk.TransferControl
+final class com.modelshelf.sdk.ModelLibrarySdk$autoMigrate$1 extends kotlin.coroutines.jvm.internal.SuspendLambda implements kotlin.jvm.functions.Function2<kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>, java.lang.Object> {
 final class com.modelshelf.sdk.ModelLibrarySdk$openWithConfirmation$1 extends kotlin.coroutines.jvm.internal.ContinuationImpl {
 public abstract com.modelshelf.core.DeleteResult delete(com.modelshelf.core.ModelRef);
 public abstract com.modelshelf.core.DiagnosticReport diagnose();
@@ -441,10 +443,13 @@ public default com.modelshelf.core.ModelPolicy policy();
 public default com.modelshelf.core.PackageDetails details(com.modelshelf.core.ModelRef);
 public default com.modelshelf.core.PathRequirement pathRequirement(com.modelshelf.core.ModelRef, java.util.List<java.lang.String>);
 public default com.modelshelf.core.PathResult pathFor(com.modelshelf.core.ModelRef, java.util.List<java.lang.String>, kotlin.jvm.functions.Function2<? super java.lang.Long, ? super java.lang.Long, kotlin.Unit>);
+public default com.modelshelf.core.StorageLocation pendingSharedUpgrade();
 public default int nativeFd();
 public default java.io.InputStream nativeStream();
 public default java.lang.Object ensure(com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1<? super com.modelshelf.core.TransferProgress, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
+public default java.lang.Object migratePrivate(android.content.Context, com.modelshelf.core.MigrationPolicy, kotlin.jvm.functions.Function1<? super com.modelshelf.core.MigrationRecord, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.MigrationSummary>);
 public default java.lang.String nativePath();
+public default java.util.List<com.modelshelf.core.MigrationRecord> migrations();
 public default java.util.List<com.modelshelf.core.ProbeInfo> probes();
 public default java.util.List<com.modelshelf.core.TelemetryEvent> telemetry();
 public default java.util.List<com.modelshelf.core.TransferProgress> progresses();
@@ -878,6 +883,8 @@ public final java.lang.Long getMaxNetworkBytes();
 public final java.lang.Long getReadyAtMillis();
 public final java.lang.Long getTotalBytes();
 public final java.lang.Long getVerifiedAtMillis();
+public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+public final java.lang.Object invokeSuspend(java.lang.Object);
 public final java.lang.Object invokeSuspend(java.lang.Object);
 public final java.lang.Object openWithConfirmation(android.content.Context, com.modelshelf.core.StorageSelection, kotlin.jvm.functions.Function2<? super com.modelshelf.sdk.LibraryConfirmation, ? super kotlin.coroutines.Continuation<? super java.lang.Boolean>, ? extends java.lang.Object>, kotlin.coroutines.Continuation<? super com.modelshelf.sdk.LibraryOpen>);
 public final java.lang.String component1();
@@ -1062,6 +1069,7 @@ public final java.util.Map<java.lang.String, java.lang.Object> toJsonMap();
 public final java.util.Map<java.lang.String, java.lang.String> component3();
 public final java.util.Map<java.lang.String, java.lang.String> getHeaders();
 public final java.util.Set<java.lang.String> getRootEntries();
+public final kotlin.coroutines.Continuation<kotlin.Unit> create(java.lang.Object, kotlin.coroutines.Continuation<?>);
 public final long component1();
 public final long component1();
 public final long component1();
@@ -1272,6 +1280,7 @@ public interface com.modelshelf.sdk.LegacySource {
 public interface com.modelshelf.sdk.LibraryConfirmation {
 public interface com.modelshelf.sdk.LibraryOpen {
 public interface com.modelshelf.sdk.ModelLibrary {
+public java.lang.Object invoke(java.lang.Object, java.lang.Object);
 public java.lang.String getCode();
 public java.lang.String getCode();
 public java.lang.String getCode();
@@ -1458,7 +1467,9 @@ public static com.modelshelf.core.QueuedDownload copy$default(com.modelshelf.cor
 public static com.modelshelf.core.RetryPolicy copy$default(com.modelshelf.core.RetryPolicy, long, double, long, int, int, java.lang.Object);
 public static com.modelshelf.core.StorageKind valueOf(java.lang.String);
 public static com.modelshelf.core.StorageKind[] values();
+public static com.modelshelf.core.StorageLocation access$pendingSharedUpgrade$jd(com.modelshelf.sdk.ModelLibrary);
 public static com.modelshelf.core.StorageLocation copy$default(com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageKind, java.lang.String, java.lang.String, int, java.lang.Object);
+public static com.modelshelf.core.StorageLocation pendingSharedUpgrade(com.modelshelf.sdk.ModelLibrary);
 public static com.modelshelf.core.StorageSelection$SharedTree copy$default(com.modelshelf.core.StorageSelection$SharedTree, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.core.StorageStatus valueOf(java.lang.String);
 public static com.modelshelf.core.StorageStatus[] values();
@@ -1604,19 +1615,26 @@ public static int nativeFd(com.modelshelf.core.ModelHandle);
 public static java.io.InputStream access$nativeStream$jd(com.modelshelf.core.ModelHandle);
 public static java.io.InputStream nativeStream(com.modelshelf.core.ModelHandle);
 public static java.lang.Object access$ensure$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation);
+public static java.lang.Object access$migratePrivate$jd(com.modelshelf.sdk.ModelLibrary, android.content.Context, com.modelshelf.core.MigrationPolicy, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation);
 public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.Object ensure$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.Object ensure$suspendImpl(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1<? super com.modelshelf.core.TransferProgress, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
 public static java.lang.Object ensure(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.ModelSource, com.modelshelf.core.TransferPolicy, com.modelshelf.sdk.TransferControl, kotlin.jvm.functions.Function1<? super com.modelshelf.core.TransferProgress, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.EnsureResult>);
 public static java.lang.Object import$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, boolean, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.Object import$default(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.sdk.LegacySource, boolean, kotlin.coroutines.Continuation, int, java.lang.Object);
+public static java.lang.Object migratePrivate$default(com.modelshelf.sdk.ModelLibrary, android.content.Context, com.modelshelf.core.MigrationPolicy, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation, int, java.lang.Object);
+public static java.lang.Object migratePrivate$default(com.modelshelf.sdk.ModelLibrary, android.content.Context, com.modelshelf.core.MigrationPolicy, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation, int, java.lang.Object);
+public static java.lang.Object migratePrivate$suspendImpl(com.modelshelf.sdk.ModelLibrary, android.content.Context, com.modelshelf.core.MigrationPolicy, kotlin.jvm.functions.Function1<? super com.modelshelf.core.MigrationRecord, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.MigrationSummary>);
+public static java.lang.Object migratePrivate(com.modelshelf.sdk.ModelLibrary, android.content.Context, com.modelshelf.core.MigrationPolicy, kotlin.jvm.functions.Function1<? super com.modelshelf.core.MigrationRecord, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.MigrationSummary>);
 public static java.lang.Object openWithConfirmation$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, kotlin.jvm.functions.Function2, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.String access$nativePath$jd(com.modelshelf.core.ModelHandle);
 public static java.lang.String nativePath(com.modelshelf.core.ModelHandle);
+public static java.util.List access$migrations$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$probes$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$progresses$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$telemetry$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List candidates$default(com.modelshelf.core.FileSources, java.lang.String, java.lang.String, java.util.List, java.lang.String, java.util.List, boolean, int, java.lang.Object);
+public static java.util.List<com.modelshelf.core.MigrationRecord> migrations(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.ProbeInfo> probes(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.TelemetryEvent> telemetry(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List<com.modelshelf.core.TransferProgress> progresses(com.modelshelf.sdk.ModelLibrary);
@@ -1625,6 +1643,7 @@ public static kotlin.enums.EnumEntries<com.modelshelf.core.ErrorCode> getEntries
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageKind> getEntries();
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageStatus> getEntries();
 public static long peakBytes$default(com.modelshelf.core.SpacePlan, long, long, long, int, java.lang.Object);
+}
 }
 }
 }

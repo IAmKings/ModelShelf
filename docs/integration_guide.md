@@ -404,3 +404,21 @@ val lib = (ModelLibrarySdk.open(ctx) as LibraryOpen.Ready).library
 val summary = lib.migratePrivate(ctx)      // imported=1 skipped=0 failed=0 bytes=66048
 lib.migrations().forEach { println("${it.packageName} ${it.modelId} ${it.state}") }
 ```
+
+## 21. 私有库 + 已有共享授权时的升级提示
+
+如果 App 旧版本一直用 `AppPrivate` 下载，但用户其实已经给过共享目录授权，可以这样提示一次：
+
+```kotlin
+val open = ModelLibrarySdk.open(ctx, StorageSelection.AppPrivate)
+val lib = (open as? LibraryOpen.Ready)?.library ?: return
+lib.pendingSharedUpgrade()?.let { target ->
+    // target 只有 kind/displayName/opaqueRootId，没有 URI
+    // 用户同意后，用自己持有的授权 URI 切换：
+    val shared = ModelLibrarySdk.open(ctx, StorageSelection.SharedTree(uri)) as LibraryOpen.Ready
+    shared.library.migratePrivate(ctx)
+}
+```
+
+SDK **不会**自动切换；这个方法只告诉你「有可升级的位置」。授权 URI 必须由调用方从
+`contentResolver.persistedUriPermissions` 取——SDK 不把 URI 存进返回对象，避免多一处隐式状态。

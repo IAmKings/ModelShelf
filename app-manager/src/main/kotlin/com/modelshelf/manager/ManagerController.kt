@@ -69,6 +69,9 @@ internal class ManagerController(private val appContext: Context) {
     var openErrorHint by mutableStateOf<String?>(null)
         private set
     var grantCount by mutableStateOf(0)
+    var upgradeAvailable by mutableStateOf<StorageLocation?>(null)
+        private set
+    private var upgradeDismissed = false
     var locationKind by mutableStateOf<com.modelshelf.core.StorageKind?>(null)
         private set
     var serverBase by mutableStateOf("http://127.0.0.1:8080")
@@ -217,6 +220,7 @@ internal class ManagerController(private val appContext: Context) {
                     log("open status=${result.status} kind=${result.location.kind} opaque=${result.location.opaqueRootId}")
                     refreshModels()
                     loadMigrations()
+                    detectUpgrade()
                 }
                 is LibraryOpen.Rejected -> {
                     library = null
@@ -792,6 +796,58 @@ internal class ManagerController(private val appContext: Context) {
             )
             loadMigrations()
             refreshModels()
+        }
+    }
+
+    private fun detectUpgrade() {
+        val lib = library ?: return
+        val target = runCatching { lib.pendingSharedUpgrade() }.getOrNull()
+        if (target == null || upgradeDismissed) {
+            upgradeAvailable = null
+            log("upgrade available=none")
+            return
+        }
+        upgradeAvailable = target
+        log("upgrade available=${target.opaqueRootId} name=${target.displayName}")
+    }
+
+    /** 保持私有：本次会话不再提示。 */
+    fun keepPrivate() {
+        upgradeDismissed = true
+        upgradeAvailable = null
+        log("upgrade dismissed")
+    }
+
+    /** 迁移并切换：用已有授权打开共享库，再把私有库搬过去。 */
+    fun migrateToShared() {
+        val grant = appContext.contentResolver.persistedUriPermissions
+            .filter { it.isWritePermission && it.uri.scheme == "content" }
+            .maxByOrNull { it.persistedTime }
+        if (grant == null) {
+            log("upgrade migrate failed: 没有可用的共享目录授权")
+            return
+        }
+        val uri = grant.uri.toString()
+        io {
+            when (val opened = ModelLibrarySdk.open(appContext, StorageSelection.SharedTree(uri), confirmForeign = true, confirmIdentity = true)) {
+                is LibraryOpen.Ready -> {
+                    val summary = runCatching { opened.library.migratePrivate(appContext) }.getOrElse { error ->
+                        log("upgrade migrate failed: ${error.message}")
+                        return@io
+                    }
+                    library?.close()
+                    library = opened.library
+                    upgradeAvailable = null
+                    statusText = opened.status.name
+                    locationText = "${opened.location.kind} · ${opened.location.displayName} · 标识 ${opened.location.opaqueRootId}"
+                    locationKind = opened.location.kind
+                    log("upgrade migrated imported=${summary.imported} skipped=${summary.skipped} failed=${summary.failed} bytes=${summary.bytes}")
+                    refreshModels()
+                    loadMigrations()
+                }
+                is LibraryOpen.Rejected -> log("upgrade migrate failed: ${opened.error.code}")
+                else -> log("upgrade migrate failed: 共享库需要确认")
+            }
         }
     }
 

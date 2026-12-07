@@ -2622,6 +2622,63 @@ def a64() -> None:
 
 
 @case
+def a65() -> None:
+    """私有库 + 已有共享授权：提示一次并支持迁移切换。"""
+    c = Case("A65", "私有库检测共享授权")
+    start_manager()
+    grant_shared_to_manager()
+    tap("存储位置")
+    m = mark_log("MANAGER")
+    tap("改用私有目录")
+    opened = wait_new_log("MANAGER", "kind=APP_PRIVATE", m, 40)
+    c.check("切到私有库", opened is not None, opened or "超时")
+    up = wait_new_log("MANAGER", "upgrade available=", m, 40)
+    c.check("检测到可升级的共享位置", up is not None and "available=none" not in up, up or "超时")
+
+    # 直接把共享实体拷进管理 App 的私有库，避免依赖 UI 下载
+    shell(f"run-as {PKG_MANAGER} rm -rf files/ModelLibrary")
+    shell(f"run-as {PKG_MANAGER} sh -c 'mkdir -p files/ModelLibrary/packages'")
+    shell(f"chmod -R 755 /data/local/tmp/mig-{DIGEST_SMOKE} 2>/dev/null || true")
+    shell(f"run-as {PKG_MANAGER} cp -r /data/local/tmp/mig-{DIGEST_SMOKE}/. files/ModelLibrary/packages/{DIGEST_SMOKE}/")
+    inside = shell(f"run-as {PKG_MANAGER} ls files/ModelLibrary/packages/{DIGEST_SMOKE}").strip()
+    c.check("私有库里有模型", "ready.json" in inside, inside or "empty")
+    # 私有库内容变了，重新打开以触发检测
+    m_priv = mark_log("MANAGER")
+    tap("存储位置")
+    tap("改用私有目录")
+    wait_new_log("MANAGER", "kind=APP_PRIVATE", m_priv, 40)
+
+    tap("存储位置")
+    m2 = mark_log("MANAGER")
+    tap("迁移并切换")
+    mig = wait_new_log("MANAGER", "upgrade migrated imported=", m2, 240)
+    c.check("迁移成功并切到共享库", mig is not None, mig or "超时")
+    rec = wait_new_log("MANAGER", "migrations count=", m2, 60)
+    c.check("迁移记录可见", rec is not None and "count=0" not in rec, rec or "超时")
+    return c.finish("私有库不主动切换；检测到共享授权才提示，用户选择后才迁移并复用共享实体。")
+
+
+@case
+def a66() -> None:
+    """没有共享授权时，私有库不提示迁移。"""
+    c = Case("A66", "无共享授权不提示迁移")
+    start_manager()
+    tap("存储位置")
+    mark_revoke = mark_log("MANAGER")
+    tap("撤销本 App 授权")
+    revoked = wait_new_log("MANAGER", "已撤销", mark_revoke, 60)
+    c.check("撤销共享授权", revoked is not None, revoked or "超时")
+    m = mark_log("MANAGER")
+    tap("改用私有目录")
+    opened = wait_new_log("MANAGER", "kind=APP_PRIVATE", m, 40)
+    c.check("切到私有库", opened is not None, opened or "超时")
+    up = wait_new_log("MANAGER", "upgrade available=", m, 40)
+    c.check("没有可升级位置", up is not None and "available=none" in up, up or "超时")
+    grant_shared_to_manager()
+    return c.finish("没有持久授权时 pendingSharedUpgrade() 返回 null，提示不出现。")
+
+
+@case
 def a50() -> None:
     """管理 App 没授权或绑错目录时，要给出可操作提示而不是空列表。"""
     c = Case("A50", "Manager 未授权/空目录提示可操作")

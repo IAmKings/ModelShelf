@@ -114,6 +114,18 @@ internal fun ManagerApp(
 @Composable
 private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
     val shared = controller.locationKind == com.modelshelf.core.StorageKind.SHARED_TREE
+    controller.upgradeAvailable?.let { target ->
+        Panel("可以搬到共享目录", "检测到共享目录授权 · ${target.displayName}") {
+            PanelNote(
+                "当前模型在私有目录里，其他接入方看不到。搬到共享目录后大家读同一份，" +
+                    "卸载本 App 也不会丢。",
+            )
+            Spacer(Modifier.height(10.dp))
+            PrimaryAction("迁移并切换") { controller.migrateToShared() }
+            PanelNote("不想搬可以继续用私有目录；下次打开仍会提示，迁移只在你点按钮时发生。")
+        }
+        PanelGap()
+    }
     val published = controller.models.count { !it.startsWith("（") }
     if (!shared) {
         Panel("推荐：共享目录", "Documents/ModelLibrary") {

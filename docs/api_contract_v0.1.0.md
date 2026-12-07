@@ -186,3 +186,9 @@ interface，新增 `RequiresIdentityConfirmation` 后，调用方若对 `when` �
 | `ModelLibrarySdk.open(...)` | **行为变化** | 打开共享库后会在后台自动尝试一次迁移；失败只记日志 |
 
 `migrations/` 目录进入 `LibraryLayout.rootEntries`，因此根目录里它能和别的内容区分开。
+
+## 0.1.1 之后的增量：可升级位置
+
+| 新增 | 形态 | 说明 |
+| --- | --- | --- |
+| `ModelLibrary.pendingSharedUpgrade()` | 新增默认方法 | 私有库 + 有共享写授权时返回 `StorageLocation`，否则 `null`；不返回 URI |

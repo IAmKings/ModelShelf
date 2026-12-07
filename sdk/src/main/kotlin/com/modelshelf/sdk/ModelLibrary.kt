@@ -168,6 +168,15 @@ interface ModelLibrary {
      * 跨 App 读别人的私有目录在 Android 上做不到，所以迁移只能由持有私有库的那个 App 发起；
      * 接入方拿共享授权后调用一次即可，SDK 负责校验、提交与清理。
      */
+    /**
+     * 当前以私有库打开、但本 App 已持有共享目录写授权时，返回那个可升级的位置。
+     *
+     * 只给对外标识（kind/displayName/opaqueRootId），不带 URI 或路径；调用方若自己持有
+     * 持久授权，可从 `contentResolver.persistedUriPermissions` 取到对应的 tree URI。
+     * 默认返回 null，第三方实现不需要关心。
+     */
+    fun pendingSharedUpgrade(): StorageLocation? = null
+
     suspend fun migratePrivate(
         context: android.content.Context,
         policy: MigrationPolicy = MigrationPolicy(),

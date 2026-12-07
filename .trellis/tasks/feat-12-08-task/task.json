@@ -1,0 +1,11 @@
+{
+  "title": "私有库检测共享授权并提示迁移",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "standard",
+    "stage": "prd",
+    "execution_lane": "standard"
+  },
+  "description": "路线 2：当库以 AppPrivate 打开、但本 App 已持有共享目录写授权时，通过新增的 pendingSharedUpgrade() 暴露可升级的共享位置；管理 App 显示一次性迁移提示，点击后切换到共享库并调用 migratePrivate。不改变既有 sealed 结果，不改二进制契约。"
+}

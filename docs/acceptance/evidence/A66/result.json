@@ -1,0 +1,26 @@
+{
+  "case": "A66",
+  "title": "无共享授权不提示迁移",
+  "startedAt": "2026-12-08T03:21:21+0800",
+  "finishedAt": "2026-12-08T03:21:54+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "撤销共享授权",
+      "ok": true,
+      "detail": "12-08 03:21:32.682  5009  7892 I MANAGER : 03:21:32 已撤销 1 项持久授权（夹具的授权不受影响）"
+    },
+    {
+      "name": "切到私有库",
+      "ok": true,
+      "detail": "12-08 03:21:36.876  5009  7892 I MANAGER : 03:21:36 open status=AVAILABLE kind=APP_PRIVATE opaque=cf805251fc50d213"
+    },
+    {
+      "name": "没有可升级位置",
+      "ok": true,
+      "detail": "12-08 03:21:36.878  5009  7892 I MANAGER : 03:21:36 upgrade available=none"
+    }
+  ],
+  "notes": "没有持久授权时 pendingSharedUpgrade() 返回 null，提示不出现。",
+  "logs": {}
+}

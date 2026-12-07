@@ -555,6 +555,16 @@ internal class SafeModelLibrary(
         }.sortedByDescending { it.updatedAtMillis }
     }
 
+    override fun pendingSharedUpgrade(): StorageLocation? {
+        if (location.kind != StorageKind.APP_PRIVATE) return null
+        val grant = context.contentResolver.persistedUriPermissions
+            .filter { it.isWritePermission && it.uri.scheme == "content" }
+            .maxByOrNull { it.persistedTime }
+            ?: return null
+        val name = grant.uri.lastPathSegment?.substringAfterLast('/')?.substringAfter(':') ?: "shared"
+        return StorageLocation(StorageKind.SHARED_TREE, name, StorageLocation.opaqueId(grant.uri.toString()))
+    }
+
     override suspend fun migratePrivate(
         context: android.content.Context,
         policy: MigrationPolicy,
