@@ -1,3 +1,14 @@
+# 变更记录
+
+## 0.1.0（2026-12-07）
+
+首个正式版。公开 API 冻结，`versionCode` 定为 `1002`。
+
+- 新增：`pathFor()` 按子集复制与进度、`cache()` 体积默认策略、多库注册表、共享模型策略、库身份冲突的结构化确认、`RequiresIdentityConfirmation`。
+- 修正：超长暂存自愈；`verify()` 对损坏清单报 `IO_ERROR`；SAF 外部删除后的查询容错。
+- 变更：`Auto` 无共享授权时不再静默落到私有目录，改为 `AUTH_REQUIRED`。
+- 验收：59 条真机用例全绿，见 `docs/acceptance/README.md`。
+
 # Changelog
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。0.x 期间 API 只增不改，
