@@ -23,6 +23,10 @@ object LibraryLayout {
 
     /** 各 App 写下的能力探针；文件名带写入者短标识，同一台设备可以有多份。 */
     const val PROBES_DIR = "probes"
+    const val MIGRATIONS_DIR = "migrations"
+
+    fun migrationFile(writerTag: String, digest: String) =
+        "$MIGRATIONS_DIR/${writerTag.take(40).replace('/', '_')}-${digest.take(8)}.json"
 
     fun probeFile(probeId: String, writerTag: String): String = "$PROBES_DIR/$probeId-$writerTag.json"
 
@@ -59,6 +63,7 @@ object LibraryLayout {
         PACKAGES_DIR,
         STAGING_DIR,
         PROBES_DIR,
+        MIGRATIONS_DIR,
     )
 }
 

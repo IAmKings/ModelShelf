@@ -53,6 +53,10 @@
 == com.modelshelf.core.LibraryError$Companion
 == com.modelshelf.core.LibraryException
 == com.modelshelf.core.LibraryLayout
+== com.modelshelf.core.MigrationPolicy
+== com.modelshelf.core.MigrationRecord
+== com.modelshelf.core.MigrationSummary
+== com.modelshelf.core.MigrationSummary$Companion
 == com.modelshelf.core.ModelFile
 == com.modelshelf.core.ModelFile$Companion
 == com.modelshelf.core.ModelHandle
@@ -249,6 +253,9 @@ public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
 public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
+public boolean equals(java.lang.Object);
 public boolean isReady();
 public boolean isReady();
 public boolean isReady();
@@ -304,6 +311,15 @@ public com.modelshelf.core.LibraryError$Companion(kotlin.jvm.internal.DefaultCon
 public com.modelshelf.core.LibraryError(com.modelshelf.core.ErrorCode, java.lang.String, boolean, java.lang.Throwable);
 public com.modelshelf.core.LibraryError(com.modelshelf.core.ErrorCode, java.lang.String, boolean, java.lang.Throwable, int, kotlin.jvm.internal.DefaultConstructorMarker);
 public com.modelshelf.core.LibraryException(com.modelshelf.core.LibraryError);
+public com.modelshelf.core.MigrationPolicy();
+public com.modelshelf.core.MigrationPolicy(boolean, boolean, int);
+public com.modelshelf.core.MigrationPolicy(boolean, boolean, int, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.MigrationRecord(java.lang.String, java.lang.String, int, java.lang.String, java.lang.String, long, long, java.lang.String, long);
+public com.modelshelf.core.MigrationRecord(java.lang.String, java.lang.String, int, java.lang.String, java.lang.String, long, long, java.lang.String, long, int, kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.MigrationSummary$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+public com.modelshelf.core.MigrationSummary();
+public com.modelshelf.core.MigrationSummary(int, int, int, long);
+public com.modelshelf.core.MigrationSummary(int, int, int, long, int, kotlin.jvm.internal.DefaultConstructorMarker);
 public com.modelshelf.core.ModelFile$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
 public com.modelshelf.core.ModelFile(java.lang.String, long, java.lang.String, java.lang.String, java.util.List, int, kotlin.jvm.internal.DefaultConstructorMarker);
 public com.modelshelf.core.ModelFile(java.lang.String, long, java.lang.String, java.lang.String, java.util.List<java.lang.String>);
@@ -438,8 +454,10 @@ public final boolean component1();
 public final boolean component1();
 public final boolean component1();
 public final boolean component1();
+public final boolean component1();
 public final boolean component10();
 public final boolean component11();
+public final boolean component2();
 public final boolean component2();
 public final boolean component3();
 public final boolean component3();
@@ -451,7 +469,10 @@ public final boolean component9();
 public final boolean getAllFilesAvailable();
 public final boolean getAllowMeteredNetwork();
 public final boolean getCacheReady();
+public final boolean getDeleteSourceAfterImport();
 public final boolean getDidSomething();
+public final boolean getDidSomething();
+public final boolean getEnabled();
 public final boolean getEnabled();
 public final boolean getEnabled();
 public final boolean getEnabled();
@@ -518,6 +539,10 @@ public final class com.modelshelf.core.LibraryError {
 public final class com.modelshelf.core.LibraryError$Companion {
 public final class com.modelshelf.core.LibraryException extends java.lang.Exception {
 public final class com.modelshelf.core.LibraryLayout {
+public final class com.modelshelf.core.MigrationPolicy {
+public final class com.modelshelf.core.MigrationRecord {
+public final class com.modelshelf.core.MigrationSummary {
+public final class com.modelshelf.core.MigrationSummary$Companion {
 public final class com.modelshelf.core.ModelFile {
 public final class com.modelshelf.core.ModelFile$Companion {
 public final class com.modelshelf.core.ModelHandle$DefaultImpls {
@@ -667,6 +692,10 @@ public final com.modelshelf.core.LibraryError getError();
 public final com.modelshelf.core.LibraryError getError();
 public final com.modelshelf.core.LibraryError getError();
 public final com.modelshelf.core.LibraryError of(com.modelshelf.core.ErrorCode, java.lang.String, java.lang.Throwable);
+public final com.modelshelf.core.MigrationPolicy copy(boolean, boolean, int);
+public final com.modelshelf.core.MigrationRecord copy(java.lang.String, java.lang.String, int, java.lang.String, java.lang.String, long, long, java.lang.String, long);
+public final com.modelshelf.core.MigrationSummary copy(int, int, int, long);
+public final com.modelshelf.core.MigrationSummary getNone();
 public final com.modelshelf.core.ModelFile copy(java.lang.String, long, java.lang.String, java.lang.String, java.util.List<java.lang.String>);
 public final com.modelshelf.core.ModelFile getEntryFile();
 public final com.modelshelf.core.ModelPolicy copy(int, long, java.lang.String, java.util.Map<java.lang.String, com.modelshelf.core.ModelRule>);
@@ -788,8 +817,10 @@ public final com.modelshelf.sdk.LibraryOpen$RequiresIdentityConfirmation copy(co
 public final com.modelshelf.sdk.ModelLibrary component1();
 public final com.modelshelf.sdk.ModelLibrary getLibrary();
 public final double component2();
+public final double getFraction();
 public final double getMultiplier();
 public final float getFraction();
+public final int component1();
 public final int component1();
 public final int component2();
 public final int component2();
@@ -798,6 +829,10 @@ public final int component2();
 public final int component2();
 public final int component2();
 public final int component2();
+public final int component2();
+public final int component3();
+public final int component3();
+public final int component3();
 public final int component3();
 public final int component3();
 public final int component4();
@@ -810,16 +845,21 @@ public final int getApiLevel();
 public final int getApiLevel();
 public final int getCompatVersion();
 public final int getCompatVersion();
+public final int getCompatVersion();
 public final int getCompletedDeletions();
+public final int getFailed();
 public final int getFiles();
 public final int getFilesChecked();
+public final int getImported();
 public final int getLibrarySchemaVersion();
 public final int getMaxAttempts();
 public final int getMaxEvents();
+public final int getMaxModels();
 public final int getPosition();
 public final int getRemovedStaging();
 public final int getSchemaVersion();
 public final int getSchemaVersion();
+public final int getSkipped();
 public final int getSourceCount();
 public final int getSourceIndex();
 public final java.io.File file(java.lang.String);
@@ -861,7 +901,9 @@ public final java.lang.String component1();
 public final java.lang.String component1();
 public final java.lang.String component1();
 public final java.lang.String component1();
+public final java.lang.String component1();
 public final java.lang.String component13();
+public final java.lang.String component2();
 public final java.lang.String component2();
 public final java.lang.String component2();
 public final java.lang.String component2();
@@ -884,11 +926,14 @@ public final java.lang.String component3();
 public final java.lang.String component3();
 public final java.lang.String component3();
 public final java.lang.String component4();
+public final java.lang.String component4();
+public final java.lang.String component5();
 public final java.lang.String component6();
 public final java.lang.String component6();
 public final java.lang.String component7();
 public final java.lang.String component7();
 public final java.lang.String component7();
+public final java.lang.String component8();
 public final java.lang.String component8();
 public final java.lang.String component8();
 public final java.lang.String contentId();
@@ -898,11 +943,13 @@ public final java.lang.String getCode();
 public final java.lang.String getCode();
 public final java.lang.String getCurrentLibraryId();
 public final java.lang.String getCurrentLibraryId();
+public final java.lang.String getDigest();
 public final java.lang.String getDigestPrefix();
 public final java.lang.String getDisplayName();
 public final java.lang.String getDisplayName();
 public final java.lang.String getEntry();
 public final java.lang.String getEntry();
+public final java.lang.String getError();
 public final java.lang.String getExpectedDigest();
 public final java.lang.String getFilesFingerprint();
 public final java.lang.String getManifestUrl();
@@ -911,12 +958,14 @@ public final java.lang.String getMessage();
 public final java.lang.String getMessage();
 public final java.lang.String getModelId();
 public final java.lang.String getModelId();
+public final java.lang.String getModelId();
 public final java.lang.String getName();
 public final java.lang.String getOp();
 public final java.lang.String getOpaqueRootId();
 public final java.lang.String getOpaqueRootId();
 public final java.lang.String getPackageDigest();
 public final java.lang.String getPackageDigest();
+public final java.lang.String getPackageName();
 public final java.lang.String getPath();
 public final java.lang.String getPath();
 public final java.lang.String getPath();
@@ -933,6 +982,7 @@ public final java.lang.String getSdkVersion();
 public final java.lang.String getSdkVersion();
 public final java.lang.String getSdkVersion();
 public final java.lang.String getSha256();
+public final java.lang.String getState();
 public final java.lang.String getStorageKind();
 public final java.lang.String getStoredLibraryId();
 public final java.lang.String getStoredLibraryId();
@@ -948,6 +998,7 @@ public final java.lang.String getVersion();
 public final java.lang.String getVersion();
 public final java.lang.String getWriter();
 public final java.lang.String lockFile(java.lang.String);
+public final java.lang.String migrationFile(java.lang.String, java.lang.String);
 public final java.lang.String of(byte[]);
 public final java.lang.String of(java.util.List<com.modelshelf.core.FileStamp>);
 public final java.lang.String of(java.util.List<com.modelshelf.core.ModelFile>);
@@ -1007,6 +1058,7 @@ public final java.util.Map<java.lang.String, com.modelshelf.core.ModelRule> comp
 public final java.util.Map<java.lang.String, com.modelshelf.core.ModelRule> getModels();
 public final java.util.Map<java.lang.String, java.lang.Object> toJsonMap();
 public final java.util.Map<java.lang.String, java.lang.Object> toJsonMap();
+public final java.util.Map<java.lang.String, java.lang.Object> toJsonMap();
 public final java.util.Map<java.lang.String, java.lang.String> component3();
 public final java.util.Map<java.lang.String, java.lang.String> getHeaders();
 public final java.util.Set<java.lang.String> getRootEntries();
@@ -1056,10 +1108,16 @@ public final long component4();
 public final long component4();
 public final long component4();
 public final long component4();
+public final long component4();
 public final long component5();
+public final long component6();
+public final long component7();
 public final long component8();
+public final long component9();
 public final long delayAfterFailure(int);
 public final long getAvailableBytes();
+public final long getBytes();
+public final long getBytes();
 public final long getBytes();
 public final long getBytes();
 public final long getBytes();
@@ -1104,7 +1162,9 @@ public final long getTotalBytes();
 public final long getTotalBytes();
 public final long getTotalBytes();
 public final long getTotalBytes();
+public final long getTotalBytes();
 public final long getTtlMillis();
+public final long getUpdatedAtMillis();
 public final long getUpdatedAtMillis();
 public final long getUpdatedAtMillis();
 public final long getValue();
@@ -1113,6 +1173,9 @@ public final long peakFor(com.modelshelf.core.PackageManifest);
 public final void pause();
 public final void requireNoLoneSurrogate(java.lang.String, java.lang.String);
 public final void resume();
+public int hashCode();
+public int hashCode();
+public int hashCode();
 public int hashCode();
 public int hashCode();
 public int hashCode();
@@ -1299,6 +1362,9 @@ public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
 public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
+public java.lang.String toString();
 public static boolean access$clearTelemetry$jd(com.modelshelf.sdk.ModelLibrary);
 public static boolean access$configureTelemetry$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.TelemetryPolicy);
 public static boolean access$isReady$jd(com.modelshelf.core.PackageState);
@@ -1350,6 +1416,9 @@ public static com.modelshelf.core.JsonValue$Str copy$default(com.modelshelf.core
 public static com.modelshelf.core.LibraryError copy$default(com.modelshelf.core.LibraryError, com.modelshelf.core.ErrorCode, java.lang.String, boolean, java.lang.Throwable, int, java.lang.Object);
 public static com.modelshelf.core.LibraryError errorOrNull$default(com.modelshelf.core.EngineCompatibility, com.modelshelf.core.EngineVerdict, boolean, int, java.lang.Object);
 public static com.modelshelf.core.LibraryError of$default(com.modelshelf.core.LibraryError$Companion, com.modelshelf.core.ErrorCode, java.lang.String, java.lang.Throwable, int, java.lang.Object);
+public static com.modelshelf.core.MigrationPolicy copy$default(com.modelshelf.core.MigrationPolicy, boolean, boolean, int, int, java.lang.Object);
+public static com.modelshelf.core.MigrationRecord copy$default(com.modelshelf.core.MigrationRecord, java.lang.String, java.lang.String, int, java.lang.String, java.lang.String, long, long, java.lang.String, long, int, java.lang.Object);
+public static com.modelshelf.core.MigrationSummary copy$default(com.modelshelf.core.MigrationSummary, int, int, int, long, int, java.lang.Object);
 public static com.modelshelf.core.ModelFile copy$default(com.modelshelf.core.ModelFile, java.lang.String, long, java.lang.String, java.lang.String, java.util.List, int, java.lang.Object);
 public static com.modelshelf.core.ModelHandle access$openFile$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, java.lang.String);
 public static com.modelshelf.core.ModelHandle access$openModel$jd(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.ModelRef, com.modelshelf.core.EngineInfo);
@@ -1456,6 +1525,8 @@ public static final com.modelshelf.core.JsonValue$Num$Companion Companion;
 public static final com.modelshelf.core.JsonValue$Obj$Companion Companion;
 public static final com.modelshelf.core.LibraryError$Companion Companion;
 public static final com.modelshelf.core.LibraryLayout INSTANCE;
+public static final com.modelshelf.core.MigrationSummary access$getNone$cp();
+public static final com.modelshelf.core.MigrationSummary$Companion Companion;
 public static final com.modelshelf.core.ModelFile$Companion Companion;
 public static final com.modelshelf.core.PackageContentId INSTANCE;
 public static final com.modelshelf.core.SdkContract INSTANCE;
@@ -1516,6 +1587,7 @@ public static final java.lang.String LIBRARY_JSON;
 public static final java.lang.String LIBRARY_LOCK;
 public static final java.lang.String LOCKS_DIR;
 public static final java.lang.String MANIFEST_JSON;
+public static final java.lang.String MIGRATIONS_DIR;
 public static final java.lang.String PACKAGES_DIR;
 public static final java.lang.String PAYLOAD_DIR;
 public static final java.lang.String POLICY_JSON;
@@ -1553,6 +1625,10 @@ public static kotlin.enums.EnumEntries<com.modelshelf.core.ErrorCode> getEntries
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageKind> getEntries();
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageStatus> getEntries();
 public static long peakBytes$default(com.modelshelf.core.SpacePlan, long, long, long, int, java.lang.Object);
+}
+}
+}
+}
 }
 }
 }

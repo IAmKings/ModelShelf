@@ -105,6 +105,7 @@ internal class ManagerController(private val appContext: Context) {
     var policyMirrors by mutableStateOf("")
     val models = mutableStateListOf<String>()
     val findings = mutableStateListOf<String>()
+    val migrations = mutableStateListOf<String>()
 
     private var library: ModelLibrary? = null
     private val transferControl = TransferControl()
@@ -215,6 +216,7 @@ internal class ManagerController(private val appContext: Context) {
                     locationKind = result.location.kind
                     log("open status=${result.status} kind=${result.location.kind} opaque=${result.location.opaqueRootId}")
                     refreshModels()
+                    loadMigrations()
                 }
                 is LibraryOpen.Rejected -> {
                     library = null
@@ -774,6 +776,40 @@ internal class ManagerController(private val appContext: Context) {
                     if (result.skipped.isEmpty()) "" else " skippedIds=${result.skipped.joinToString(",")}",
             )
             refreshModels()
+        }
+    }
+
+    fun migratePrivateLibrary() {
+        val lib = library ?: return log("迁移：库未打开")
+        io {
+            val summary = runCatching { lib.migratePrivate(appContext) }.getOrElse { error ->
+                log("迁移失败：${error.message}")
+                return@io
+            }
+            log(
+                "迁移完成 imported=${summary.imported} skipped=${summary.skipped} " +
+                    "failed=${summary.failed} bytes=${summary.bytes}",
+            )
+            loadMigrations()
+            refreshModels()
+        }
+    }
+
+    fun loadMigrations() {
+        val lib = library ?: return log("迁移记录：库未打开")
+        io {
+            migrations.clear()
+            val records = runCatching { lib.migrations() }.getOrElse {
+                log("迁移记录读取失败：${it.message}")
+                return@io
+            }
+            records.forEach {
+                migrations.add(
+                    "${it.packageName} · ${it.modelId}@${it.compatVersion} · ${it.state} · " +
+                        "${it.bytes}/${it.totalBytes}" + (it.error?.let { e -> " · $e" } ?: ""),
+                )
+            }
+            log("migrations count=${records.size} " + records.joinToString(";") { "${it.packageName}:${it.modelId}:${it.state}" })
         }
     }
 

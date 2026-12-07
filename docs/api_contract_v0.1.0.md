@@ -176,3 +176,13 @@ python3 scripts/verify_public_api.py --update # 有意新增后重新冻结，�
 兼容性：二进制兼容，`open(...)` 的四个重载都保留。**源码级注意**：`LibraryOpen` 是 sealed
 interface，新增 `RequiresIdentityConfirmation` 后，调用方若对 `when` 做穷举且没有 `else`，
 升级时会编译失败——补一个分支或 `else` 即可，这是 Kotlin sealed 类型的固有行为，不是运行期破坏。
+
+## beta.20 之后的增量：私有库迁移
+
+| 新增 | 形态 | 说明 |
+| --- | --- | --- |
+| `ModelLibrary.migratePrivate(context, policy, onProgress)` | 新增默认方法 | 返回值 `MigrationSummary`；默认返回空摘要（兼容第三方实现） |
+| `ModelLibrary.migrations()` | 新增默认方法 | 返回值 `List<MigrationRecord>`；默认空列表 |
+| `ModelLibrarySdk.open(...)` | **行为变化** | 打开共享库后会在后台自动尝试一次迁移；失败只记日志 |
+
+`migrations/` 目录进入 `LibraryLayout.rootEntries`，因此根目录里它能和别的内容区分开。

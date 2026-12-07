@@ -16,6 +16,9 @@ import com.modelshelf.core.PackageDetails
 import com.modelshelf.core.PackageState
 import com.modelshelf.core.PathRequirement
 import com.modelshelf.core.PathResult
+import com.modelshelf.core.MigrationPolicy
+import com.modelshelf.core.MigrationRecord
+import com.modelshelf.core.MigrationSummary
 import com.modelshelf.core.ProbeInfo
 import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageStatus
@@ -158,6 +161,21 @@ interface ModelLibrary {
 
     /** 读出共享目录里各 App 写下的能力探针（W2-07），按写入时间倒序。 */
     fun probes(): List<ProbeInfo> = emptyList()
+
+    /**
+     * 把**本 App 自己的**私有库（`filesDir/<brand>`）里已发布的模型搬进这个共享库。
+     *
+     * 跨 App 读别人的私有目录在 Android 上做不到，所以迁移只能由持有私有库的那个 App 发起；
+     * 接入方拿共享授权后调用一次即可，SDK 负责校验、提交与清理。
+     */
+    suspend fun migratePrivate(
+        context: android.content.Context,
+        policy: MigrationPolicy = MigrationPolicy(),
+        onProgress: ((MigrationRecord) -> Unit)? = null,
+    ): MigrationSummary = MigrationSummary.None
+
+    /** 共享库里的迁移记录（按时间倒序），用于中心 App 展示各接入方的迁移进度。 */
+    fun migrations(): List<MigrationRecord> = emptyList()
 
     /**
      * 本地匿名遥测（默认关闭，见 [configureTelemetry]）。只记录操作、摘要前缀、

@@ -20,6 +20,10 @@ import com.modelshelf.core.LibraryLayout
 import com.modelshelf.core.ModelFile
 import com.modelshelf.core.ModelHandle
 import com.modelshelf.core.CachePolicy
+import com.modelshelf.core.MigrationPolicy
+import com.modelshelf.core.MigrationRecord
+import com.modelshelf.core.MigrationSummary
+import com.modelshelf.core.SdkContract
 import com.modelshelf.core.CacheResult
 import com.modelshelf.core.TelemetryEvent
 import com.modelshelf.core.TelemetryPolicy
@@ -30,7 +34,6 @@ import com.modelshelf.core.PackageManifest
 import com.modelshelf.core.PackageState
 import com.modelshelf.core.PathRequirement
 import com.modelshelf.core.PathResult
-import com.modelshelf.core.SdkContract
 import com.modelshelf.core.StorageKind
 import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageStatus
@@ -41,6 +44,7 @@ import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.ModelLibrary
 import com.modelshelf.sdk.TransferControl
 import com.modelshelf.sdk.internal.store.PathStore
+import com.modelshelf.sdk.internal.store.PrivatePathStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -529,6 +533,98 @@ internal class SafeModelLibrary(
     }
 
     override fun probes(): List<ProbeInfo> = withIo { CapabilityProbe.readAll(store) }
+
+    override fun migrations(): List<MigrationRecord> = withIo {
+        val files = runCatching { store.list(LibraryLayout.MIGRATIONS_DIR) }
+            .getOrDefault(emptyList())
+            .filter { !it.isDirectory && it.name.endsWith(".json") }
+        files.mapNotNull { entry ->
+            val json = runCatching { JsonDocuments.read(store, "${LibraryLayout.MIGRATIONS_DIR}/${entry.name}") }
+                .getOrNull() ?: return@mapNotNull null
+            MigrationRecord(
+                packageName = json.optString("packageName"),
+                modelId = json.optString("modelId"),
+                compatVersion = json.optInt("compatVersion", 0),
+                digest = json.optString("digest"),
+                state = json.optString("state", "failed"),
+                bytes = json.optLong("bytes", 0L),
+                totalBytes = json.optLong("totalBytes", 0L),
+                error = json.optString("error").takeIf { it.isNotBlank() && it != "null" },
+                updatedAtMillis = json.optLong("updatedAtMillis", 0L),
+            )
+        }.sortedByDescending { it.updatedAtMillis }
+    }
+
+    override suspend fun migratePrivate(
+        context: android.content.Context,
+        policy: MigrationPolicy,
+        onProgress: ((MigrationRecord) -> Unit)?,
+    ): MigrationSummary {
+        if (!policy.enabled) return MigrationSummary.None
+        // 迁移记录目录第一次可能还不存在
+        runCatching { store.ensureDir(LibraryLayout.MIGRATIONS_DIR) }
+        val privateRoot = java.io.File(context.filesDir, SdkContract.DEFAULT_BRAND_DIR)
+        val packagesDir = java.io.File(privateRoot, LibraryLayout.PACKAGES_DIR)
+        val dirs = packagesDir.listFiles()?.filter { it.isDirectory } ?: return MigrationSummary.None
+        var imported = 0
+        var skipped = 0
+        var failed = 0
+        var bytes = 0L
+        val writer = context.packageName
+        for (dir in dirs.take(policy.maxModels)) {
+            val digest = dir.name
+            val manifestFile = java.io.File(dir, LibraryLayout.MANIFEST_JSON)
+            val readyFile = java.io.File(dir, LibraryLayout.READY_JSON)
+            if (!manifestFile.isFile || !readyFile.isFile) { skipped++; continue }
+            val manifest = runCatching { ManifestCodec.parse(JSONObject(manifestFile.readText())) }.getOrNull()
+            if (manifest == null) { failed++; continue }
+            val ref = manifest.ref()
+            val total = manifest.totalBytes
+            fun marker(state: String, done: Long, error: String? = null) {
+                val record = MigrationRecord(
+                    packageName = writer,
+                    modelId = ref.modelId,
+                    compatVersion = ref.compatVersion,
+                    digest = digest,
+                    state = state,
+                    bytes = done,
+                    totalBytes = total,
+                    error = error,
+                    updatedAtMillis = System.currentTimeMillis(),
+                )
+                runCatching {
+                    store.ensureDir(LibraryLayout.MIGRATIONS_DIR)
+                    store.writeText(
+                        LibraryLayout.migrationFile(writer, digest),
+                        JSONObject(record.toJsonMap() as Map<*, *>).toString(),
+                    )
+                }.onFailure {
+                    android.util.Log.w("MODELSDK", "migration marker failed: ${it.message}")
+                }
+                onProgress?.invoke(record)
+            }
+            marker("running", 0L)
+            if (query(ref) is PackageState.Ready) { skipped++; marker("completed", total); continue }
+            val result = runCatching {
+                LegacyImporter(store, context, lockGuard).import(
+                    ref,
+                    LegacySource.AppPrivate("${SdkContract.DEFAULT_BRAND_DIR}/${LibraryLayout.PACKAGES_DIR}/$digest"),
+                    policy.deleteSourceAfterImport,
+                )
+            }.getOrElse { error ->
+                marker("failed", 0L, error.message ?: error.javaClass.simpleName)
+                failed++
+                return@getOrElse null
+            }
+            when (result) {
+                is ImportResult.Imported -> { imported++; bytes += result.bytes; marker("completed", result.bytes) }
+                is ImportResult.AlreadyCurrent -> { skipped++; marker("completed", total) }
+                is ImportResult.Rejected -> { failed++; marker("failed", 0L, result.error.message) }
+                null -> failed++
+            }
+        }
+        return MigrationSummary(imported, skipped, failed, bytes)
+    }
 
     override fun cleanup(): CleanupResult = withIo {
         var freed = 0L

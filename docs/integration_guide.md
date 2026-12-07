@@ -384,3 +384,23 @@ when (opened) {
 - **管理 App 首屏**：未授权或落在私有目录时，第一块就是「推荐：共享目录 · Documents/ModelLibrary」与一键「使用推荐目录」；共享库已就绪时显示「已发布模型 N 个」。
 - **私有目录（AppPrivate）的边界**：模型落在 `filesDir`，只有该 App 自己能读；中心 App 看不到，卸载会一起删除。共享目录才是「一份模型、多 App 复用」的形态，私有目录只作无法授权时的兜底。
 - **接入方建议**：默认用 `StorageSelection.Auto` 并处理 `AUTH_REQUIRED`（引导用户授权），只有用户明确拒绝共享存储时才用 `AppPrivate`；已落私有库的数据可走 `import(LegacySource.AppPrivate)` 迁进共享库。
+
+## 20. 从私有库迁移到共享库
+
+早期版本把模型下到 App 私有目录时，用户删 App 就丢。现在有两种迁移方式：
+
+1. **自动**：`ModelLibrarySdk.open(...)` 拿到 `SHARED_TREE` 库后，后台调用一次
+   `migratePrivate(context)`；搬完删除私有源（`MigrationPolicy.deleteSourceAfterImport=true`）。
+   失败只记 `MODELSDK` 日志，不影响「库可用」。
+2. **显式**：`library.migratePrivate(context, policy, onProgress)`，返回值
+   `MigrationSummary(imported, skipped, failed, bytes)`；`library.migrations()` 读记录。
+
+记录写在共享库 `migrations/<包名>-<digest 前 8 位>.json`，字段含 `packageName/modelId/
+compatVersion/digest/state/bytes/totalBytes/error/updatedAtMillis`。跨 App 只能由持有该私有库的
+App 发起迁移——沙箱不允许别的 App 读你的 `filesDir`；中心 App 能看到的只是共享库里的记录。
+
+```kotlin
+val lib = (ModelLibrarySdk.open(ctx) as LibraryOpen.Ready).library
+val summary = lib.migratePrivate(ctx)      // imported=1 skipped=0 failed=0 bytes=66048
+lib.migrations().forEach { println("${it.packageName} ${it.modelId} ${it.state}") }
+```

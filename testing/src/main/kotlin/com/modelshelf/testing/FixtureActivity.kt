@@ -649,6 +649,25 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    fun migratePrivateLibrary() {
+        val lib = library ?: return log("migrate result=NO_LIBRARY")
+        scope.io {
+            val summary = runCatching { lib.migratePrivate(this@FixtureActivity.applicationContext) }
+                .getOrElse { error ->
+                    log("migrate result=FAILED message=${error.message}")
+                    return@io
+                }
+            log(
+                "migrate imported=${summary.imported} skipped=${summary.skipped} " +
+                    "failed=${summary.failed} bytes=${summary.bytes}",
+            )
+            val records = runCatching { lib.migrations() }.getOrDefault(emptyList())
+            log("migrations count=${records.size} " + records.joinToString(";") {
+                "${it.packageName}:${it.modelId}@${it.compatVersion}:${it.state}"
+            })
+        }
+    }
+
     fun readPolicy() {
         val lib = library ?: return log("policy result=NO_LIBRARY")
         val model = "smoke-tiny"

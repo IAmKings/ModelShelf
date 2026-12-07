@@ -5,6 +5,7 @@ import com.modelshelf.core.SdkContract
 import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageSelection
 import com.modelshelf.sdk.internal.LibraryOpener
+import kotlinx.coroutines.launch
 
 /**
  * SDK 入口。只暴露两件事：版本号与「打开一个库」。
@@ -114,11 +115,34 @@ object ModelLibrarySdk {
         confirmForeign: Boolean,
         confirmIdentity: Boolean,
         allowAllFilesPath: Boolean,
-    ): LibraryOpen = LibraryOpener.open(
-        context.applicationContext,
-        selection,
-        confirmForeign,
-        confirmIdentity,
-        allowAllFilesPath,
-    )
+    ): LibraryOpen {
+        val opened = LibraryOpener.open(
+            context.applicationContext,
+            selection,
+            confirmForeign,
+            confirmIdentity,
+            allowAllFilesPath,
+        )
+        autoMigrate(context.applicationContext, opened)
+        return opened
+    }
+
+    /**
+     * 拿到共享库后，后台把本 App 私有库里的模型搬过去。
+     * 只做一次、失败只记日志：迁移是便利能力，任何问题都不能影响「库可用」这个主路径。
+     */
+    private fun autoMigrate(context: Context, opened: LibraryOpen) {
+        val ready = opened as? LibraryOpen.Ready ?: return
+        if (ready.location.kind != com.modelshelf.core.StorageKind.SHARED_TREE) return
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching { ready.library.migratePrivate(context) }
+                .onSuccess {
+                    android.util.Log.i(
+                        "MODELSDK",
+                        "migrate imported=${it.imported} skipped=${it.skipped} failed=${it.failed} bytes=${it.bytes}",
+                    )
+                }
+                .onFailure { android.util.Log.w("MODELSDK", "migrate failed: ${it.message}") }
+        }
+    }
 }

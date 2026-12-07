@@ -2579,6 +2579,49 @@ def a63() -> None:
 
 
 @case
+def a64() -> None:
+    """私有库在拿到共享授权后可自动迁移，管理端能看到迁移记录。"""
+    c = Case("A64", "私有库一键迁移")
+    D = DIGEST_SMOKE
+    # 1) 造一个「私有库」：把共享库里的实体拷进 alpha 的 filesDir
+    shell(f"rm -rf /data/local/tmp/mig-{D} {SHARED}/migrations")
+    shell(f"cp -r {SHARED}/packages/{D} /data/local/tmp/mig-{D}")
+    shell(f"chmod -R 755 /data/local/tmp/mig-{D}")
+    shell(f"run-as {PKG_A} rm -rf files/ModelLibrary")
+    shell(f"run-as {PKG_A} sh -c 'mkdir -p files/ModelLibrary/packages'")
+    copied = shell(f"run-as {PKG_A} cp -r /data/local/tmp/mig-{D}/. files/ModelLibrary/packages/{D}/")
+    inside = shell(f"run-as {PKG_A} ls files/ModelLibrary/packages/{D}").strip()
+    c.check("私有库里有一份实体", "ready.json" in inside, inside or copied or "empty")
+
+    # 2) 拿共享授权后冷启动：open 时的 autoMigrate 会把它搬过去
+    start_fixture(PKG_A, "夹具 A")
+    started = grant_shared()
+    c.check("拿到共享授权", "kind=SHARED_TREE" in started, started or "超时")
+    stop(PKG_A)
+    time.sleep(1)
+    launch(PKG_A)
+    record = None
+    for _ in range(40):
+        time.sleep(2)
+        listing = shell(f"ls {SHARED}/migrations 2>/dev/null").strip()
+        if listing.endswith(".json"):
+            record = listing.split()[0]
+            break
+    c.check("共享库写下迁移记录", record is not None, record or "40s 内没有记录")
+    body = shell(f"cat {SHARED}/migrations/{record} 2>/dev/null") if record else ""
+    c.check("记录含来源包名", f"{PKG_A}" in body, body[:200])
+    c.check("记录状态为 completed", '"completed"' in body.replace(" ", ""), body[:200])
+    ready = shell(f"ls {SHARED}/packages/{D}/ready.json").strip()
+    c.check("共享库里有实体", "ready.json" in ready, ready)
+
+    # 3) 管理端读到记录
+    start_manager()
+    rec = wait_log("MANAGER", "migrations count=", 40)
+    c.check("管理端读到迁移记录", rec is not None and "count=1" in rec, rec or "超时")
+    return c.finish("私有库只有持有者能读；拿到共享授权后由 SDK 代劳迁移，中心 App 只读共享库里的记录。")
+
+
+@case
 def a50() -> None:
     """管理 App 没授权或绑错目录时，要给出可操作提示而不是空列表。"""
     c = Case("A50", "Manager 未授权/空目录提示可操作")

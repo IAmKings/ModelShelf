@@ -1,0 +1,46 @@
+{
+  "case": "A64",
+  "title": "私有库一键迁移",
+  "startedAt": "2026-12-07T23:46:23+0800",
+  "finishedAt": "2026-12-07T23:46:48+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "私有库里有一份实体",
+      "ok": true,
+      "detail": "manifest.json\npayload\nready.json"
+    },
+    {
+      "name": "拿到共享授权",
+      "ok": true,
+      "detail": "12-07 23:46:37.404 21169 21326 I FIXTURE : 夹具 A 23:46:37 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    },
+    {
+      "name": "共享库写下迁移记录",
+      "ok": true,
+      "detail": "com.modelshelf.fixture.alpha-21fcd133.json"
+    },
+    {
+      "name": "记录含来源包名",
+      "ok": true,
+      "detail": "{\"packageName\":\"com.modelshelf.fixture.alpha\",\"modelId\":\"smoke-tiny\",\"compatVersion\":1,\"digest\":\"21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c\",\"state\":\"completed\",\"bytes\":66048,\"to"
+    },
+    {
+      "name": "记录状态为 completed",
+      "ok": true,
+      "detail": "{\"packageName\":\"com.modelshelf.fixture.alpha\",\"modelId\":\"smoke-tiny\",\"compatVersion\":1,\"digest\":\"21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c\",\"state\":\"completed\",\"bytes\":66048,\"to"
+    },
+    {
+      "name": "共享库里有实体",
+      "ok": true,
+      "detail": "/storage/emulated/0/Documents/ModelLibrary/packages/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/ready.json"
+    },
+    {
+      "name": "管理端读到迁移记录",
+      "ok": true,
+      "detail": "12-07 23:46:47.956 21379 21747 I MANAGER : 23:46:47 migrations count=1 com.modelshelf.fixture.alpha:smoke-tiny:completed"
+    }
+  ],
+  "notes": "私有库只有持有者能读；拿到共享授权后由 SDK 代劳迁移，中心 App 只读共享库里的记录。",
+  "logs": {}
+}

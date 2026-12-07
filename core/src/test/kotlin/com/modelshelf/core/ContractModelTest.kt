@@ -84,7 +84,7 @@ class ContractModelTest {
         assertEquals(
             setOf(
                 "sdk-library.json", "sdk-library.lock", "models.policy.json",
-                "locks", "packages", "staging", "probes",
+                "locks", "packages", "staging", "probes", "migrations",
             ),
             LibraryLayout.rootEntries,
         )
