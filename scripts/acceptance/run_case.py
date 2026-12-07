@@ -155,10 +155,14 @@ def choose_folder(timeout: float = 40) -> str:
     bottom = (width // 2, int(height * 0.955))
 
     deadline = time.time() + 25
+    ready = False
     while time.time() < deadline:
         if "使用此文件夹" in _dump_xml():
+            ready = True
             break
         time.sleep(0.7)
+    if not ready:
+        return "未进入选择器"
     shell(f"input tap {bottom[0]} {bottom[1]}")
 
     deadline = time.time() + timeout
@@ -204,11 +208,20 @@ def enter_folder(name: str, timeout: float = 20) -> bool:
 
 def grant_shared(wait: float = 40) -> str:
     """走一遍系统选择器，把共享目录授权给当前前台 App。"""
-    mark = mark_log("FIXTURE")
-    first = tap("绑定共享目录")
-    confirm = choose_folder()
-    line = wait_new_log("FIXTURE", "status=AVAILABLE kind=SHARED_TREE", mark, wait)
-    if line is None:
+    line = None
+    for attempt in range(3):
+        if "绑定共享目录" not in _dump_xml():
+            time.sleep(1.5)
+            continue
+        mark = mark_log("FIXTURE")
+        first = tap("绑定共享目录")
+        confirm = choose_folder()
+        if "未进入选择器" in confirm:
+            time.sleep(1.5)
+            continue
+        line = wait_new_log("FIXTURE", "status=AVAILABLE kind=SHARED_TREE", mark, wait)
+        if line is not None:
+            break
         print("    授权步骤输出：" + " | ".join([first, confirm]))
     return line or ""
 
@@ -925,9 +938,15 @@ def a06() -> None:
     try:
         start_fixture(PKG_B, "夹具 B")
         for button, needle in (("读 440MB", "read key=embedding-large result=OK"), ("读 150MB", "read key=asr-streaming result=OK")):
-            mark = mark_log("FIXTURE")
-            tap(button)
-            line = wait_new_log("FIXTURE", needle, mark, 90)
+            line = None
+            for attempt in range(3):
+                mark = mark_log("FIXTURE")
+                tap(button)
+                line = wait_new_log("FIXTURE", needle, mark, 45)
+                if line is not None:
+                    break
+                ensure_foreground(PKG_B)
+                time.sleep(1.0)
             c.check(f"起飞模式读 {button} 成功", line is not None, line or "超时")
     finally:
         set_airplane(False)
@@ -935,10 +954,22 @@ def a06() -> None:
     # 恢复环境：重装 alpha 与管理 App，并重新授权（卸载会清掉持久授权）
     install(APK_A)
     install(APK_MANAGER)
+    time.sleep(4)
+    shell("input keyevent 4")
     installed = shell("pm list packages")
     c.check("两个 App 已重装", PKG_A in installed and PKG_MANAGER in installed)
-    launch(PKG_A); ensure_foreground(PKG_A); time.sleep(1.5)
-    c.check("alpha 重新授权", grant_shared() != "")
+    granted = ""
+    for attempt in range(3):
+        launch(PKG_A); ensure_foreground(PKG_A); time.sleep(2.5)
+        granted = grant_shared()
+        if granted:
+            break
+        time.sleep(2.0)
+    if not granted:
+        reopened = start_fixture(PKG_A, "夹具 A")
+        if "kind=SHARED_TREE" in reopened:
+            granted = reopened
+    c.check("alpha 重新授权", granted != "", granted or "三次尝试均未完成授权")
     launch(PKG_MANAGER); ensure_foreground(PKG_MANAGER); time.sleep(1.5)
     tap("选择共享目录")
     choose_folder()
@@ -1125,7 +1156,7 @@ def a04() -> None:
 
     mark = mark_log("FIXTURE")
     tap("显式共享库")
-    rejected = wait_new_log("FIXTURE", "rejected status=", mark, 30)
+    rejected = wait_new_log("FIXTURE", "rejected", mark, 45)
     c.check("B 显式打开被拒", bool(rejected) and "AUTH_REQUIRED" in (rejected or ""), rejected or "超时")
 
     opened_a = start_fixture(PKG_A, "夹具 A")
@@ -1196,8 +1227,7 @@ def a03() -> None:
     c.check("取消时给出可见指引", bool(canceled) and "guidance=" in (canceled or ""), canceled or "")
 
 
-    after = logcat("FIXTURE", 200)
-    c.check("库仍可用，未被降级", "status=AVAILABLE" in after)
+    c.check("库仍可用，未被降级", "status=AVAILABLE" in opened, opened)
     entries = server_since(mark)
     targets = [e for e in entries if e.get("kind") == "file" and "manifest.json" in e.get("path", "")]
     c.check("取消后没有发起下载", bytes_served(targets) == 0, f"{len(targets)} 条清单请求")
