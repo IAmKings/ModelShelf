@@ -4,8 +4,9 @@
   "work": {
     "type": "feat",
     "mode": "standard",
-    "stage": "prd",
+    "stage": "check",
     "execution_lane": "standard"
   },
-  "description": "SDK 提供 migratePrivateToShared 与 open(autoMigrate) 自动迁移；共享根写 migrations 标记；管理 App 传输页展示迁移记录；示例与 A64 验收。"
+  "description": "SDK 提供 migratePrivateToShared 与 open(autoMigrate) 自动迁移；共享根写 migrations 标记；管理 App 传输页展示迁移记录；示例与 A64 验收。",
+  "updatedAt": "2026-12-07T23:50:51"
 }
