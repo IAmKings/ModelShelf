@@ -1,10 +1,10 @@
 {
   "title": "管理 App 首屏引导推荐共享目录",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "quick"
   },
   "description": "管理 App 首次打开（或只有私有目录）时，在存储位置页顶部展示推荐共享目录 Documents/ModelLibrary 及一键按钮；私有目录时明确提示其他接入方不可见。含 A63 验收。"
