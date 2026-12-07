@@ -142,5 +142,6 @@ python3 scripts/acceptance/run_case.py A02
 | A58 | 请求清单里不存在的文件时返回 `Unavailable(IO_ERROR)`，不产生半截副本 | `pathForBad result=Unavailable code=IO_ERROR` |
 | A60 | 管理 App 展示 `pathFor` 复制进度：首次 `reused=false`、二次 `reused=true`，150MB 包路径可读 | `pathFor key=asr-streaming result=Copied reused=false bytes=157290496` |
 | A61 | 库身份冲突返回 `RequiresIdentityConfirmation`，`openWithConfirmation` 确认后重开 `Ready` | `identityOpen result=RequiresIdentityConfirmation` → `confirmOpen accept=true result=Ready` |
+| A63 | 首屏推荐共享目录：共享库显示模型数；撤销后出现「推荐：共享目录 · Documents/ModelLibrary」与「使用推荐目录」，取消不自动授权 | ✅ 2026-12-07 |
 | A62 | 拒绝身份确认时原样返回 `Requires*`，不打开库 | `confirmRequest type=IdentityChanged accept=false` → `confirmOpen accept=false result=RequiresIdentityConfirmation` |
 

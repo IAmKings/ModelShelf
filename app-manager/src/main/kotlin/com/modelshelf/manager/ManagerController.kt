@@ -69,6 +69,7 @@ internal class ManagerController(private val appContext: Context) {
     var openErrorHint by mutableStateOf<String?>(null)
         private set
     var grantCount by mutableStateOf(0)
+    var locationKind by mutableStateOf<com.modelshelf.core.StorageKind?>(null)
         private set
     var serverBase by mutableStateOf("http://127.0.0.1:8080")
     var selectedModel by mutableStateOf("embedding-large")
@@ -211,6 +212,7 @@ internal class ManagerController(private val appContext: Context) {
                         findings.add("${it.severity} ${it.code} ${it.message}")
                     }
                     registerLibrary(selection, result.location)
+                    locationKind = result.location.kind
                     log("open status=${result.status} kind=${result.location.kind} opaque=${result.location.opaqueRootId}")
                     refreshModels()
                 }
@@ -380,6 +382,7 @@ internal class ManagerController(private val appContext: Context) {
             library?.close()
             library = null
             statusText = "UNCONFIGURED"
+            locationKind = null
             locationText = "授权已撤销，等待重新选择目录"
         }
     }

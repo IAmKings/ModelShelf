@@ -377,3 +377,10 @@ when (opened) {
 
 `onConfirm` 可能在任意线程被调用；需要弹窗请自行 `withContext(Dispatchers.Main)`。
 不要在持有库锁时调用；`BUSY` 语义不变。
+
+## 19. 默认目录、首次授权与可见性
+
+- **默认目录只是建议**：`Documents/ModelLibrary` 作为系统选择器的初始位置展示，Android 的 SAF 不允许应用预授权一个目录，首次必须由用户点一次「使用此文件夹」，之后持久有效。
+- **管理 App 首屏**：未授权或落在私有目录时，第一块就是「推荐：共享目录 · Documents/ModelLibrary」与一键「使用推荐目录」；共享库已就绪时显示「已发布模型 N 个」。
+- **私有目录（AppPrivate）的边界**：模型落在 `filesDir`，只有该 App 自己能读；中心 App 看不到，卸载会一起删除。共享目录才是「一份模型、多 App 复用」的形态，私有目录只作无法授权时的兜底。
+- **接入方建议**：默认用 `StorageSelection.Auto` 并处理 `AUTH_REQUIRED`（引导用户授权），只有用户明确拒绝共享存储时才用 `AppPrivate`；已落私有库的数据可走 `import(LegacySource.AppPrivate)` 迁进共享库。

@@ -113,6 +113,32 @@ internal fun ManagerApp(
 
 @Composable
 private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
+    val shared = controller.locationKind == com.modelshelf.core.StorageKind.SHARED_TREE
+    val published = controller.models.count { !it.startsWith("（") }
+    if (!shared) {
+        Panel("推荐：共享目录", "Documents/ModelLibrary") {
+            PanelNote(
+                "所有接入方读同一份已发布模型，只需下载一次。推荐用这个目录；" +
+                    "首次使用需要你在系统选择器里点一次「使用此文件夹」，之后本机长期有效。",
+            )
+            Spacer(Modifier.height(10.dp))
+            PrimaryAction("使用推荐目录") { onPickTree() }
+            if (controller.locationKind != null) {
+                PanelNote(
+                    "当前是私有目录：只有 ModelShelf 能看到这些模型，其他接入方无法共用，" +
+                        "卸载 App 会一起删掉。",
+                )
+            }
+        }
+        PanelGap()
+    } else {
+        Panel("共享目录已就绪", "ModelLibrary · ${published} 个模型") {
+            PanelNote("其他接入方绑定同一目录即可复用这些模型，不需要重复下载。")
+            Spacer(Modifier.height(8.dp))
+            NativeRow("已发布模型", subtitle = if (published == 0) "还没有模型，去「模型列表」下载" else "${published} 个", icon = NativeIcons.Storage)
+        }
+        PanelGap()
+    }
     Panel("共享目录", "${controller.statusText} · ${controller.locationText}") {
         PanelNote(
             "业务 App 与中心 App 读同一份已发布内容。目录由系统选择器授权，" +

@@ -2547,6 +2547,38 @@ def a49() -> None:
 
 
 @case
+def a63() -> None:
+    """首屏引导：共享库显示概要；未授权/私有目录时推荐默认目录并可一键进入选择器。"""
+    c = Case("A63", "首屏推荐共享目录")
+    start_manager()
+    if "status=AVAILABLE kind=SHARED_TREE" not in (grant_shared_to_manager() or ""):
+        grant_shared_to_manager()
+    start_manager()
+    page = page_xml()
+    c.check("共享库显示概要", "共享目录已就绪" in page and "个模型" in page, os_text(page))
+
+    tap("撤销本 App 授权")
+    revoked = wait_log("MANAGER", "已撤销", 30)
+    c.check("撤销成功", revoked is not None, revoked or "超时")
+    time.sleep(1.5)
+    page = page_xml()
+    c.check("未授权时推荐默认目录", "推荐：共享目录" in page and "Documents/ModelLibrary" in page, os_text(page))
+    c.check("提示一键使用", "使用推荐目录" in page, os_text(page))
+
+    tap("使用推荐目录")
+    time.sleep(2.5)
+    picking = "使用此文件夹" in page_xml() or "documentsui" in current_focus().lower() or "filemanager" in current_focus().lower()
+    c.check("进入系统选择器", picking, current_focus())
+    dismiss_picker("A63")
+    time.sleep(1.0)
+    c.check("取消后仍未授权", "AUTH_REQUIRED" in page_xml() or "推荐：共享目录" in page_xml(), os_text(page_xml()))
+
+    restored = grant_shared_to_manager()
+    c.check("重新绑定后恢复共享", "kind=SHARED_TREE" in restored, restored or "超时")
+    return c.finish("首屏就把共享目录摆在第一位；私有目录会明确提示「只有本 App 可见」。")
+
+
+@case
 def a50() -> None:
     """管理 App 没授权或绑错目录时，要给出可操作提示而不是空列表。"""
     c = Case("A50", "Manager 未授权/空目录提示可操作")
