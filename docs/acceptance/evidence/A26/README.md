@@ -31,3 +31,25 @@
 - ✅ 两个夹具都出现过 — 11-29 03:16:24.438 16472 17010 I MANAGER : 03:16:24 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9
 
 能力探针按写入者分别落盘，管理 App 无需持有业务会话即可读取并复测。
+
+## A26 跨 App 探针 · 通过
+
+- ✅ 夹具 A 写下探针 — 12-07 14:38:09.647 31818  2644 I FIXTURE : 夹具 A 14:38:09 diagnose status=AVAILABLE kind=SHARED_TREE available=826873602048 packages=5 findings=0
+- ✅ 夹具 B 写下探针 — 12-07 14:38:21.497  1639  3231 I FIXTURE : 夹具 B 14:38:21 diagnose status=AVAILABLE kind=SHARED_TREE available=826873311232 packages=5 findings=0
+- ✅ 目录里至少两份探针 — 2993b48fe162937e-ce6a498b.json / 993cfcf7221893f9-ce6a498b.json / f24151d76df0e91b-03035022.json / f24151d76df0e91b-a0f3baca.json / f24151d76df0e91b-ce6a498b.json
+- ✅ 管理 App 读到探针 — 12-07 14:38:32.739  2289  3565 I MANAGER : 14:38:32 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9
+- ✅ 读到至少两份 — 12-07 14:38:32.739  2289  3565 I MANAGER : 14:38:32 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9
+- ✅ 两个夹具都出现过 — 12-07 14:38:32.739  2289  3565 I MANAGER : 14:38:32 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9
+
+能力探针按写入者分别落盘，管理 App 无需持有业务会话即可读取并复测。
+
+## A26 跨 App 探针 · 通过
+
+- ✅ 夹具 A 写下探针 — 12-07 16:58:12.618  3200  5578 I FIXTURE : 夹具 A 16:58:12 diagnose status=AVAILABLE kind=SHARED_TREE available=826872471552 packages=5 findings=0
+- ✅ 夹具 B 写下探针 — 12-07 16:58:24.177  5041  5789 I FIXTURE : 夹具 B 16:58:24 diagnose status=AVAILABLE kind=SHARED_TREE available=826872270848 packages=5 findings=0
+- ✅ 目录里至少两份探针 — 2993b48fe162937e-ce6a498b.json / 993cfcf7221893f9-ce6a498b.json / f24151d76df0e91b-03035022.json / f24151d76df0e91b-a0f3baca.json / f24151d76df0e91b-ce6a498b.json
+- ✅ 管理 App 读到探针 — 12-07 16:58:35.925  5306  5966 I MANAGER : 16:58:35 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9
+- ✅ 读到至少两份 — 12-07 16:58:35.925  5306  5966 I MANAGER : 16:58:35 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9
+- ✅ 两个夹具都出现过 — 12-07 16:58:35.925  5306  5966 I MANAGER : 16:58:35 probes count=5 writers=com.modelshelf.manager,com.modelshelf.fixture.beta,com.modelshelf.fixture.alpha ids=f24151d76df0e91b,2993b48fe162937e,993cfcf7221893f9
+
+能力探针按写入者分别落盘，管理 App 无需持有业务会话即可读取并复测。

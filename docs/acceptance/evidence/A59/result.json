@@ -1,24 +1,24 @@
 {
   "case": "A59",
   "title": "pathFor 空间不足返回数据",
-  "startedAt": "2026-12-05T01:29:36+0800",
-  "finishedAt": "2026-12-05T01:30:23+0800",
+  "startedAt": "2026-12-07T17:20:21+0800",
+  "finishedAt": "2026-12-07T17:21:02+0800",
   "passed": true,
   "checks": [
     {
       "name": "返回 NeedsSpace",
       "ok": true,
-      "detail": "12-05 01:30:03.644  7557 10031 I FIXTURE : 夹具 A 01:30:03 pathFor result=NeedsSpace required=66048 available=0"
+      "detail": "12-07 17:20:44.665 27787 28499 I FIXTURE : 夹具 A 17:20:44 pathFor result=NeedsSpace required=66048 available=0"
     },
     {
       "name": "给出所需与可用字节",
       "ok": true,
-      "detail": "12-05 01:30:03.644  7557 10031 I FIXTURE : 夹具 A 01:30:03 pathFor result=NeedsSpace required=66048 available=0"
+      "detail": "12-07 17:20:44.665 27787 28499 I FIXTURE : 夹具 A 17:20:44 pathFor result=NeedsSpace required=66048 available=0"
     },
     {
       "name": "故障消除后可以复制",
       "ok": true,
-      "detail": "12-05 01:30:24.538  7557 10031 I FIXTURE : 夹具 A 01:30:24 pathFor result=Copied path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/payload/weights.bin bytes=66048 reused=false fileBytes=65536 readBytes=65536 digest1M=56aa34ac5be40621"
+      "detail": "12-07 17:21:01.391 27787 28499 I FIXTURE : 夹具 A 17:21:01 pathFor result=Copied path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/payload/weights.bin bytes=66048 reused=false fileBytes=65536 readBytes=65536 digest1M=56aa34ac5be40621"
     }
   ],
   "notes": "",

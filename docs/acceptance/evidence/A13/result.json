@@ -1,14 +1,14 @@
 {
   "case": "A13",
   "title": "删除失败可重试",
-  "startedAt": "2026-12-05T01:29:01+0800",
-  "finishedAt": "2026-12-05T01:29:36+0800",
+  "startedAt": "2026-12-07T16:47:48+0800",
+  "finishedAt": "2026-12-07T16:48:18+0800",
   "passed": true,
   "checks": [
     {
       "name": "删除失败进入 CLEANUP_PENDING",
       "ok": true,
-      "detail": "12-05 01:29:26.783  6652  8903 I FIXTURE : 夹具 A 01:29:26 delete key=smoke-tiny result=Failed code=CLEANUP_PENDING"
+      "detail": "12-07 16:48:07.940 27970 29087 I FIXTURE : 夹具 A 16:48:07 delete key=smoke-tiny result=Failed code=CLEANUP_PENDING"
     },
     {
       "name": "留下 delete.pending",
@@ -18,7 +18,7 @@
     {
       "name": "cleanup 完成删除",
       "ok": true,
-      "detail": "12-05 01:29:37.252  6652  8903 I FIXTURE : 夹具 A 01:29:37 cleanup staging=0 deletions=1 freed=66048 skipped=[]"
+      "detail": "12-07 16:48:17.147 27970 29087 I FIXTURE : 夹具 A 16:48:17 cleanup staging=0 deletions=1 freed=66048 skipped=[]"
     },
     {
       "name": "包目录被删干净",

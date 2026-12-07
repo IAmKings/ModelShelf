@@ -1,24 +1,24 @@
 {
   "case": "A56",
   "title": "Bearer 鉴权头",
-  "startedAt": "2026-12-03T18:06:48+0800",
-  "finishedAt": "2026-12-03T18:06:59+0800",
+  "startedAt": "2026-12-07T17:19:32+0800",
+  "finishedAt": "2026-12-07T17:19:45+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 绑定共享目录",
       "ok": true,
-      "detail": "12-03 18:06:49.177 27957 30762 I FIXTURE : 夹具 A 18:06:49 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-07 17:19:32.466 27182 27729 I FIXTURE : 夹具 A 17:19:32 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "带 Bearer 下载成功",
       "ok": true,
-      "detail": "12-03 18:06:54.757 27957 30762 I FIXTURE : 夹具 A 18:06:54 authEnsure key=smoke-tiny result=Ready bytes=66048 network=66048"
+      "detail": "12-07 17:19:39.379 27182 27729 I FIXTURE : 夹具 A 17:19:39 authEnsure key=smoke-tiny result=Ready bytes=66048 network=66048"
     },
     {
       "name": "不带 Bearer 被拒绝",
       "ok": true,
-      "detail": "12-03 18:06:58.337 27957 30762 I FIXTURE : 夹具 A 18:06:58 bareEnsure ref=embedding-large@2#6128ea05ffb5180d5c2eac718ccd226b43db8a4ab216de359935e57d0985eea6 result=Failed code=TRANSFER_FAILED message=取清单失败：HTTP 401 Unauthorized 12-03 18:06:58.337 27957 30762 I FIXTURE : 夹具 A 18:06:58 bareEnsure ref=embedding-large@2#6128ea05ffb5180d5c2eac718ccd226b43db8a4ab216de359935e57d0985eea6 result=Failed code=TRANSFER_FAILED message=取清单失败：HTTP 401 Unauthorized"
+      "detail": "12-07 17:19:44.443 27182 27729 I FIXTURE : 夹具 A 17:19:44 bareEnsure ref=embedding-large@2#6128ea05ffb5180d5c2eac718ccd226b43db8a4ab216de359935e57d0985eea6 result=Failed code=TRANSFER_FAILED message=取清单失败：HTTP 401 Unauthorized 12-07 17:19:44.443 27182 27729 I FIXTURE : 夹具 A 17:19:44 bareEnsure ref=embedding-large@2#6128ea05ffb5180d5c2eac718ccd226b43db8a4ab216de359935e57d0985eea6 result=Failed code=TRANSFER_FAILED message=取清单失败：HTTP 401 Unauthorized"
     },
     {
       "name": "服务端记下 401",

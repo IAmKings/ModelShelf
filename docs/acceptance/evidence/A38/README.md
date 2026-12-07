@@ -58,3 +58,43 @@
 - ✅ 239MB 默认开启缓存 — 11-29 14:07:37.863 25849 27651 I FIXTURE : 夹具 A 14:07:37 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
 - ✅ 第二次命中同一缓存 — 11-29 14:07:41.528 25849 27651 I FIXTURE : 夹具 A 14:07:41 defaultCache key=sensevoice result=Ready bytes=239233841 reused=true path=/data/user/0/com.modelshelf.f
 - ✅ 只缓存大模型 — 319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955
+
+## A38 兼容缓存的体积默认策略 · 未通过
+
+- ✅ 夹具 A 可用 — 12-07 14:46:34.291 10773 12120 I FIXTURE : 夹具 A 14:46:34 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 小模型默认不缓存 — 12-07 14:46:43.642 10773 12120 I FIXTURE : 夹具 A 14:46:43 defaultCache key=smoke-tiny result=Disabled
+- ✅ 239MB 默认开启缓存 — 12-07 14:46:44.053 10773 12120 I FIXTURE : 夹具 A 14:46:44 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ❌ 第二次命中同一缓存 — 12-07 14:46:44.053 10773 12120 I FIXTURE : 夹具 A 14:46:44 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ✅ 只缓存大模型 — 319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955
+
+## A38 兼容缓存的体积默认策略 · 未通过
+
+- ✅ 夹具 A 可用 — 12-07 15:33:36.285 12894 13148 I FIXTURE : 夹具 A 15:33:36 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 小模型默认不缓存 — 12-07 15:33:45.739 12894 13148 I FIXTURE : 夹具 A 15:33:45 defaultCache key=smoke-tiny result=Disabled
+- ✅ 239MB 默认开启缓存 — 12-07 15:33:46.122 12894 13148 I FIXTURE : 夹具 A 15:33:46 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ❌ 第二次命中同一缓存 — 12-07 15:33:46.122 12894 13148 I FIXTURE : 夹具 A 15:33:46 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ✅ 只缓存大模型 — 319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955
+
+## A38 兼容缓存的体积默认策略 · 未通过
+
+- ✅ 夹具 A 可用 — 12-07 15:35:19.660 15820 16129 I FIXTURE : 夹具 A 15:35:19 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 小模型默认不缓存 — 12-07 15:35:29.674 15820 16129 I FIXTURE : 夹具 A 15:35:29 defaultCache key=smoke-tiny result=Disabled
+- ✅ 239MB 默认开启缓存 — 12-07 15:35:30.095 15820 16129 I FIXTURE : 夹具 A 15:35:30 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ❌ 第二次命中同一缓存 — 12-07 15:35:30.095 15820 16129 I FIXTURE : 夹具 A 15:35:30 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ✅ 只缓存大模型 — 319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955
+
+## A38 兼容缓存的体积默认策略 · 通过
+
+- ✅ 夹具 A 可用 — 12-07 15:36:20.424 17207 17457 I FIXTURE : 夹具 A 15:36:20 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 小模型默认不缓存 — 12-07 15:36:29.934 17207 17457 I FIXTURE : 夹具 A 15:36:29 defaultCache key=smoke-tiny result=Disabled
+- ✅ 239MB 默认开启缓存 — 12-07 15:36:30.413 17207 17457 I FIXTURE : 夹具 A 15:36:30 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ✅ 第二次命中同一缓存 — 12-07 15:36:39.203 17207 17457 I FIXTURE : 夹具 A 15:36:39 defaultCache key=sensevoice result=Ready bytes=239233841 reused=true path=/data/user/0/com.modelshelf.f
+- ✅ 只缓存大模型 — 319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955
+
+## A38 兼容缓存的体积默认策略 · 通过
+
+- ✅ 夹具 A 可用 — 12-07 17:06:37.012 15075 16761 I FIXTURE : 夹具 A 17:06:37 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 小模型默认不缓存 — 12-07 17:06:48.570 15075 16761 I FIXTURE : 夹具 A 17:06:48 defaultCache key=smoke-tiny result=Disabled
+- ✅ 239MB 默认开启缓存 — 12-07 17:06:48.951 15075 16761 I FIXTURE : 夹具 A 17:06:48 defaultCache key=sensevoice result=Ready bytes=239233841 reused=false path=/data/user/0/com.modelshelf.
+- ✅ 第二次命中同一缓存 — 12-07 17:06:57.843 15075 16761 I FIXTURE : 夹具 A 17:06:57 defaultCache key=sensevoice result=Ready bytes=239233841 reused=true path=/data/user/0/com.modelshelf.f
+- ✅ 只缓存大模型 — 319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955

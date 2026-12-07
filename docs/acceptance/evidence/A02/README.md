@@ -284,3 +284,36 @@
 - ✅ FD 直读 1MiB 成功 — 12-07 03:57:57.970 27468 27642 I FIXTURE : 夹具 B 03:57:57 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
 
 第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 12-07 12:40:26.406 18908 19039 I FIXTURE : 夹具 B 12:40:26 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 12-07 12:40:31.731 18908 19039 I FIXTURE : 夹具 B 12:40:31 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=118
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=118
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 12-07 12:40:37.568 18908 19039 I FIXTURE : 夹具 B 12:40:37 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=6
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 12-07 14:07:29.907 14936 15218 I FIXTURE : 夹具 B 14:07:29 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 12-07 14:07:36.827 14936 15218 I FIXTURE : 夹具 B 14:07:36 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=117
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=117
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 12-07 14:07:42.020 14936 15218 I FIXTURE : 夹具 B 14:07:42 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。
+
+## A02 已就绪包被第二个 App 复用时零网络 · 通过
+
+- ✅ 夹具 B 可打开共享库 — 12-07 16:33:40.846 20028 20235 I FIXTURE : 夹具 B 16:33:40 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ ensure 直接返回 Ready — 12-07 16:33:47.342 20028 20235 I FIXTURE : 夹具 B 16:33:47 ensure key=embedding-large result=Ready bytes=461373440 network=0 resumedFrom=0 elapsedMs=105
+- ✅ network=0 — network=0
+- ✅ 耗时 < 2000ms — elapsedMs=105
+- ✅ 服务端未收到任何模型字节 — 0 条模型请求 / 0 字节
+- ✅ FD 直读 1MiB 成功 — 12-07 16:33:52.520 20028 20235 I FIXTURE : 夹具 B 16:33:52 read key=embedding-large result=OK entry=model.onnx sizeBytes=461373440 readBytes=1048576 digest1M=fd51c887691a050bfa4f10402e4373235a1c692d802a3114664b97942590719b fdSeekable=try readMs=1
+
+第二个 App 复用同一实体：服务端零字节、无本地复制。

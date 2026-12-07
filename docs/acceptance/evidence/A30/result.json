@@ -1,34 +1,34 @@
 {
   "case": "A30",
   "title": "运行中撤销授权降级为 ACCESS_LOST",
-  "startedAt": "2026-11-28T18:24:29+0800",
-  "finishedAt": "2026-11-28T18:24:43+0800",
+  "startedAt": "2026-12-07T17:01:23+0800",
+  "finishedAt": "2026-12-07T17:01:44+0800",
   "passed": true,
   "checks": [
     {
       "name": "初始可用",
       "ok": true,
-      "detail": "11-28 18:24:29.500 26165 28519 I FIXTURE : 夹具 A 18:24:29 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-07 17:01:23.999  6648  9681 I FIXTURE : 夹具 A 17:01:23 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "诊断降级为 AUTH_REQUIRED",
       "ok": true,
-      "detail": "11-28 18:24:33.227 26165 28519 I FIXTURE : 夹具 A 18:24:33 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST"
+      "detail": "12-07 17:01:29.195  6648  9681 I FIXTURE : 夹具 A 17:01:29 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST"
     },
     {
       "name": "诊断给出 ACCESS_LOST 指引",
       "ok": true,
-      "detail": "11-28 18:24:33.227 26165 28519 I FIXTURE : 夹具 A 18:24:33 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST"
+      "detail": "12-07 17:01:29.195  6648  9681 I FIXTURE : 夹具 A 17:01:29 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST"
     },
     {
       "name": "查询返回 ACCESS_LOST",
       "ok": true,
-      "detail": "11-28 18:24:33.229 26165 28519 I FIXTURE : 夹具 A 18:24:33 accessLost query smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c code=ACCESS_LOST"
+      "detail": "12-07 17:01:29.198  6648  9681 I FIXTURE : 夹具 A 17:01:29 accessLost query smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c code=ACCESS_LOST"
     },
     {
       "name": "进程未崩溃",
       "ok": true,
-      "detail": "26165"
+      "detail": "6648"
     },
     {
       "name": "logcat 无 FATAL EXCEPTION",
@@ -38,6 +38,6 @@
   ],
   "notes": "",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-28 18:24:29.373 26165 26165 I FIXTURE : 夹具 A 18:24:29 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:24:29.500 26165 28519 I FIXTURE : 夹具 A 18:24:29 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:24:29.734 26165 26165 I FIXTURE : 夹具 A 18:24:29 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:24:29.836 26165 28519 I FIXTURE : 夹具 A 18:24:29 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:24:33.222 26165 26165 I FIXTURE : 夹具 A 18:24:33 revoke result=OK count=1 saved=true\n11-28 18:24:33.225 26165 28519 I FIXTURE : 夹具 A 18:24:33 accessLost list count=0 codes=\n11-28 18:24:33.227 26165 28519 I FIXTURE : 夹具 A 18:24:33 accessLost diagnose status=AUTH_REQUIRED findings=ACCESS_LOST\n11-28 18:24:33.229 26165 28519 I FIXTURE : 夹具 A 18:24:33 accessLost query smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c code=ACCESS_LOST\n11-28 18:24:42.060 26165 26165 I FIXTURE : 夹具 A 18:24:42 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n11-28 18:24:42.186 26165 28519 I FIXTURE : 夹具 A 18:24:42 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    "fixture-logcat": "--------- beginning of main\n12-07 17:01:41.030  6648  6648 I FIXTURE : 夹具 A 17:01:41 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n12-07 17:01:41.144  6648  9681 I FIXTURE : 夹具 A 17:01:41 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
   }
 }

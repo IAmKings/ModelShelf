@@ -1,19 +1,19 @@
 {
   "case": "A62",
   "title": "拒绝身份确认",
-  "startedAt": "2026-12-05T22:19:19+0800",
-  "finishedAt": "2026-12-05T22:19:59+0800",
+  "startedAt": "2026-12-07T17:21:42+0800",
+  "finishedAt": "2026-12-07T17:21:51+0800",
   "passed": true,
   "checks": [
     {
       "name": "确认回调收到 IdentityChanged",
       "ok": true,
-      "detail": "12-05 22:19:56.109  6759 19776 I FIXTURE : 夹具 A 22:19:56 confirmRequest type=IdentityChanged accept=false"
+      "detail": "12-07 17:21:47.903 29108 29796 I FIXTURE : 夹具 A 17:21:47 confirmRequest type=IdentityChanged accept=false"
     },
     {
       "name": "拒绝后原样返回",
       "ok": true,
-      "detail": "12-05 22:19:56.109  6759 19776 I FIXTURE : 夹具 A 22:19:56 confirmOpen accept=false result=RequiresIdentityConfirmation"
+      "detail": "12-07 17:21:47.906 29108 29796 I FIXTURE : 夹具 A 17:21:47 confirmOpen accept=false result=RequiresIdentityConfirmation"
     },
     {
       "name": "没有打开库",

@@ -1,49 +1,49 @@
 {
   "case": "A51",
   "title": "多库注册表切换与移除",
-  "startedAt": "2026-12-07T03:52:08+0800",
-  "finishedAt": "2026-12-07T03:53:28+0800",
+  "startedAt": "2026-12-07T17:16:16+0800",
+  "finishedAt": "2026-12-07T17:17:38+0800",
   "passed": true,
   "checks": [
     {
       "name": "主库可打开",
       "ok": true,
-      "detail": "12-07 03:52:09.089 25334 25484 I MANAGER : 03:52:09 open status=AVAILABLE kind=SHARED_TREE opaque=2025e2c22833b161"
+      "detail": "12-07 17:16:18.611 22946 24729 I MANAGER : 17:16:18 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
     },
     {
       "name": "第二个库根可打开",
       "ok": true,
-      "detail": "12-07 03:52:30.173 25334 25490 I MANAGER : 03:52:30 open status=AVAILABLE kind=SHARED_TREE opaque=9ef3dbfb4e457299"
+      "detail": "12-07 17:16:39.823 22946 24729 I MANAGER : 17:16:39 open status=AVAILABLE kind=SHARED_TREE opaque=a5cab6a6392bc1bd"
     },
     {
       "name": "注册表已有两个库根",
       "ok": true,
-      "detail": "--------- beginning of main\n12-07 03:52:08.336 25334 25334 I MANAGER : 03:52:08 start sdk=0.1.0-beta.20 pkg=com.modelshelf.manager\n12-07 03:52:08.337 25334 25334 I MANAGER : 03:52:08 theme mode=SYSTEM\n12-07 03:52:08.627 25334 25334 I MANAGER : 03:52:08 theme dark=false\n12-07 03:52:09.088 25334 25484 I MANAGER : 03:52:09 libraries count=1 current=2025e2c22833b161 name=RegistryAlt86499\n12-07 03:52:09.089 25334 25484 I MANAGER : 03:52:09 open status=AVAILABLE kind=SHARED_TREE opaque=2025e2c22833b161\n12-07 03:52:09.107 25334 25490 I MANAGER : 03:52:09 列表 0 项：\n12-07 03:52:29.118 25334 25334 I MANAGER : 03:52:29 已绑定共享目录（原始 URI 不落日志）\n12-07 03:52:30.172 25334 25490 I MANAGER : 03:52:30 libraries count=2 current=9ef3dbfb4e457299 name=RegistryAlt86728\n12-07 03:52:30.173 25334 25490 I MANAGER : 03:52:30 open status=AVAILABLE kind=SHARED_TREE opaque=9ef3dbfb4e457299\n12-07 03:52:30.202 25334 25490 I MANAGER : 03:52:30 列表 0 项："
+      "detail": "--------- beginning of main\n12-07 17:16:38.880 22946 22946 I MANAGER : 17:16:38 已绑定共享目录（原始 URI 不落日志）\n12-07 17:16:39.821 22946 24729 I MANAGER : 17:16:39 libraries count=2 current=a5cab6a6392bc1bd name=RegistryAlt34976\n12-07 17:16:39.823 22946 24729 I MANAGER : 17:16:39 open status=AVAILABLE kind=SHARED_TREE opaque=a5cab6a6392bc1bd\n12-07 17:16:39.865 22946 24729 I MANAGER : 17:16:39 列表 0 项："
     },
     {
       "name": "Alt 库不显示主库模型",
       "ok": true,
-      "detail": "12-07 03:52:09.107 25334 25490 I MANAGER : 03:52:09 列表 0 项："
+      "detail": "12-07 17:16:39.865 22946 24729 I MANAGER : 17:16:39 列表 0 项："
     },
     {
       "name": "切回主库",
       "ok": true,
-      "detail": "12-07 03:52:57.297 25334 25490 I MANAGER : 03:52:57 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
+      "detail": "12-07 17:17:07.327 22946 24729 I MANAGER : 17:17:07 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
     },
     {
       "name": "主库列表恢复",
       "ok": true,
-      "detail": "12-07 03:52:58.221 25334 25490 I MANAGER : 03:52:58 列表 5 项：smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB"
+      "detail": "12-07 17:17:08.198 22946 24729 I MANAGER : 17:17:08 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB"
     },
     {
       "name": "移除的是 Alt 条目",
       "ok": true,
-      "detail": "12-07 03:53:28.273 25334 25334 I MANAGER : 03:53:28 移除库根 opaque=9ef3dbfb4e457299 remaining=2（未撤销授权、未删除文件）"
+      "detail": "12-07 17:17:38.375 22946 22946 I MANAGER : 17:17:38 移除库根 opaque=a5cab6a6392bc1bd remaining=1（未撤销授权、未删除文件）"
     },
     {
       "name": "移除后还剩主库",
       "ok": true,
-      "detail": "12-07 03:53:28.273 25334 25334 I MANAGER : 03:53:28 移除库根 opaque=9ef3dbfb4e457299 remaining=2（未撤销授权、未删除文件）"
+      "detail": "12-07 17:17:38.375 22946 22946 I MANAGER : 17:17:38 移除库根 opaque=a5cab6a6392bc1bd remaining=1（未撤销授权、未删除文件）"
     },
     {
       "name": "移除不删目录",

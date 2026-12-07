@@ -166,3 +166,39 @@
 - ✅ 移除不删目录 — yes
 
 两个库根各自独立；移除条目不影响目录与授权。
+
+## A51 多库注册表切换与移除 · 通过
+
+- ✅ 主库可打开 — 12-07 14:58:36.491 21935 23949 I MANAGER : 14:58:36 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 第二个库根可打开 — 12-07 14:58:58.259 21935 23949 I MANAGER : 14:58:58 open status=AVAILABLE kind=SHARED_TREE opaque=106aef21ac95979c
+- ✅ 注册表已有两个库根 — --------- beginning of main
+12-07 14:58:57.301 21935 21935 I MANAGER : 14:58:57 已绑定共享目录（原始 URI 不落日志）
+12-07 14:58:58.259 21935 23949 I MANAGER : 14:58:58 libraries count=2 current=106aef21ac95979c name=RegistryAlt26714
+12-07 14:58:58.259 21935 23949 I MANAGER : 14:58:58 open status=AVAILABLE kind=SHARED_TREE opaque=106aef21ac95979c
+12-07 14:58:58.281 21935 23949 I MANAGER : 14:58:58 列表 0 项：
+- ✅ Alt 库不显示主库模型 — 12-07 14:58:58.281 21935 23949 I MANAGER : 14:58:58 列表 0 项：
+- ✅ 切回主库 — 12-07 14:59:27.439 21935 23949 I MANAGER : 14:59:27 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 主库列表恢复 — 12-07 14:59:28.450 21935 23965 I MANAGER : 14:59:28 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB
+- ✅ 移除的是 Alt 条目 — 12-07 14:59:57.187 21935 21935 I MANAGER : 14:59:57 移除库根 opaque=106aef21ac95979c remaining=1（未撤销授权、未删除文件）
+- ✅ 移除后还剩主库 — 12-07 14:59:57.187 21935 21935 I MANAGER : 14:59:57 移除库根 opaque=106aef21ac95979c remaining=1（未撤销授权、未删除文件）
+- ✅ 移除不删目录 — yes
+
+两个库根各自独立；移除条目不影响目录与授权。
+
+## A51 多库注册表切换与移除 · 通过
+
+- ✅ 主库可打开 — 12-07 17:16:18.611 22946 24729 I MANAGER : 17:16:18 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 第二个库根可打开 — 12-07 17:16:39.823 22946 24729 I MANAGER : 17:16:39 open status=AVAILABLE kind=SHARED_TREE opaque=a5cab6a6392bc1bd
+- ✅ 注册表已有两个库根 — --------- beginning of main
+12-07 17:16:38.880 22946 22946 I MANAGER : 17:16:38 已绑定共享目录（原始 URI 不落日志）
+12-07 17:16:39.821 22946 24729 I MANAGER : 17:16:39 libraries count=2 current=a5cab6a6392bc1bd name=RegistryAlt34976
+12-07 17:16:39.823 22946 24729 I MANAGER : 17:16:39 open status=AVAILABLE kind=SHARED_TREE opaque=a5cab6a6392bc1bd
+12-07 17:16:39.865 22946 24729 I MANAGER : 17:16:39 列表 0 项：
+- ✅ Alt 库不显示主库模型 — 12-07 17:16:39.865 22946 24729 I MANAGER : 17:16:39 列表 0 项：
+- ✅ 切回主库 — 12-07 17:17:07.327 22946 24729 I MANAGER : 17:17:07 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945
+- ✅ 主库列表恢复 — 12-07 17:17:08.198 22946 24729 I MANAGER : 17:17:08 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB
+- ✅ 移除的是 Alt 条目 — 12-07 17:17:38.375 22946 22946 I MANAGER : 17:17:38 移除库根 opaque=a5cab6a6392bc1bd remaining=1（未撤销授权、未删除文件）
+- ✅ 移除后还剩主库 — 12-07 17:17:38.375 22946 22946 I MANAGER : 17:17:38 移除库根 opaque=a5cab6a6392bc1bd remaining=1（未撤销授权、未删除文件）
+- ✅ 移除不删目录 — yes
+
+两个库根各自独立；移除条目不影响目录与授权。

@@ -1,34 +1,34 @@
 {
   "case": "A35",
   "title": "匿名遥测",
-  "startedAt": "2026-11-29T14:02:30+0800",
-  "finishedAt": "2026-11-29T14:02:35+0800",
+  "startedAt": "2026-12-07T17:05:48+0800",
+  "finishedAt": "2026-12-07T17:05:59+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 可用",
       "ok": true,
-      "detail": "11-29 14:02:30.580 20390 24736 I FIXTURE : 夹具 A 14:02:30 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-07 17:05:48.558 11494 14958 I FIXTURE : 夹具 A 17:05:48 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "默认不落盘",
       "ok": true,
-      "detail": "无文件"
+      "detail": "ls: files/modelshelf-telemetry: No such file or directory"
     },
     {
       "name": "遥测可开启并产生事件",
       "ok": true,
-      "detail": "11-29 14:02:34.381 20390 24736 I FIXTURE : 夹具 A 14:02:34 telemetry enabled=true count=1 result=Failed(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, error=LibraryError(code=IO_ERROR, message=下载失败：Failed to connect to /127.0.0.1:8080, retryable=true, cause=java.net.ConnectException: Failed to connect to /127.0.0.1:8080)) clean=true fields=ensure,12,0.1.0-beta.7,34"
+      "detail": "12-07 17:05:57.898 11494 14958 I FIXTURE : 夹具 A 17:05:57 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.20,34"
     },
     {
       "name": "事件不含 URI/包名/路径",
       "ok": true,
-      "detail": "11-29 14:02:34.381 20390 24736 I FIXTURE : 夹具 A 14:02:34 telemetry enabled=true count=1 result=Failed(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, error=LibraryError(code=IO_ERROR, message=下载失败：Failed to connect to /127.0.0.1:8080, retryable=true, cause=java.net.ConnectException: Failed to connect to /127.0.0.1:8080)) clean=true fields=ensure,12,0.1.0-beta.7,34"
+      "detail": "12-07 17:05:57.898 11494 14958 I FIXTURE : 夹具 A 17:05:57 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.20,34"
     },
     {
       "name": "样本字段可控",
       "ok": true,
-      "detail": "11-29 14:02:34.381 20390 24736 I FIXTURE : 夹具 A 14:02:34 telemetry sample=ensure:21fcd133aaa4:IO_ERROR:0"
+      "detail": "12-07 17:05:57.898 11494 14958 I FIXTURE : 夹具 A 17:05:57 telemetry sample=ensure:21fcd133aaa4:OK:66048"
     },
     {
       "name": "自检后已清空",
@@ -38,6 +38,6 @@
   ],
   "notes": "",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-29 14:02:30.441 20390 20390 I FIXTURE : 夹具 A 14:02:30 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.7\n11-29 14:02:30.580 20390 24736 I FIXTURE : 夹具 A 14:02:30 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-29 14:02:30.790 20390 20390 I FIXTURE : 夹具 A 14:02:30 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.7\n11-29 14:02:30.879 20390 24736 I FIXTURE : 夹具 A 14:02:30 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-29 14:02:34.381 20390 24736 I FIXTURE : 夹具 A 14:02:34 telemetry enabled=true count=1 result=Failed(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, error=LibraryError(code=IO_ERROR, message=下载失败：Failed to connect to /127.0.0.1:8080, retryable=true, cause=java.net.ConnectException: Failed to connect to /127.0.0.1:8080)) clean=true fields=ensure,12,0.1.0-beta.7,34\n11-29 14:02:34.381 20390 24736 I FIXTURE : 夹具 A 14:02:34 telemetry sample=ensure:21fcd133aaa4:IO_ERROR:0"
+    "fixture-logcat": "--------- beginning of main\n12-07 17:05:48.391 11494 11494 I FIXTURE : 夹具 A 17:05:48 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 17:05:48.558 11494 14958 I FIXTURE : 夹具 A 17:05:48 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n12-07 17:05:48.822 11494 11494 I FIXTURE : 夹具 A 17:05:48 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 17:05:48.930 11494 14958 I FIXTURE : 夹具 A 17:05:48 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n12-07 17:05:57.898 11494 14958 I FIXTURE : 夹具 A 17:05:57 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.20,34\n12-07 17:05:57.898 11494 14958 I FIXTURE : 夹具 A 17:05:57 telemetry sample=ensure:21fcd133aaa4:OK:66048"
   }
 }

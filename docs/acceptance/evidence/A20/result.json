@@ -1,33 +1,33 @@
 {
   "case": "A20",
   "title": "格式版本前进时明确拒绝，多签名共存",
-  "startedAt": "2026-11-28T18:18:32+0800",
-  "finishedAt": "2026-11-28T18:18:40+0800",
+  "startedAt": "2026-12-07T16:53:51+0800",
+  "finishedAt": "2026-12-07T16:54:03+0800",
   "passed": true,
   "checks": [
     {
       "name": "拒绝高版本库",
       "ok": true,
-      "detail": "11-28 18:18:32.717 20286 21569 I FIXTURE : 夹具 A 18:18:32 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED"
+      "detail": "12-07 16:53:51.615 31684  2088 I FIXTURE : 夹具 A 16:53:51 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED message=库格式版本 99 高于当前 SDK 支持的 1"
     },
     {
       "name": "恢复后重新可用",
       "ok": true,
-      "detail": "11-28 18:18:36.796 20286 21569 I FIXTURE : 夹具 A 18:18:36 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-07 16:54:01.330 31684  2088 I FIXTURE : 夹具 A 16:54:01 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "管理 App 与两个夹具签名互不相同",
       "ok": true,
-      "detail": "{'app-manager-debug.apk': '6d80e5e441d23928', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0'}"
+      "detail": "{'app-manager-debug.apk': 'cd1485c5af451ba4', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0'}"
     },
     {
       "name": "三个 App 均已安装",
       "ok": true,
-      "detail": "{'com.modelshelf.manager': 'versionName=0.1.0-beta.6', 'com.modelshelf.fixture.alpha': 'versionName=0.1.0-beta.6', 'com.modelshelf.fixture.beta': 'versionName=0.1.0-beta.6'}"
+      "detail": "{'com.modelshelf.manager': 'versionName=0.1.0-beta.20', 'com.modelshelf.fixture.alpha': 'versionName=0.1.0-beta.20', 'com.modelshelf.fixture.beta': 'versionName=0.1.0-beta.20'}"
     }
   ],
   "notes": "已知限制：本期交付为 SDK + 中心 App + 两个夹具，共 3 个不同签名；PRD 的『四签名业务 App』留待接入试点补齐。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-28 18:18:32.604 20286 20286 I FIXTURE : 夹具 A 18:18:32 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:18:32.717 20286 21569 I FIXTURE : 夹具 A 18:18:32 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED\n11-28 18:18:32.957 20286 20286 I FIXTURE : 夹具 A 18:18:32 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:18:33.046 20286 21569 I FIXTURE : 夹具 A 18:18:33 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED\n11-28 18:18:36.796 20286 21569 I FIXTURE : 夹具 A 18:18:36 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:18:39.747 20286 21569 I FIXTURE : 夹具 A 18:18:39 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    "fixture-logcat": "--------- beginning of main\n12-07 16:53:51.897 31684 31684 I FIXTURE : 夹具 A 16:53:51 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 16:53:51.988 31684  2088 I FIXTURE : 夹具 A 16:53:51 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED message=库格式版本 99 高于当前 SDK 支持的 1\n12-07 16:53:57.101 31684  2088 I FIXTURE : 夹具 A 16:53:57 open selection=Auto rejected status=UNAVAILABLE code=IO_ERROR message=打开库失败：Failed to determine if primary:Documents/ModelLibrary/sdk-library.json is child of primary:Documents/ModelLibrary: java.io.FileNotFoundException: Missing file for primary:Documents/ModelLibrary/sdk-library.json at /storage/emulated/0/Documents/ModelLibrary/sdk-library.json\n12-07 16:54:01.330 31684  2088 I FIXTURE : 夹具 A 16:54:01 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
   }
 }

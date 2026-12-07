@@ -1,28 +1,28 @@
 {
   "case": "A22",
   "title": "同进程双句柄按引用计数共享",
-  "startedAt": "2026-11-29T02:09:40+0800",
-  "finishedAt": "2026-11-29T02:09:45+0800",
+  "startedAt": "2026-12-07T16:54:03+0800",
+  "finishedAt": "2026-12-07T16:54:14+0800",
   "passed": true,
   "checks": [
     {
       "name": "第二个句柄打开成功",
       "ok": true,
-      "detail": "11-29 02:09:44.509  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles step=open_second result=OK entry=weights.bin sizeBytes=65536"
+      "detail": "12-07 16:54:13.423 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=open_second result=OK entry=weights.bin sizeBytes=65536"
     },
     {
       "name": "关闭第一个后第二个仍可用",
       "ok": true,
-      "detail": "11-29 02:09:44.509  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles step=close_first result=OK"
+      "detail": "12-07 16:54:13.424 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=close_first result=OK"
     },
     {
       "name": "全部关闭后可以重新打开",
       "ok": true,
-      "detail": "11-29 02:09:44.830  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles result=PASS"
+      "detail": "12-07 16:54:13.732 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles result=PASS"
     }
   ],
   "notes": "共享读锁在进程内按引用计数复用，最后一个句柄关闭才真正释放。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-29 02:09:40.201  9219  9219 I FIXTURE : 夹具 A 02:09:40 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-29 02:09:40.324  9219 10060 I FIXTURE : 夹具 A 02:09:40 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-29 02:09:40.550  9219  9219 I FIXTURE : 夹具 A 02:09:40 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-29 02:09:40.628  9219 10060 I FIXTURE : 夹具 A 02:09:40 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-29 02:09:44.396  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles step=open_first result=OK entry=weights.bin sizeBytes=65536\n11-29 02:09:44.509  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles step=open_second result=OK entry=weights.bin sizeBytes=65536\n11-29 02:09:44.509  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles step=close_first result=OK\n11-29 02:09:44.652  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles step=reopen_after_close result=OK entry=weights.bin sizeBytes=65536\n11-29 02:09:44.655  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles step=close_all result=OK\n11-29 02:09:44.811  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles step=after_all_closed result=OK entry=weights.bin sizeBytes=65536\n11-29 02:09:44.830  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles result=PASS"
+    "fixture-logcat": "--------- beginning of main\n12-07 16:54:03.731 32732 32732 I FIXTURE : 夹具 A 16:54:03 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 16:54:03.902 32732  2578 I FIXTURE : 夹具 A 16:54:03 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n12-07 16:54:04.105 32732 32732 I FIXTURE : 夹具 A 16:54:04 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 16:54:04.204 32732  2578 I FIXTURE : 夹具 A 16:54:04 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n12-07 16:54:13.311 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=open_first result=OK entry=weights.bin sizeBytes=65536\n12-07 16:54:13.423 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=open_second result=OK entry=weights.bin sizeBytes=65536\n12-07 16:54:13.424 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=close_first result=OK\n12-07 16:54:13.535 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=reopen_after_close result=OK entry=weights.bin sizeBytes=65536\n12-07 16:54:13.536 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=close_all result=OK\n12-07 16:54:13.726 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=after_all_closed result=OK entry=weights.bin sizeBytes=65536\n12-07 16:54:13.732 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles result=PASS"
   }
 }

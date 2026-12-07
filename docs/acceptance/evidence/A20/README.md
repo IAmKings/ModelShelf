@@ -78,3 +78,21 @@
 - ✅ 三个 App 均已安装 — {'com.modelshelf.manager': 'versionName=0.1.0-beta.6', 'com.modelshelf.fixture.alpha': 'versionName=0.1.0-beta.6', 'com.modelshelf.fixture.beta': 'versionName=0.1.0-beta.6'}
 
 已知限制：本期交付为 SDK + 中心 App + 两个夹具，共 3 个不同签名；PRD 的『四签名业务 App』留待接入试点补齐。
+
+## A20 格式版本前进时明确拒绝，多签名共存 · 通过
+
+- ✅ 拒绝高版本库 — 12-07 14:33:38.129 29638 31318 I FIXTURE : 夹具 A 14:33:38 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED message=库格式版本 99 高于当前 SDK 支持的 1
+- ✅ 恢复后重新可用 — 12-07 14:33:47.970 29638 31318 I FIXTURE : 夹具 A 14:33:47 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 管理 App 与两个夹具签名互不相同 — {'app-manager-debug.apk': 'cd1485c5af451ba4', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0'}
+- ✅ 三个 App 均已安装 — {'com.modelshelf.manager': 'versionName=0.1.0-beta.20', 'com.modelshelf.fixture.alpha': 'versionName=0.1.0-beta.20', 'com.modelshelf.fixture.beta': 'versionName=0.1.0-beta.20'}
+
+已知限制：本期交付为 SDK + 中心 App + 两个夹具，共 3 个不同签名；PRD 的『四签名业务 App』留待接入试点补齐。
+
+## A20 格式版本前进时明确拒绝，多签名共存 · 通过
+
+- ✅ 拒绝高版本库 — 12-07 16:53:51.615 31684  2088 I FIXTURE : 夹具 A 16:53:51 open selection=Auto rejected status=UNSUPPORTED code=SCHEMA_UNSUPPORTED message=库格式版本 99 高于当前 SDK 支持的 1
+- ✅ 恢复后重新可用 — 12-07 16:54:01.330 31684  2088 I FIXTURE : 夹具 A 16:54:01 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 管理 App 与两个夹具签名互不相同 — {'app-manager-debug.apk': 'cd1485c5af451ba4', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0'}
+- ✅ 三个 App 均已安装 — {'com.modelshelf.manager': 'versionName=0.1.0-beta.20', 'com.modelshelf.fixture.alpha': 'versionName=0.1.0-beta.20', 'com.modelshelf.fixture.beta': 'versionName=0.1.0-beta.20'}
+
+已知限制：本期交付为 SDK + 中心 App + 两个夹具，共 3 个不同签名；PRD 的『四签名业务 App』留待接入试点补齐。

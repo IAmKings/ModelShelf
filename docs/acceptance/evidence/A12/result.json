@@ -1,19 +1,19 @@
 {
   "case": "A12",
   "title": "加载句柄阻止删除，关闭后可删除",
-  "startedAt": "2026-11-29T02:09:05+0800",
-  "finishedAt": "2026-11-29T02:09:40+0800",
+  "startedAt": "2026-12-07T16:47:09+0800",
+  "finishedAt": "2026-12-07T16:47:48+0800",
   "passed": true,
   "checks": [
     {
       "name": "句柄已持有",
       "ok": true,
-      "detail": "11-29 02:09:10.063  8967  9644 I FIXTURE : 夹具 A 02:09:10 hold entry=weights.bin sizeBytes=65536 state=held"
+      "detail": "12-07 16:47:15.877 27809 28626 I FIXTURE : 夹具 A 16:47:15 hold entry=weights.bin sizeBytes=65536 state=held"
     },
     {
       "name": "删除被拒绝为 BUSY",
       "ok": true,
-      "detail": "11-29 02:09:13.608  8967  9644 I FIXTURE : 夹具 A 02:09:13 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除"
+      "detail": "12-07 16:47:20.653 27809 28626 I FIXTURE : 夹具 A 16:47:20 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除"
     },
     {
       "name": "BUSY 时包仍完整",
@@ -23,21 +23,21 @@
     {
       "name": "句柄已关闭",
       "ok": true,
-      "detail": "11-29 02:09:30.073  8967  9644 I FIXTURE : 夹具 A 02:09:30 hold state=released"
+      "detail": "12-07 16:47:35.880 27809 28626 I FIXTURE : 夹具 A 16:47:35 hold state=released"
     },
     {
       "name": "关闭后删除成功",
       "ok": true,
-      "detail": "11-29 02:09:33.948  8967  9644 I FIXTURE : 夹具 A 02:09:33 delete key=smoke-tiny result=Deleted"
+      "detail": "12-07 16:47:40.975 27809 28626 I FIXTURE : 夹具 A 16:47:40 delete key=smoke-tiny result=Deleted"
     },
     {
       "name": "删除后可以重新下载",
       "ok": true,
-      "detail": "11-29 02:09:39.044  8967  9644 I FIXTURE : 夹具 A 02:09:39 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1842"
+      "detail": "12-07 16:47:47.550 27809 28626 I FIXTURE : 夹具 A 16:47:47 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1867"
     }
   ],
   "notes": "共享包锁在句柄生命周期内有效；BUSY 不会动文件。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-29 02:09:05.871  8967  8967 I FIXTURE : 夹具 A 02:09:05 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-29 02:09:05.989  8967  9644 I FIXTURE : 夹具 A 02:09:05 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-29 02:09:06.228  8967  8967 I FIXTURE : 夹具 A 02:09:06 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-29 02:09:06.312  8967  9644 I FIXTURE : 夹具 A 02:09:06 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-29 02:09:10.063  8967  9644 I FIXTURE : 夹具 A 02:09:10 hold entry=weights.bin sizeBytes=65536 state=held\n11-29 02:09:13.608  8967  9644 I FIXTURE : 夹具 A 02:09:13 delete key=smoke-tiny result=Busy message=包仍被读取中，已阻止删除\n11-29 02:09:30.073  8967  9644 I FIXTURE : 夹具 A 02:09:30 hold state=released\n11-29 02:09:33.948  8967  9644 I FIXTURE : 夹具 A 02:09:33 delete key=smoke-tiny result=Deleted\n11-29 02:09:39.044  8967  9644 I FIXTURE : 夹具 A 02:09:39 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1842"
+    "fixture-logcat": "--------- beginning of main\n12-07 16:47:35.880 27809 28626 I FIXTURE : 夹具 A 16:47:35 hold state=released\n12-07 16:47:40.975 27809 28626 I FIXTURE : 夹具 A 16:47:40 delete key=smoke-tiny result=Deleted\n12-07 16:47:47.550 27809 28626 I FIXTURE : 夹具 A 16:47:47 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1867"
   }
 }

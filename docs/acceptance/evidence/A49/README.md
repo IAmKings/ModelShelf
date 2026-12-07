@@ -40,3 +40,31 @@
 - ✅ 重装后重新复制（不再下载） — 12-01 18:00:33.670 31065  2053 I FIXTURE : 夹具 A 18:00:33 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
 
 共享实体只存一份；需要路径的 App 各复制一份；卸载只删自己那份。
+
+## A49 共享实体与各 App 复制互不影响 · 通过
+
+- ✅ 夹具 A 绑定共享目录 — 12-07 14:56:03.391 21075 21885 I FIXTURE : 夹具 A 14:56:03 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 共享实体就绪 — 12-07 14:56:10.206 21075 21885 I FIXTURE : 夹具 A 14:56:10 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1603
+- ✅ 按路径复制到沙箱 — 12-07 14:56:20.286 21075 21885 I FIXTURE : 夹具 A 14:56:20 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
+- ✅ 沙箱里确实多了一份 — cacheKb=87
+- ✅ 共享实体未被二次复制 — before=860711936 after=860711936
+- ✅ 卸载 App 后共享实体仍在 — yes
+- ✅ 重装后可重新绑定 — 12-07 14:56:40.240 21276 22291 I FIXTURE : 夹具 A 14:56:40 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 重装后零网络命中 — 12-07 14:56:48.888 21276 22291 I FIXTURE : 夹具 A 14:56:48 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=146
+- ✅ 重装后重新复制（不再下载） — 12-07 14:56:57.902 21276 22291 I FIXTURE : 夹具 A 14:56:57 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
+
+共享实体只存一份；需要路径的 App 各复制一份；卸载只删自己那份。
+
+## A49 共享实体与各 App 复制互不影响 · 通过
+
+- ✅ 夹具 A 绑定共享目录 — 12-07 17:13:52.671 22030 22872 I FIXTURE : 夹具 A 17:13:52 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 共享实体就绪 — 12-07 17:13:59.444 22030 22872 I FIXTURE : 夹具 A 17:13:59 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1625
+- ✅ 按路径复制到沙箱 — 12-07 17:14:08.384 22030 22872 I FIXTURE : 夹具 A 17:14:08 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
+- ✅ 沙箱里确实多了一份 — cacheKb=87
+- ✅ 共享实体未被二次复制 — before=860711936 after=860711936
+- ✅ 卸载 App 后共享实体仍在 — yes
+- ✅ 重装后可重新绑定 — 12-07 17:14:28.169 22228 23373 I FIXTURE : 夹具 A 17:14:28 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 重装后零网络命中 — 12-07 17:14:36.333 22228 23373 I FIXTURE : 夹具 A 17:14:36 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=119
+- ✅ 重装后重新复制（不再下载） — 12-07 17:14:46.190 22228 23373 I FIXTURE : 夹具 A 17:14:46 cache enabled result=Ready bytes=66048 reused=false path=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c
+
+共享实体只存一份；需要路径的 App 各复制一份；卸载只删自己那份。

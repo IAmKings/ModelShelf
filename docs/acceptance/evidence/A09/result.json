@@ -1,14 +1,14 @@
 {
   "case": "A09",
   "title": "服务端故障处理",
-  "startedAt": "2026-11-30T11:39:50+0800",
-  "finishedAt": "2026-11-30T11:41:20+0800",
+  "startedAt": "2026-12-07T16:44:44+0800",
+  "finishedAt": "2026-12-07T16:46:23+0800",
   "passed": true,
   "checks": [
     {
       "name": "服务器忽略 Range 回 200 → Ready",
       "ok": true,
-      "detail": "11-30 11:39:56.110 17872 18440 I FIXTURE : 夹具 A 11:39:56 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1510"
+      "detail": "12-07 16:44:52.747 24373 26561 I FIXTURE : 夹具 A 16:44:52 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1631"
     },
     {
       "name": "产物完整",
@@ -18,7 +18,7 @@
     {
       "name": "服务器回 416 → Ready",
       "ok": true,
-      "detail": "11-30 11:40:03.041 18058 18619 I FIXTURE : 夹具 A 11:40:03 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2030"
+      "detail": "12-07 16:45:01.569 25618 26748 I FIXTURE : 夹具 A 16:45:01 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1888"
     },
     {
       "name": "产物完整",
@@ -33,7 +33,7 @@
     {
       "name": "206 起点不符 → Failed",
       "ok": true,
-      "detail": "11-30 11:40:50.334 18500 19182 I FIXTURE : 夹具 A 11:40:50 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=文件 decoder.onnx 的所有源都失败："
+      "detail": "12-07 16:45:51.585 26624 27311 I FIXTURE : 夹具 A 16:45:51 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=文件 decoder.onnx 的所有源都失败：｜  - 源 1/1 http://127.0.0.1:8080/models/asr-streaming/1/decoder.onnx：Content-Range 起点不符：期望 19922944，实际 bytes 19918848-52428799/52428800"
     },
     {
       "name": "没有留下 READY",
@@ -43,7 +43,7 @@
     {
       "name": "内容与清单不符 → Failed",
       "ok": true,
-      "detail": "11-30 11:41:11.756 18677 19343 I FIXTURE : 夹具 A 11:41:11 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=文件 decoder.onnx 的所有源都失败："
+      "detail": "12-07 16:46:13.775 26807 27479 I FIXTURE : 夹具 A 16:46:13 ensure key=asr-streaming result=Failed code=TRANSFER_FAILED message=文件 decoder.onnx 的所有源都失败：｜  - 源 1/1 http://127.0.0.1:8080/models/asr-streaming/1/decoder.onnx：摘要不符"
     },
     {
       "name": "没有留下 READY",
@@ -58,7 +58,7 @@
   ],
   "notes": "把「服务端坏了」与「模型坏了」都收敛到稳定错误码，且失败不留可见产物。",
   "logs": {
-    "断点制造结果": "11-30 11:40:44.778 18278 18804 I FIXTURE : 夹具 A 11:40:44 ensure key=asr-streaming result=Failed code=IO_ERROR message=下载失败：timeout",
+    "断点制造结果": "12-07 16:45:43.506 25955 26946 I FIXTURE : 夹具 A 16:45:43 ensure key=asr-streaming result=Failed code=IO_ERROR message=下载失败：timeout",
     "server-log": ""
   }
 }

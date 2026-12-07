@@ -1,14 +1,14 @@
 {
   "case": "A10",
   "title": "空间不足时不产生 READY",
-  "startedAt": "2026-12-05T01:16:03+0800",
-  "finishedAt": "2026-12-05T01:16:42+0800",
+  "startedAt": "2026-12-07T16:46:23+0800",
+  "finishedAt": "2026-12-07T16:47:03+0800",
   "passed": true,
   "checks": [
     {
       "name": "空间不足被识别",
       "ok": true,
-      "detail": "12-05 01:16:28.493 25599 32359 I FIXTURE : 夹具 A 01:16:28 ensure key=smoke-tiny result=Failed code=INSUFFICIENT_SPACE message=空间不足：峰值需要 131584 字节（含提交副本），可用 0 字节"
+      "detail": "12-07 16:46:47.306 27359 27921 I FIXTURE : 夹具 A 16:46:47 ensure key=smoke-tiny result=Failed code=INSUFFICIENT_SPACE message=空间不足：峰值需要 131584 字节（含提交副本），可用 0 字节"
     },
     {
       "name": "没有留下 READY 标记",
@@ -18,7 +18,7 @@
     {
       "name": "故障消除后仍能完成",
       "ok": true,
-      "detail": "12-05 01:16:44.118 25599 32359 I FIXTURE : 夹具 A 01:16:44 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2125"
+      "detail": "12-07 16:47:02.217 27359 27921 I FIXTURE : 夹具 A 16:47:02 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1925"
     }
   ],
   "notes": "",

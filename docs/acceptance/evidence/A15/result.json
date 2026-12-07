@@ -1,24 +1,24 @@
 {
   "case": "A15",
   "title": "授权丢失时状态可区分",
-  "startedAt": "2026-11-30T16:21:57+0800",
-  "finishedAt": "2026-11-30T16:22:16+0800",
+  "startedAt": "2026-12-07T16:49:44+0800",
+  "finishedAt": "2026-12-07T16:50:10+0800",
   "passed": true,
   "checks": [
     {
       "name": "初始可用",
       "ok": true,
-      "detail": "11-30 16:21:57.496 29282  2038 I FIXTURE : 夹具 A 16:21:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-07 16:49:44.506 29152 30388 I FIXTURE : 夹具 A 16:49:44 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "本 App 授权已撤销",
       "ok": true,
-      "detail": "11-30 16:22:01.244 29282 29282 I FIXTURE : 夹具 A 16:22:01 revoke result=OK count=1 saved=true"
+      "detail": "12-07 16:49:49.699 29152 29152 I FIXTURE : 夹具 A 16:49:49 revoke result=OK count=1 saved=true"
     },
     {
       "name": "显式打开返回 AUTH_REQUIRED",
       "ok": true,
-      "detail": "11-30 16:22:04.695 29282  2038 I FIXTURE : 夹具 A 16:22:04 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效"
+      "detail": "12-07 16:49:54.064 29152 30388 I FIXTURE : 夹具 A 16:49:54 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效"
     },
     {
       "name": "重新授权后恢复可用",
@@ -28,6 +28,6 @@
   ],
   "notes": "已知限制：真机仅有 external storage 提供方，无法演练『不支持的提供方』；拔卡/同名目录场景留待接入试点设备覆盖。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-30 16:21:57.355 29282 29282 I FIXTURE : 夹具 A 16:21:57 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.11\n11-30 16:21:57.496 29282  2038 I FIXTURE : 夹具 A 16:21:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-30 16:21:57.732 29282 29282 I FIXTURE : 夹具 A 16:21:57 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.11\n11-30 16:21:57.826 29282  2038 I FIXTURE : 夹具 A 16:21:57 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-30 16:22:01.244 29282 29282 I FIXTURE : 夹具 A 16:22:01 revoke result=OK count=1 saved=true\n11-30 16:22:04.695 29282  2038 I FIXTURE : 夹具 A 16:22:04 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效\n11-30 16:22:14.771 29282 29282 I FIXTURE : 夹具 A 16:22:14 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n11-30 16:22:14.893 29282  2038 I FIXTURE : 夹具 A 16:22:14 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    "fixture-logcat": "--------- beginning of main\n12-07 16:50:06.290 29152 29152 I FIXTURE : 夹具 A 16:50:06 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n12-07 16:50:06.424 29152 30388 I FIXTURE : 夹具 A 16:50:06 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
   }
 }

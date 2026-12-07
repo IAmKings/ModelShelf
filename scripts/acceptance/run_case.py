@@ -1327,8 +1327,15 @@ def a14() -> None:
     """持锁进程被强杀后，锁必须由内核释放，另一个 App 立即可用。"""
     c = Case("A14", "进程死亡后锁被内核释放")
     start_fixture(PKG_A, "夹具 A")
-    tap("持句柄20秒")
-    c.check("A 已持锁", wait_log("FIXTURE", "hold entry=", 30) is not None)
+    held = None
+    for _ in range(3):
+        m = mark_log("FIXTURE")
+        tap("持句柄20秒")
+        held = wait_new_log("FIXTURE", "hold entry=", m, 25)
+        if held:
+            break
+        ensure_foreground(PKG_A)
+    c.check("A 已持锁", held is not None, held or "三次点击都未进入持锁")
 
     # 用 start_fixture 而不是 launch：B 可能已经被前面的用例留在后台，
     # launch 只会把旧任务提到前台，不会再打 open 日志（A14 曾因此假失败）。
@@ -2567,6 +2574,8 @@ def a50() -> None:
 
     restored = grant_shared_to_manager()
     c.check("重新绑定后恢复", "status=AVAILABLE kind=SHARED_TREE" in restored, restored or "超时")
+    tap("模型列表")
+    time.sleep(1.5)
     mark = mark_log("MANAGER")
     tap("刷新列表")
     listed = wait_new_log("MANAGER", "列表 ", mark, 40)

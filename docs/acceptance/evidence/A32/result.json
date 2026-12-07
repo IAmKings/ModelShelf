@@ -1,8 +1,8 @@
 {
   "case": "A32",
   "title": "私有旧副本迁移并删除来源",
-  "startedAt": "2026-11-28T18:25:06+0800",
-  "finishedAt": "2026-11-28T18:25:24+0800",
+  "startedAt": "2026-12-07T17:02:18+0800",
+  "finishedAt": "2026-12-07T17:02:46+0800",
   "passed": true,
   "checks": [
     {
@@ -13,22 +13,22 @@
     {
       "name": "切到私有来源",
       "ok": true,
-      "detail": "11-28 18:25:14.375 27488 27488 I MANAGER : 18:25:14 导入来源 切换 private=true"
+      "detail": "12-07 17:02:29.517  8451  8451 I MANAGER : 17:02:29 导入来源 切换 private=true"
     },
     {
       "name": "开启导入后删旧副本",
       "ok": true,
-      "detail": "11-28 18:25:16.931 27488 27488 I MANAGER : 18:25:16 导入后删旧副本 true"
+      "detail": "12-07 17:02:33.630  8451  8451 I MANAGER : 17:02:33 导入后删旧副本 true"
     },
     {
       "name": "导入成功",
       "ok": true,
-      "detail": "11-28 18:25:23.226 27488 29956 I MANAGER : 18:25:23 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true"
+      "detail": "12-07 17:02:45.658  8451 11388 I MANAGER : 17:02:45 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true"
     },
     {
       "name": "来源目录已删除",
       "ok": true,
-      "detail": "11-28 18:25:23.226 27488 29956 I MANAGER : 18:25:23 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true"
+      "detail": "12-07 17:02:45.658  8451 11388 I MANAGER : 17:02:45 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true"
     },
     {
       "name": "设备上私有旧目录消失",
@@ -43,6 +43,6 @@
   ],
   "notes": "",
   "logs": {
-    "manager-logcat": "--------- beginning of main\n11-28 18:25:07.000 27488 27488 I MANAGER : 18:25:06 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 18:25:07.249 27488 27488 I MANAGER : 18:25:07 start sdk=0.1.0-beta.6 pkg=com.modelshelf.manager\n11-28 18:25:08.330 27488 29955 I MANAGER : 18:25:08 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 18:25:08.587 27488 29956 I MANAGER : 18:25:08 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945\n11-28 18:25:08.743 27488 29954 I MANAGER : 18:25:08 列表 4 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ↓ 部分 10.0 MiB / 440.0 MiB\n11-28 18:25:08.987 27488 29956 I MANAGER : 18:25:08 列表 4 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ↓ 部分 10.0 MiB / 440.0 MiB\n11-28 18:25:14.375 27488 27488 I MANAGER : 18:25:14 导入来源 切换 private=true\n11-28 18:25:16.931 27488 27488 I MANAGER : 18:25:16 导入后删旧副本 true\n11-28 18:25:23.226 27488 29956 I MANAGER : 18:25:23 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true\n11-28 18:25:23.922 27488 29954 I MANAGER : 18:25:23 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ↓ 部分 10.0 MiB / 440.0 MiB"
+    "manager-logcat": "--------- beginning of main\n12-07 17:02:29.517  8451  8451 I MANAGER : 17:02:29 导入来源 切换 private=true\n12-07 17:02:33.630  8451  8451 I MANAGER : 17:02:33 导入后删旧副本 true\n12-07 17:02:37.758  8451  8451 I MANAGER : 17:02:37 选择模型 key=smoke-tiny\n12-07 17:02:45.658  8451 11388 I MANAGER : 17:02:45 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true"
   }
 }

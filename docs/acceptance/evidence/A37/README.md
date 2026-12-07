@@ -34,3 +34,21 @@
 - ✅ 239MB 内存直读触发 OOM（预期发现） — 11-28 18:28:26.466 31114  1474 I FIXTURE : 夹具 A 18:28:26 realEngine model=sensevoice mode=fd result=FAILED error=OutOfMemoryError:Failed to allocate a 239233856 byte allocation with 24207680 free byte
 - ✅ 239MB 流式落盘 + 建 session 成功 — 11-28 18:28:28.782 31114  1474 I FIXTURE : 夹具 A 18:28:28 realEngine model=sensevoice mode=fd_stream bytes=239233841 copyMs=312 coldMs=1367 hotMs=1260 sessionColdMs=1055 sessionHotMs=948
 - ✅ 239MB 缓存复用建 session 成功 — 11-28 18:28:31.526 31114  1474 I FIXTURE : 夹具 A 18:28:31 realEngine model=sensevoice mode=cache bytes=239233841 reused=true coldMs=1078 hotMs=933
+
+## A37 真实引擎冷/热加载测量 · 通过
+
+- ✅ 夹具 A 可用 — 12-07 14:46:08.012  8420 11521 I FIXTURE : 夹具 A 14:46:08 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 小模型 FD 直读成功 — 12-07 14:46:18.524  8420 11521 I FIXTURE : 夹具 A 14:46:18 realEngine model=vad-silero mode=fd bytes=1807522 readMs=11 coldMs=49 hotMs=31 sessionColdMs=38 session
+- ✅ 小模型缓存路径成功 — 12-07 14:46:18.852  8420 11521 I FIXTURE : 夹具 A 14:46:18 realEngine model=vad-silero mode=cache bytes=1807522 reused=true coldMs=24 hotMs=23
+- ✅ 239MB 内存直读触发 OOM（预期发现） — 12-07 14:46:27.680  8420 11521 I FIXTURE : 夹具 A 14:46:27 realEngine model=sensevoice mode=fd result=FAILED error=OutOfMemoryError:Failed to allocate a 239233856 byte allocation with 23693512 free byte
+- ✅ 239MB 流式落盘 + 建 session 成功 — 12-07 14:46:29.975  8420 11521 I FIXTURE : 夹具 A 14:46:29 realEngine model=sensevoice mode=fd_stream bytes=239233841 copyMs=279 coldMs=1337 hotMs=1235 sessionColdMs=1058 sessionHotMs=956
+- ✅ 239MB 缓存复用建 session 成功 — 12-07 14:46:32.640  8420 11521 I FIXTURE : 夹具 A 14:46:32 realEngine model=sensevoice mode=cache bytes=239233841 reused=true coldMs=959 hotMs=949
+
+## A37 真实引擎冷/热加载测量 · 通过
+
+- ✅ 夹具 A 可用 — 12-07 17:06:11.943 12805 16068 I FIXTURE : 夹具 A 17:06:11 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 小模型 FD 直读成功 — 12-07 17:06:21.295 12805 16068 I FIXTURE : 夹具 A 17:06:21 realEngine model=vad-silero mode=fd bytes=1807522 readMs=4 coldMs=36 hotMs=25 sessionColdMs=32 sessionH
+- ✅ 小模型缓存路径成功 — 12-07 17:06:21.739 12805 16068 I FIXTURE : 夹具 A 17:06:21 realEngine model=vad-silero mode=cache bytes=1807522 reused=true coldMs=28 hotMs=23
+- ✅ 239MB 内存直读触发 OOM（预期发现） — 12-07 17:06:30.326 12805 16068 I FIXTURE : 夹具 A 17:06:30 realEngine model=sensevoice mode=fd result=FAILED error=OutOfMemoryError:Failed to allocate a 239233856 byte allocation with 23692008 free byte
+- ✅ 239MB 流式落盘 + 建 session 成功 — 12-07 17:06:33.173 12805 16068 I FIXTURE : 夹具 A 17:06:33 realEngine model=sensevoice mode=fd_stream bytes=239233841 copyMs=482 coldMs=1897 hotMs=1431 sessionColdMs=1415 sessionHotMs=949
+- ✅ 239MB 缓存复用建 session 成功 — 12-07 17:06:35.916 12805 16068 I FIXTURE : 夹具 A 17:06:35 realEngine model=sensevoice mode=cache bytes=239233841 reused=true coldMs=1072 hotMs=950

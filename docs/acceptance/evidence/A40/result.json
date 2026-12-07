@@ -1,8 +1,8 @@
 {
   "case": "A40",
   "title": "ReleaseKite 更新检查",
-  "startedAt": "2026-12-04T02:19:07+0800",
-  "finishedAt": "2026-12-04T02:24:23+0800",
+  "startedAt": "2026-12-07T17:07:29+0800",
+  "finishedAt": "2026-12-07T17:12:06+0800",
   "passed": true,
   "checks": [
     {
@@ -13,7 +13,7 @@
     {
       "name": "同版本时显示已是最新",
       "ok": true,
-      "detail": "库协议版本 | 1 | 存储契约 | 共享 SAF 目录优先，私有目录仅在用户显式选择时使用 | 本 App 与业务 App 使用同一个 SDK。区别只在于它把选择目录、下载、校验、删除这些动作做成了可点的界面。 | 回到 Auto | 更新 | 已是最新 | 检查更新 | 当前版本 0.1.0-beta.15 | 已是最新 | › | 自动检查更新 | 启动时检查（24 小时内不重复） | 开 | 接收预发布版本（Beta） | 可提前体验新功能，但可能不稳定 | 开 | 更新线路 | 直连 GitHub | 重置 | 运行日志 | 同时写入 logcat 标签 MANAGER | 存储位置 | 模型列表 | 传输 | 导入 | 诊断 | 关于"
+      "detail": "库协议版本 | 1 | 存储契约 | 共享 SAF 目录优先，私有目录仅在用户显式选择时使用 | 本 App 与业务 App 使用同一个 SDK。区别只在于它把选择目录、下载、校验、删除这些动作做成了可点的界面。 | 回到 Auto | 更新 | 已是最新 | 检查更新 | 当前版本 0.1.0-beta.20 | 已是最新 | › | 自动检查更新 | 启动时检查（24 小时内不重复） | 开 | 接收预发布版本（Beta） | 可提前体验新功能，但可能不稳定 | 开 | 更新线路 | 直连 GitHub | 重置 | 运行日志 | 同时写入 logcat 标签 MANAGER | 存储位置 | 模型列表 | 传输 | 导入 | 诊断 | 关于"
     },
     {
       "name": "低版本构建成功",
@@ -23,7 +23,7 @@
     {
       "name": "装入低版本",
       "ok": true,
-      "detail": "install"
+      "detail": "Performing Streamed Install\nSuccess\n"
     },
     {
       "name": "重新授予安装权限",
@@ -33,12 +33,12 @@
     {
       "name": "冷启动发现新版本",
       "ok": true,
-      "detail": "发现新版本 | 当前 0.1.0-beta.6 → 新版本 0.1.0-beta.15 | 1.9 MB · 2026-12-03 | 更新内容 | ModelShelf v0.1.0-beta.15&#10;&#10;日期：2026-12-03&#10;&#10;新增&#10;&#10;- HF 清单生成器 scripts/gen_hf_manifest.py：从 HuggingFace 仓库直接生成 ModelShelf 清单，&#10;  LFS 文件用 lfs.oid 作 SHA-256、不下载；urls 自动带 HF 原址 + hf-mirror 备用。&#10;- 镜像回落：models.policy.json 的 mirrors 在失败（404/5xx/超时/长度或摘要不符）时接管，&#10;  preferMirror 可以把它提到原址之前；默认只做回落。&#10;- 鉴权"
+      "detail": "发现新版本 | 当前 0.1.0-beta.6 → 新版本 0.1.0-beta.20 | 1.9 MB · 2026-12-05 | 更新内容 | ModelShelf v0.1.0-beta.20（内测）&#10;&#10;发布日期：2026-12-05。这一版处理接入方 issue #5/#6，纯新增 API，无破坏性变更。&#10;&#10;这一版改了什么&#10;&#10;1. 库身份冲突有了自己的类型（#5）&#10;&#10;以前「目录被换掉过」和「目录暂时不可达」共用 Rejected(DIRECTORY_UNAVAILABLE)，调用方只能&#10;匹配中文文案，或者对所有 DIRECTORY_UNAVAILABLE 盲目带 confirmIdentity = true。&#10;&#10;kotlin&#10;when (val opened = ModelLibrar"
     },
     {
       "name": "下载链路可用（配额允许时到安装器）",
       "ok": true,
-      "detail": "ModelShelf | 版本: 0.1.0-beta.6 -&gt; 0.1.0-beta.15 | 大小:2.0MB | 应用权限 | 8项权限  | 继续更新 | 取消更新"
+      "detail": "是否允许“ModelShelf”发送通知 | 包括消息推送、桌面图标角标、声音和振动提醒等，可在“设置”中修改。 | 拒绝 | 始终允许"
     },
     {
       "name": "已恢复正式构建",
@@ -48,8 +48,8 @@
   ],
   "notes": "",
   "logs": {
-    "已交给系统安装器": "mCurrentFocus=Window{5dbeaf1 u0 com.miui.packageinstaller/com.miui.packageInstaller.NewInstallerPrepareActivity}",
-    "下载缓存": "total 1980\n-rw------- 1 u0_a641 u0_a641_cache 2027491 2026-12-04 02:24 releasekite-0.1.0-beta.15.apk",
-    "manager-logcat": "--------- beginning of main\n12-04 02:20:04.285  3993  3993 I MANAGER : 02:20:04 start sdk=0.1.0-beta.15 pkg=com.modelshelf.manager\n12-04 02:20:04.287  3993  3993 I MANAGER : 02:20:04 theme mode=SYSTEM\n12-04 02:20:04.294  3993  8159 I MANAGER : 02:20:04 open rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED grants=0 message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate\n12-04 02:20:04.752  3993  3993 I MANAGER : 02:20:04 theme dark=false"
+    "已交给系统安装器": "mcurrentfocus=window{f1218ec u0 com.lbe.security.miui/com.android.packageinstaller.permission.ui.grantpermissionsactivity}",
+    "下载缓存": "ls: cache/releasekite/updates: No such file or directory",
+    "manager-logcat": ""
   }
 }

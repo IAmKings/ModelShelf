@@ -100,3 +100,15 @@
 - ✅ 空间不足被识别 — 12-05 01:16:28.493 25599 32359 I FIXTURE : 夹具 A 01:16:28 ensure key=smoke-tiny result=Failed code=INSUFFICIENT_SPACE message=空间不足：峰值需要 131584 字节（含提交副本），可用 0 字节
 - ✅ 没有留下 READY 标记 — ready exists=False
 - ✅ 故障消除后仍能完成 — 12-05 01:16:44.118 25599 32359 I FIXTURE : 夹具 A 01:16:44 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2125
+
+## A10 空间不足时不产生 READY · 通过
+
+- ✅ 空间不足被识别 — 12-07 14:23:26.735 24175 24760 I FIXTURE : 夹具 A 14:23:26 ensure key=smoke-tiny result=Failed code=INSUFFICIENT_SPACE message=空间不足：峰值需要 131584 字节（含提交副本），可用 0 字节
+- ✅ 没有留下 READY 标记 — ready exists=False
+- ✅ 故障消除后仍能完成 — 12-07 14:23:42.112 24175 24760 I FIXTURE : 夹具 A 14:23:42 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=2350
+
+## A10 空间不足时不产生 READY · 通过
+
+- ✅ 空间不足被识别 — 12-07 16:46:47.306 27359 27921 I FIXTURE : 夹具 A 16:46:47 ensure key=smoke-tiny result=Failed code=INSUFFICIENT_SPACE message=空间不足：峰值需要 131584 字节（含提交副本），可用 0 字节
+- ✅ 没有留下 READY 标记 — ready exists=False
+- ✅ 故障消除后仍能完成 — 12-07 16:47:02.217 27359 27921 I FIXTURE : 夹具 A 16:47:02 ensure key=smoke-tiny result=Ready bytes=66048 network=66048 resumedFrom=0 elapsedMs=1925

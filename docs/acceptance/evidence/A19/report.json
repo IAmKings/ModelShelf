@@ -1,9 +1,9 @@
 {
-  "sdkVersion": "0.1.0-beta.6",
+  "sdkVersion": "0.1.0-beta.20",
   "librarySchemaVersion": 1,
   "status": "AVAILABLE",
   "locationKind": "SHARED_TREE",
-  "availableBytes": 828172865536,
+  "availableBytes": 826875793408,
   "sharedBytes": 859771347,
   "cacheBytes": 0,
   "findings": [],
@@ -48,8 +48,8 @@
   ],
   "probe": {
     "probeId": "f24151d76df0e91b",
-    "capturedAtMillis": 1795861110833,
-    "sdkVersion": "0.1.0-beta.6",
+    "capturedAtMillis": 1796633629588,
+    "sdkVersion": "0.1.0-beta.20",
     "apiLevel": 34,
     "supportedAbis": [
       "arm64-v8a",
@@ -62,7 +62,7 @@
     "writable": true,
     "seekable": true,
     "lockSupported": true,
-    "availableBytes": 828172865536,
+    "availableBytes": 826875793408,
     "writer": "com.modelshelf.manager"
   }
 }

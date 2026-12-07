@@ -138,3 +138,31 @@
 - ✅ 暂存已清理 — staging/payload 已删除
 
 暂停只落在检查点边界：期间不再发请求，恢复从断点继续。
+
+## A23 暂停零请求与检查点续传 · 通过
+
+- ✅ 传输已经开始 — 首份检查点已落盘
+- ✅ 暂停在缓冲区边界生效 — 12-07 14:34:23.945 31113 31774 I FIXTURE : 夹具 A 14:34:23 ensure key=embedding-large result=Paused bytes=48234496/461373440
+- ✅ 已保留部分进度 — 48234496/461373440 字节
+- ✅ 暂停期间零网络 — 期间送出 0 字节 / 0 个请求
+- ✅ 暂停时设备上只有部分数据 — staging/payload 48287744 字节
+- ✅ 恢复后下载完成 — 12-07 14:37:26.043 31113 31774 I FIXTURE : 夹具 A 14:37:26 ensure key=embedding-large result=Ready bytes=461373440 network=413138944 resumedFrom=48234496 elapsedMs=169580
+- ✅ 恢复走的是续传而不是重下 — resumedFrom=48234496
+- ✅ READY 可见 — ready.json 存在
+- ✅ 暂存已清理 — staging/payload 已删除
+
+暂停只落在检查点边界：期间不再发请求，恢复从断点继续。
+
+## A23 暂停零请求与检查点续传 · 通过
+
+- ✅ 传输已经开始 — 首份检查点已落盘
+- ✅ 暂停在缓冲区边界生效 — 12-07 16:54:37.376  1638  3101 I FIXTURE : 夹具 A 16:54:37 ensure key=embedding-large result=Paused bytes=51380224/461373440
+- ✅ 已保留部分进度 — 51380224/461373440 字节
+- ✅ 暂停期间零网络 — 期间送出 0 字节 / 0 个请求
+- ✅ 暂停时设备上只有部分数据 — staging/payload 51437568 字节
+- ✅ 恢复后下载完成 — 12-07 16:57:31.530  1638  3101 I FIXTURE : 夹具 A 16:57:31 ensure key=embedding-large result=Ready bytes=461373440 network=409993216 resumedFrom=51380224 elapsedMs=161703
+- ✅ 恢复走的是续传而不是重下 — resumedFrom=51380224
+- ✅ READY 可见 — ready.json 存在
+- ✅ 暂存已清理 — staging/payload 已删除
+
+暂停只落在检查点边界：期间不再发请求，恢复从断点继续。

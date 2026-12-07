@@ -195,3 +195,27 @@
 - ✅ 进度在 0 与总量之间 — 11-29 14:09:01.074 26695 28374 I MANAGER : 14:09:01 progresses count=1 embedding-large@1 url=ff5db9280bd6 12500992/461373440 age=20s
 - ✅ 详情含清单信息 — 11-29 14:09:16.286 26695 28374 I MANAGER : 14:09:16 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1795932298004 verifiedAt=1795932298004 staging=0 fingerprint=1d270ed4c0ba
 - ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 通过
+
+- ✅ 小包已就绪 — 12-07 14:38:40.840  2806  4037 I FIXTURE : 夹具 A 14:38:40 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=95
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,1860)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 12-07 14:38:58.588  2806  4037 I FIXTURE : 夹具 A 14:38:58 ensure key=embedding-large result=Paused bytes=39853456/461373440
+- ✅ 管理 App 读到进度 — 12-07 14:39:13.235  3357  4512 I MANAGER : 14:39:13 progresses count=1 embedding-large@1 url=ff5db9280bd6 39853456/461373440 age=14s
+- ✅ 进度属于 embedding-large — 12-07 14:39:13.235  3357  4512 I MANAGER : 14:39:13 progresses count=1 embedding-large@1 url=ff5db9280bd6 39853456/461373440 age=14s
+- ✅ 进度在 0 与总量之间 — 12-07 14:39:13.235  3357  4512 I MANAGER : 14:39:13 progresses count=1 embedding-large@1 url=ff5db9280bd6 39853456/461373440 age=14s
+- ✅ 详情含清单信息 — 12-07 14:39:34.298  3357  4512 I MANAGER : 14:39:34 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1796625198066 verifiedAt=1796625203775 staging=0 fingerprint=514c0582a0bc
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑
+
+## A27 详情与跨 App 进度 · 通过
+
+- ✅ 小包已就绪 — 12-07 16:58:42.776  5632  6240 I FIXTURE : 夹具 A 16:58:42 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=89
+- ✅ 点到可暂停下载按钮 — 已点击：下载440MB可暂停 @(323,1860)
+- ✅ 夹具 A 已开始写暂存
+- ✅ 暂停落检查点 — 12-07 16:59:00.681  5632  6240 I FIXTURE : 夹具 A 16:59:00 ensure key=embedding-large result=Paused bytes=39853612/461373440
+- ✅ 管理 App 读到进度 — 12-07 16:59:15.640  5847  6585 I MANAGER : 16:59:15 progresses count=1 embedding-large@1 url=ff5db9280bd6 39853612/461373440 age=15s
+- ✅ 进度属于 embedding-large — 12-07 16:59:15.640  5847  6585 I MANAGER : 16:59:15 progresses count=1 embedding-large@1 url=ff5db9280bd6 39853612/461373440 age=15s
+- ✅ 进度在 0 与总量之间 — 12-07 16:59:15.640  5847  6585 I MANAGER : 16:59:15 progresses count=1 embedding-large@1 url=ff5db9280bd6 39853612/461373440 age=15s
+- ✅ 详情含清单信息 — 12-07 16:59:36.845  5847  6585 I MANAGER : 16:59:36 详情 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c state=READY bytes=66048 entry=weights.bin files=2 readyAt=1796633611425 verifiedAt=1796633617179 staging=0 fingerprint=c1918e423498
+- ✅ 保留暂存供后续续传 — A27 不动 staging，留给 A23 复跑

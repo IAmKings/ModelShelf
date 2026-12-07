@@ -126,3 +126,19 @@
 - ✅ 全部关闭后可以重新打开 — 11-29 02:09:44.830  9219 10060 I FIXTURE : 夹具 A 02:09:44 handles result=PASS
 
 共享读锁在进程内按引用计数复用，最后一个句柄关闭才真正释放。
+
+## A22 同进程双句柄按引用计数共享 · 通过
+
+- ✅ 第二个句柄打开成功 — 12-07 14:34:00.627 30678 31559 I FIXTURE : 夹具 A 14:34:00 handles step=open_second result=OK entry=weights.bin sizeBytes=65536
+- ✅ 关闭第一个后第二个仍可用 — 12-07 14:34:00.630 30678 31559 I FIXTURE : 夹具 A 14:34:00 handles step=close_first result=OK
+- ✅ 全部关闭后可以重新打开 — 12-07 14:34:00.917 30678 31559 I FIXTURE : 夹具 A 14:34:00 handles result=PASS
+
+共享读锁在进程内按引用计数复用，最后一个句柄关闭才真正释放。
+
+## A22 同进程双句柄按引用计数共享 · 通过
+
+- ✅ 第二个句柄打开成功 — 12-07 16:54:13.423 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=open_second result=OK entry=weights.bin sizeBytes=65536
+- ✅ 关闭第一个后第二个仍可用 — 12-07 16:54:13.424 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles step=close_first result=OK
+- ✅ 全部关闭后可以重新打开 — 12-07 16:54:13.732 32732  2578 I FIXTURE : 夹具 A 16:54:13 handles result=PASS
+
+共享读锁在进程内按引用计数复用，最后一个句柄关闭才真正释放。

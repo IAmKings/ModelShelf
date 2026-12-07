@@ -1,23 +1,23 @@
 {
   "case": "A46",
   "title": "多源：主源摘要不符 → 备用源成功",
-  "startedAt": "2026-11-30T11:46:09+0800",
-  "finishedAt": "2026-11-30T11:46:18+0800",
+  "startedAt": "2026-12-07T17:13:03+0800",
+  "finishedAt": "2026-12-07T17:13:13+0800",
   "passed": true,
   "checks": [
     {
       "name": "摘要不符后切源成功",
       "ok": true,
-      "detail": "11-30 11:46:17.426 19681 21665 I FIXTURE : 夹具 A 11:46:17 multiSource result=Ready bytes=66048 network=132096 resumedFrom=0 elapsedMs=3053"
+      "detail": "12-07 17:13:12.298 21507 21974 I FIXTURE : 夹具 A 17:13:12 multiSource result=Ready bytes=66048 network=132096 resumedFrom=0 elapsedMs=2807"
     },
     {
       "name": "最终没有 HASH_MISMATCH",
       "ok": true,
-      "detail": "11-30 11:46:17.426 19681 21665 I FIXTURE : 夹具 A 11:46:17 multiSource result=Ready bytes=66048 network=132096 resumedFrom=0 elapsedMs=3053"
+      "detail": "12-07 17:13:12.298 21507 21974 I FIXTURE : 夹具 A 17:13:12 multiSource result=Ready bytes=66048 network=132096 resumedFrom=0 elapsedMs=2807"
     }
   ],
   "notes": "镜像被污染时按摘要识别并切换，不会把坏字节提交成 READY。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-30 11:46:09.980 19681 19681 I FIXTURE : 夹具 A 11:46:09 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.10\n11-30 11:46:10.100 19681 21665 I FIXTURE : 夹具 A 11:46:10 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-30 11:46:10.405 19681 19681 I FIXTURE : 夹具 A 11:46:10 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.10\n11-30 11:46:10.495 19681 21665 I FIXTURE : 夹具 A 11:46:10 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-30 11:46:17.426 19681 21665 I FIXTURE : 夹具 A 11:46:17 multiSource result=Ready bytes=66048 network=132096 resumedFrom=0 elapsedMs=3053"
+    "fixture-logcat": "--------- beginning of main\n12-07 17:13:04.070 21507 21507 I FIXTURE : 夹具 A 17:13:04 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 17:13:04.262 21507 21974 I FIXTURE : 夹具 A 17:13:04 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n12-07 17:13:04.510 21507 21507 I FIXTURE : 夹具 A 17:13:04 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.20\n12-07 17:13:04.612 21507 21974 I FIXTURE : 夹具 A 17:13:04 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n12-07 17:13:12.298 21507 21974 I FIXTURE : 夹具 A 17:13:12 multiSource result=Ready bytes=66048 network=132096 resumedFrom=0 elapsedMs=2807"
   }
 }

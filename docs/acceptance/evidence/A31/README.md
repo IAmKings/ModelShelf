@@ -54,3 +54,17 @@
 - ✅ 共享库已就绪时零下载 — 11-28 18:25:00.467 26869 29236 I FIXTURE : 夹具 C 18:25:00 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=101
 - ✅ 第四个签名能直读 FD — 11-28 18:25:04.263 26869 29236 I FIXTURE : 夹具 C 18:25:04 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=0
 - ✅ 四条签名互不相同 — {'app-manager-debug.apk': '6d80e5e441d23928', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}
+
+## A31 第四个独立签名夹具共用同一份模型 · 通过
+
+- ✅ 夹具 C 能打开共享库 — 12-07 14:42:01.188  5133  6693 I FIXTURE : 夹具 C 14:42:01 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 共享库已就绪时零下载 — 12-07 14:42:09.507  5133  6693 I FIXTURE : 夹具 C 14:42:09 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=87
+- ✅ 第四个签名能直读 FD — 12-07 14:42:14.461  5133  6693 I FIXTURE : 夹具 C 14:42:14 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=0
+- ✅ 四条签名互不相同 — {'app-manager-debug.apk': 'cd1485c5af451ba4', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}
+
+## A31 第四个独立签名夹具共用同一份模型 · 通过
+
+- ✅ 夹具 C 能打开共享库 — 12-07 17:02:02.850  7159 10516 I FIXTURE : 夹具 C 17:02:02 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 共享库已就绪时零下载 — 12-07 17:02:11.290  7159 10516 I FIXTURE : 夹具 C 17:02:11 ensure key=smoke-tiny result=Ready bytes=66048 network=0 resumedFrom=0 elapsedMs=117
+- ✅ 第四个签名能直读 FD — 12-07 17:02:16.358  7159 10516 I FIXTURE : 夹具 C 17:02:16 read key=smoke-tiny result=OK entry=weights.bin sizeBytes=65536 readBytes=65536 digest1M=56aa34ac5be4062199e1baf2af43591f6d40212d7e9688548474346d90bcec34 fdSeekable=try readMs=0
+- ✅ 四条签名互不相同 — {'app-manager-debug.apk': 'cd1485c5af451ba4', 'alpha-debug.apk': '0dcab51cf5c3ad83', 'beta-debug.apk': '7c56155a0cbafdd0', 'gamma-debug.apk': '4cd947a521dc115e'}

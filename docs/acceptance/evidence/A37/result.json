@@ -1,43 +1,43 @@
 {
   "case": "A37",
   "title": "真实引擎冷/热加载测量",
-  "startedAt": "2026-11-28T18:28:18+0800",
-  "finishedAt": "2026-11-28T18:28:32+0800",
+  "startedAt": "2026-12-07T17:06:11+0800",
+  "finishedAt": "2026-12-07T17:06:36+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 可用",
       "ok": true,
-      "detail": "11-28 18:28:18.362 31114  1474 I FIXTURE : 夹具 A 18:28:18 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-07 17:06:11.943 12805 16068 I FIXTURE : 夹具 A 17:06:11 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "小模型 FD 直读成功",
       "ok": true,
-      "detail": "11-28 18:28:22.507 31114  1474 I FIXTURE : 夹具 A 18:28:22 realEngine model=vad-silero mode=fd bytes=1807522 readMs=7 coldMs=41 hotMs=31 sessionColdMs=34 sessionH"
+      "detail": "12-07 17:06:21.295 12805 16068 I FIXTURE : 夹具 A 17:06:21 realEngine model=vad-silero mode=fd bytes=1807522 readMs=4 coldMs=36 hotMs=25 sessionColdMs=32 sessionH"
     },
     {
       "name": "小模型缓存路径成功",
       "ok": true,
-      "detail": "11-28 18:28:22.940 31114  1474 I FIXTURE : 夹具 A 18:28:22 realEngine model=vad-silero mode=cache bytes=1807522 reused=true coldMs=27 hotMs=23"
+      "detail": "12-07 17:06:21.739 12805 16068 I FIXTURE : 夹具 A 17:06:21 realEngine model=vad-silero mode=cache bytes=1807522 reused=true coldMs=28 hotMs=23"
     },
     {
       "name": "239MB 内存直读触发 OOM（预期发现）",
       "ok": true,
-      "detail": "11-28 18:28:26.466 31114  1474 I FIXTURE : 夹具 A 18:28:26 realEngine model=sensevoice mode=fd result=FAILED error=OutOfMemoryError:Failed to allocate a 239233856 byte allocation with 24207680 free byte"
+      "detail": "12-07 17:06:30.326 12805 16068 I FIXTURE : 夹具 A 17:06:30 realEngine model=sensevoice mode=fd result=FAILED error=OutOfMemoryError:Failed to allocate a 239233856 byte allocation with 23692008 free byte"
     },
     {
       "name": "239MB 流式落盘 + 建 session 成功",
       "ok": true,
-      "detail": "11-28 18:28:28.782 31114  1474 I FIXTURE : 夹具 A 18:28:28 realEngine model=sensevoice mode=fd_stream bytes=239233841 copyMs=312 coldMs=1367 hotMs=1260 sessionColdMs=1055 sessionHotMs=948"
+      "detail": "12-07 17:06:33.173 12805 16068 I FIXTURE : 夹具 A 17:06:33 realEngine model=sensevoice mode=fd_stream bytes=239233841 copyMs=482 coldMs=1897 hotMs=1431 sessionColdMs=1415 sessionHotMs=949"
     },
     {
       "name": "239MB 缓存复用建 session 成功",
       "ok": true,
-      "detail": "11-28 18:28:31.526 31114  1474 I FIXTURE : 夹具 A 18:28:31 realEngine model=sensevoice mode=cache bytes=239233841 reused=true coldMs=1078 hotMs=933"
+      "detail": "12-07 17:06:35.916 12805 16068 I FIXTURE : 夹具 A 17:06:35 realEngine model=sensevoice mode=cache bytes=239233841 reused=true coldMs=1072 hotMs=950"
     }
   ],
   "notes": "",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n11-28 18:28:18.264 31114 31114 I FIXTURE : 夹具 A 18:28:18 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:28:18.362 31114  1474 I FIXTURE : 夹具 A 18:28:18 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:28:18.588 31114 31114 I FIXTURE : 夹具 A 18:28:18 start pkg=com.modelshelf.fixture.alpha sdk=0.1.0-beta.6\n11-28 18:28:18.665 31114  1474 I FIXTURE : 夹具 A 18:28:18 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary\n11-28 18:28:22.223 31114  1474 I FIXTURE : 夹具 A 18:28:22 realEngine prepare model=vad-silero ensure=Ready\n11-28 18:28:22.507 31114  1474 I FIXTURE : 夹具 A 18:28:22 realEngine model=vad-silero mode=fd bytes=1807522 readMs=7 coldMs=41 hotMs=31 sessionColdMs=34 sessionHotMs=24\n11-28 18:28:22.940 31114  1474 I FIXTURE : 夹具 A 18:28:22 realEngine model=vad-silero mode=cache bytes=1807522 reused=true coldMs=27 hotMs=23\n11-28 18:28:25.910 31114  1474 I FIXTURE : 夹具 A 18:28:25 realEngine prepare model=sensevoice ensure=Ready\n11-28 18:28:26.466 31114  1474 I FIXTURE : 夹具 A 18:28:26 realEngine model=sensevoice mode=fd result=FAILED error=OutOfMemoryError:Failed to allocate a 239233856 byte allocation with 24207680 free bytes and 23MB until OOM, target footprint 268435456, growth limit 268435456\n11-28 18:28:28.782 31114  1474 I FIXTURE : 夹具 A 18:28:28 realEngine model=sensevoice mode=fd_stream bytes=239233841 copyMs=312 coldMs=1367 hotMs=1260 sessionColdMs=1055 sessionHotMs=948\n11-28 18:28:31.526 31114  1474 I FIXTURE : 夹具 A 18:28:31 realEngine model=sensevoice mode=cache bytes=239233841 reused=true coldMs=1078 hotMs=933"
+    "fixture-logcat": "--------- beginning of main\n12-07 17:06:21.073 12805 16068 I FIXTURE : 夹具 A 17:06:21 realEngine prepare model=vad-silero ensure=Ready\n12-07 17:06:21.295 12805 16068 I FIXTURE : 夹具 A 17:06:21 realEngine model=vad-silero mode=fd bytes=1807522 readMs=4 coldMs=36 hotMs=25 sessionColdMs=32 sessionHotMs=21\n12-07 17:06:21.739 12805 16068 I FIXTURE : 夹具 A 17:06:21 realEngine model=vad-silero mode=cache bytes=1807522 reused=true coldMs=28 hotMs=23\n12-07 17:06:29.759 12805 16068 I FIXTURE : 夹具 A 17:06:29 realEngine prepare model=sensevoice ensure=Ready\n12-07 17:06:30.326 12805 16068 I FIXTURE : 夹具 A 17:06:30 realEngine model=sensevoice mode=fd result=FAILED error=OutOfMemoryError:Failed to allocate a 239233856 byte allocation with 23692008 free bytes and 22MB until OOM, target footprint 268435456, growth limit 268435456\n12-07 17:06:33.173 12805 16068 I FIXTURE : 夹具 A 17:06:33 realEngine model=sensevoice mode=fd_stream bytes=239233841 copyMs=482 coldMs=1897 hotMs=1431 sessionColdMs=1415 sessionHotMs=949\n12-07 17:06:35.916 12805 16068 I FIXTURE : 夹具 A 17:06:35 realEngine model=sensevoice mode=cache bytes=239233841 reused=true coldMs=1072 hotMs=950"
   }
 }

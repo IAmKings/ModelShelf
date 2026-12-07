@@ -112,3 +112,21 @@
 - ✅ 事件不含 URI/包名/路径 — 11-29 14:02:34.381 20390 24736 I FIXTURE : 夹具 A 14:02:34 telemetry enabled=true count=1 result=Failed(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, error=LibraryError(code=IO_ERROR, message=下载失败：Failed to connect to /127.0.0.1:8080, retryable=true, cause=java.net.ConnectException: Failed to connect to /127.0.0.1:8080)) clean=true fields=ensure,12,0.1.0-beta.7,34
 - ✅ 样本字段可控 — 11-29 14:02:34.381 20390 24736 I FIXTURE : 夹具 A 14:02:34 telemetry sample=ensure:21fcd133aaa4:IO_ERROR:0
 - ✅ 自检后已清空 — 无文件
+
+## A35 匿名遥测 · 通过
+
+- ✅ 夹具 A 可用 — 12-07 14:45:43.365  7177 10655 I FIXTURE : 夹具 A 14:45:43 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 默认不落盘 — ls: files/modelshelf-telemetry: No such file or directory
+- ✅ 遥测可开启并产生事件 — 12-07 14:45:52.415  7177 10655 I FIXTURE : 夹具 A 14:45:52 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.20,34
+- ✅ 事件不含 URI/包名/路径 — 12-07 14:45:52.415  7177 10655 I FIXTURE : 夹具 A 14:45:52 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.20,34
+- ✅ 样本字段可控 — 12-07 14:45:52.415  7177 10655 I FIXTURE : 夹具 A 14:45:52 telemetry sample=ensure:21fcd133aaa4:OK:66048
+- ✅ 自检后已清空 — 无文件
+
+## A35 匿名遥测 · 通过
+
+- ✅ 夹具 A 可用 — 12-07 17:05:48.558 11494 14958 I FIXTURE : 夹具 A 17:05:48 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 默认不落盘 — ls: files/modelshelf-telemetry: No such file or directory
+- ✅ 遥测可开启并产生事件 — 12-07 17:05:57.898 11494 14958 I FIXTURE : 夹具 A 17:05:57 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.20,34
+- ✅ 事件不含 URI/包名/路径 — 12-07 17:05:57.898 11494 14958 I FIXTURE : 夹具 A 17:05:57 telemetry enabled=true count=1 result=Ready(ref=smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c, bytes=66048, networkBytes=0, resumedFromBytes=0) clean=true fields=ensure,12,0.1.0-beta.20,34
+- ✅ 样本字段可控 — 12-07 17:05:57.898 11494 14958 I FIXTURE : 夹具 A 17:05:57 telemetry sample=ensure:21fcd133aaa4:OK:66048
+- ✅ 自检后已清空 — 无文件

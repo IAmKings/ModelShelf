@@ -97,3 +97,23 @@
 - ✅ 第二次命中复用 — 11-28 18:28:16.885 30699   619 I FIXTURE : 夹具 A 18:28:16 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=138 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753
 - ✅ 复用后仍可读 — 11-28 18:28:17.044 30699   619 I FIXTURE : 夹具 A 18:28:17 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102
 - ✅ 共享库未被复制改动 — before=860750848 after=860750848
+
+## A36 路径引擎兼容缓存（A16 另一半） · 通过
+
+- ✅ 夹具 A 可用 — 12-07 14:45:54.301  7807 11091 I FIXTURE : 夹具 A 14:45:54 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 首次复制出私有副本 — 12-07 14:46:00.696  7807 11091 I FIXTURE : 夹具 A 14:46:00 pathCache key=asr-streaming reused=false bytes=157290496 copyMs=303 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e75
+- ✅ 按路径读到 1MiB — 12-07 14:46:00.828  7807 11091 I FIXTURE : 夹具 A 14:46:00 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102
+- ✅ 缓存占用接近 150MB — 153779 KiB
+- ✅ 第二次命中复用 — 12-07 14:46:06.382  7807 11091 I FIXTURE : 夹具 A 14:46:06 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=130 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753
+- ✅ 复用后仍可读 — 12-07 14:46:06.514  7807 11091 I FIXTURE : 夹具 A 14:46:06 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102
+- ✅ 共享库未被复制改动 — before=860847104 after=860847104
+
+## A36 路径引擎兼容缓存（A16 另一半） · 通过
+
+- ✅ 夹具 A 可用 — 12-07 17:05:59.716 12209 15509 I FIXTURE : 夹具 A 17:05:59 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ 首次复制出私有副本 — 12-07 17:06:05.200 12209 15509 I FIXTURE : 夹具 A 17:06:05 pathCache key=asr-streaming reused=false bytes=157290496 copyMs=280 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e75
+- ✅ 按路径读到 1MiB — 12-07 17:06:05.342 12209 15509 I FIXTURE : 夹具 A 17:06:05 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102
+- ✅ 缓存占用接近 150MB — 153779 KiB
+- ✅ 第二次命中复用 — 12-07 17:06:10.343 12209 15509 I FIXTURE : 夹具 A 17:06:10 pathCache key=asr-streaming reused=true bytes=157290496 copyMs=114 dir=/data/user/0/com.modelshelf.fixture.alpha/files/model-cache/98e4cbc4e753
+- ✅ 复用后仍可读 — 12-07 17:06:10.510 12209 15509 I FIXTURE : 夹具 A 17:06:10 pathRead key=asr-streaming result=OK entry=encoder.onnx sizeBytes=104857600 readBytes=1048576 digest1M=646509dcb5a40fcaa8ab814487b019fb0af48102
+- ✅ 共享库未被复制改动 — before=860873728 after=860873728

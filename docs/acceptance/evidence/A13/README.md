@@ -75,3 +75,17 @@
 - ✅ 留下 delete.pending — pending=True
 - ✅ cleanup 完成删除 — 12-05 01:29:37.252  6652  8903 I FIXTURE : 夹具 A 01:29:37 cleanup staging=0 deletions=1 freed=66048 skipped=[]
 - ✅ 包目录被删干净 — dir gone=True
+
+## A13 删除失败可重试 · 通过
+
+- ✅ 删除失败进入 CLEANUP_PENDING — 12-07 14:27:52.940 24810 27127 I FIXTURE : 夹具 A 14:27:52 delete key=smoke-tiny result=Failed code=CLEANUP_PENDING
+- ✅ 留下 delete.pending — pending=True
+- ✅ cleanup 完成删除 — 12-07 14:28:02.821 24810 27127 I FIXTURE : 夹具 A 14:28:02 cleanup staging=0 deletions=1 freed=66048 skipped=[]
+- ✅ 包目录被删干净 — dir gone=True
+
+## A13 删除失败可重试 · 通过
+
+- ✅ 删除失败进入 CLEANUP_PENDING — 12-07 16:48:07.940 27970 29087 I FIXTURE : 夹具 A 16:48:07 delete key=smoke-tiny result=Failed code=CLEANUP_PENDING
+- ✅ 留下 delete.pending — pending=True
+- ✅ cleanup 完成删除 — 12-07 16:48:17.147 27970 29087 I FIXTURE : 夹具 A 16:48:17 cleanup staging=0 deletions=1 freed=66048 skipped=[]
+- ✅ 包目录被删干净 — dir gone=True

@@ -58,3 +58,23 @@
 - ✅ 来源目录已删除 — 11-28 18:25:23.226 27488 29956 I MANAGER : 18:25:23 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true
 - ✅ 设备上私有旧目录消失 — ls: files/legacy-model: No such file or directory
 - ✅ 共享库出现 READY — /storage/emulated/0/Documents/ModelLibrary/packages/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/ready.json
+
+## A32 私有旧副本迁移并删除来源 · 通过
+
+- ✅ 私有旧布局就绪 — ['manifest.json', 'config.json', 'weights.bin']
+- ✅ 切到私有来源 — 12-07 14:42:27.432  5614  5614 I MANAGER : 14:42:27 导入来源 切换 private=true
+- ✅ 开启导入后删旧副本 — 12-07 14:42:31.527  5614  5614 I MANAGER : 14:42:31 导入后删旧副本 true
+- ✅ 导入成功 — 12-07 14:42:43.492  5614  7112 I MANAGER : 14:42:43 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true
+- ✅ 来源目录已删除 — 12-07 14:42:43.492  5614  7112 I MANAGER : 14:42:43 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true
+- ✅ 设备上私有旧目录消失 — ls: files/legacy-model: No such file or directory
+- ✅ 共享库出现 READY — /storage/emulated/0/Documents/ModelLibrary/packages/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/ready.json
+
+## A32 私有旧副本迁移并删除来源 · 通过
+
+- ✅ 私有旧布局就绪 — ['manifest.json', 'config.json', 'weights.bin']
+- ✅ 切到私有来源 — 12-07 17:02:29.517  8451  8451 I MANAGER : 17:02:29 导入来源 切换 private=true
+- ✅ 开启导入后删旧副本 — 12-07 17:02:33.630  8451  8451 I MANAGER : 17:02:33 导入后删旧副本 true
+- ✅ 导入成功 — 12-07 17:02:45.658  8451 11388 I MANAGER : 17:02:45 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true
+- ✅ 来源目录已删除 — 12-07 17:02:45.658  8451 11388 I MANAGER : 17:02:45 导入 smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c：新增 66048 字节 source=AppPrivate(relativePath=legacy-model) sourceDeleted=true
+- ✅ 设备上私有旧目录消失 — ls: files/legacy-model: No such file or directory
+- ✅ 共享库出现 READY — /storage/emulated/0/Documents/ModelLibrary/packages/21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c/ready.json
