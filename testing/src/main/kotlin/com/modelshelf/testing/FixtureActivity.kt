@@ -668,6 +668,22 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    fun probeDefaultLocation() {
+        val loc = com.modelshelf.core.DefaultLocation
+        log("defaultLocation tree=${loc.treeUri()} path=${loc.filePath()} relative=${loc.RELATIVE_DIR}")
+    }
+
+    fun openDefaultPathProbe() {
+        val opened = com.modelshelf.sdk.ModelLibrarySdk.openSharedAtDefaultPath(this)
+        when (opened) {
+            is com.modelshelf.sdk.LibraryOpen.Ready ->
+                log("defaultPath result=Ready kind=${opened.location.kind} name=${opened.location.displayName}")
+            is com.modelshelf.sdk.LibraryOpen.Rejected ->
+                log("defaultPath result=Rejected status=${opened.status} code=${opened.error.code} message=${opened.error.message}")
+            else -> log("defaultPath result=NeedsConfirmation")
+        }
+    }
+
     fun readPolicy() {
         val lib = library ?: return log("policy result=NO_LIBRARY")
         val model = "smoke-tiny"
@@ -1105,6 +1121,10 @@ open class FixtureActivity : ComponentActivity() {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = ::readPolicy, modifier = Modifier.weight(1f)) { Text("读取策略") }
                 Button(onClick = ::pathProbe, modifier = Modifier.weight(1f)) { Text("路径复制") }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::probeDefaultLocation, modifier = Modifier.weight(1f)) { Text("默认位置") }
+                Button(onClick = ::openDefaultPathProbe, modifier = Modifier.weight(1f)) { Text("默认路径打开") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { faultSpace(Long.MAX_VALUE / 2) }, modifier = Modifier.weight(1f)) {

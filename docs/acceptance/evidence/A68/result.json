@@ -1,0 +1,26 @@
+{
+  "case": "A68",
+  "title": "默认位置常量",
+  "startedAt": "2026-12-08T03:37:59+0800",
+  "finishedAt": "2026-12-08T03:38:09+0800",
+  "passed": true,
+  "checks": [
+    {
+      "name": "常量可读",
+      "ok": true,
+      "detail": "12-08 03:38:08.776 17748 17748 I FIXTURE : 夹具 A 03:38:08 defaultLocation tree=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary path=/storage/emulated/0/Documents/ModelLibrary relative=Documents/ModelLibrary"
+    },
+    {
+      "name": "tree URI 指向 primary:Documents/ModelLibrary",
+      "ok": true,
+      "detail": "12-08 03:38:08.776 17748 17748 I FIXTURE : 夹具 A 03:38:08 defaultLocation tree=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary path=/storage/emulated/0/Documents/ModelLibrary relative=Documents/ModelLibrary"
+    },
+    {
+      "name": "文件路径以主存储开头",
+      "ok": true,
+      "detail": "12-08 03:38:08.776 17748 17748 I FIXTURE : 夹具 A 03:38:08 defaultLocation tree=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary path=/storage/emulated/0/Documents/ModelLibrary relative=Documents/ModelLibrary"
+    }
+  ],
+  "notes": "接入方不需要自己拼 paths；这一处常量同时服务 SAF 与全盘两条入口。",
+  "logs": {}
+}

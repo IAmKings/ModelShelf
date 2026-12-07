@@ -10,15 +10,16 @@ import java.io.InputStream
 import java.io.OutputStream
 
 /** App 私有目录实现：与 SAF 版共享同一套路径语义，便于把私有路径当作对照组。 */
-class PrivatePathStore(root: File) : PathStore {
+class PrivatePathStore(
+    root: File,
+    override val kind: StorageKind = StorageKind.APP_PRIVATE,
+    override val displayName: String = "AppPrivate",
+    opaqueSeed: String = "private:${root.absolutePath}",
+) : PathStore {
 
     private val rootDir: File = root
 
-    override val kind: StorageKind = StorageKind.APP_PRIVATE
-
-    override val displayName: String = "AppPrivate"
-
-    override val opaqueRootId: String = Sha256.ofUtf8("private:${root.absolutePath}").take(16)
+    override val opaqueRootId: String = Sha256.ofUtf8(opaqueSeed).take(16)
 
     init {
         require(root.isDirectory || root.mkdirs()) { "无法创建私有库目录：$root" }

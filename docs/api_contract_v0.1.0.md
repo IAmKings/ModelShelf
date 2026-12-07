@@ -192,3 +192,10 @@ interface，新增 `RequiresIdentityConfirmation` 后，调用方若对 `when` �
 | 新增 | 形态 | 说明 |
 | --- | --- | --- |
 | `ModelLibrary.pendingSharedUpgrade()` | 新增默认方法 | 私有库 + 有共享写授权时返回 `StorageLocation`，否则 `null`；不返回 URI |
+
+## 0.1.1 之后的增量：默认位置
+
+| 新增 | 形态 | 说明 |
+| --- | --- | --- |
+| `DefaultLocation`（core） | 新公开对象 | `BRAND_DIR`/`RELATIVE_DIR`/`treeUri(volume)`/`filePath(volume)`/`describe(volume)` |
+| `ModelLibrarySdk.openSharedAtDefaultPath(context, volume, confirmForeign)` | 新重载 | 仅全盘权限可用；返回常规 `LibraryOpen` |

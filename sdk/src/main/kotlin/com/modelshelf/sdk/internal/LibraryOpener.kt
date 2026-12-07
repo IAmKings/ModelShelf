@@ -38,6 +38,63 @@ internal object LibraryOpener {
             return LibraryOpen.Rejected(rejected.status, rejected.error)
         }
 
+        return openWithStore(context, store, confirmForeign, confirmIdentity)
+    }
+
+    /**
+     * 按默认位置（全盘权限）打开共享库。
+     *
+     * 只在 [android.os.Environment.isExternalStorageManager] 为真时可用；目录必须已经存在且可写，
+     * 不替用户创建影子目录。返回的库和 SAF 库布局完全一致，别的 App 仍可用 SAF 授权到同一目录读取。
+     */
+    fun openDefaultPath(
+        context: Context,
+        volume: String = "primary",
+        confirmForeign: Boolean = false,
+    ): LibraryOpen {
+        if (android.os.Build.VERSION.SDK_INT < 30 ||
+            !android.os.Environment.isExternalStorageManager()
+        ) {
+            return LibraryOpen.Rejected(
+                StorageStatus.UNSUPPORTED,
+                LibraryError.of(
+                    ErrorCode.UNSUPPORTED_STORAGE,
+                    "按路径打开需要「所有文件访问权限」；没有授权时请改用系统选择器（SAF）",
+                ),
+            )
+        }
+        val root = File(com.modelshelf.core.DefaultLocation.filePath(volume))
+        if (!root.isDirectory) {
+            return LibraryOpen.Rejected(
+                StorageStatus.UNAVAILABLE,
+                LibraryError.of(
+                    ErrorCode.DIRECTORY_UNAVAILABLE,
+                    "默认目录不存在：${com.modelshelf.core.DefaultLocation.describe(volume)}；" +
+                        "请先让用户用系统选择器创建它",
+                ),
+            )
+        }
+        if (!root.canWrite()) {
+            return LibraryOpen.Rejected(
+                StorageStatus.UNAVAILABLE,
+                LibraryError.of(ErrorCode.READ_ONLY_DIRECTORY, "默认目录不可写"),
+            )
+        }
+        val store = PrivatePathStore(
+            root,
+            kind = com.modelshelf.core.StorageKind.SHARED_TREE,
+            displayName = "${com.modelshelf.core.DefaultLocation.RELATIVE_DIR} (全盘权限)",
+            opaqueSeed = "allfiles:${com.modelshelf.core.DefaultLocation.describe(volume)}",
+        )
+        return openWithStore(context, store, confirmForeign, confirmIdentity = false)
+    }
+
+    private fun openWithStore(
+        context: Context,
+        store: PathStore,
+        confirmForeign: Boolean,
+        confirmIdentity: Boolean,
+    ): LibraryOpen {
         return try {
             // PRD §2.1：没有库标记却已有别人的文件时，先问用户，不能直接在人家目录里开工。
             if (!confirmForeign) {

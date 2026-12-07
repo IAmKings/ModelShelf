@@ -64,6 +64,18 @@ object ModelLibrarySdk {
      * 单独一个五参重载，避免改动旧签名的二进制形态（契约「只增不改」）。
      */
     /**
+     * 用「默认共享位置」按路径打开（仅 Android 11+ 且已获 `MANAGE_EXTERNAL_STORAGE`）。
+     *
+     * 和 SAF 打开返回同样的 [LibraryOpen]，库布局也一致；区别只是没有系统授权记录，
+     * 卸载/撤销全盘权限后立即失效。没有权限时返回 `Rejected`，不会静默回落私有库。
+     */
+    fun openSharedAtDefaultPath(
+        context: Context,
+        volume: String = "primary",
+        confirmForeign: Boolean = false,
+    ): LibraryOpen = LibraryOpener.openDefaultPath(context.applicationContext, volume, confirmForeign)
+
+    /**
      * 带确认的打开：把「问用户 → 带标志重开」的往返收进库，调用方只需要回答是/否。
      *
      * - `onConfirm` 返回 `true` 才重试，返回 `false` 时**原样返回**该 `Requires*` 结果，

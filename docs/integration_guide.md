@@ -422,3 +422,23 @@ lib.pendingSharedUpgrade()?.let { target ->
 
 SDK **不会**自动切换；这个方法只告诉你「有可升级的位置」。授权 URI 必须由调用方从
 `contentResolver.persistedUriPermissions` 取——SDK 不把 URI 存进返回对象，避免多一处隐式状态。
+
+## 22. 默认共享位置与按路径打开
+
+不让接入方自己拼路径：
+
+```kotlin
+DefaultLocation.RELATIVE_DIR              // "Documents/ModelLibrary"
+DefaultLocation.treeUri()                 // content://.../tree/primary%3ADocuments%2FModelLibrary
+DefaultLocation.filePath()                // /storage/emulated/0/Documents/ModelLibrary
+DefaultLocation.treeUri("1A2B-3C4D")      // 其它卷必须显式传
+```
+
+- **有 SAF**：把 `treeUri()` 作为选择器的 `INITIAL_URI`，用户点一次「使用此文件夹」即可。
+- **只有全盘权限**：`ModelLibrarySdk.openSharedAtDefaultPath(context)`；没有
+  `MANAGE_EXTERNAL_STORAGE` 时返回 `Rejected(UNSUPPORTED, UNSUPPORTED_STORAGE)`，不会静默回落私有库。
+  该库与 SAF 库布局一致，其它 App 仍可用 SAF 授权到同一目录读取；区别是没有系统授权记录，
+  撤销全盘权限或卸载后失效。
+
+`volume` 默认 `primary`；SD 卡、工作资料必须显式传。`Documents` 目录由系统创建，
+用户改名/删除后按路径打开会返回 `DIRECTORY_UNAVAILABLE`，不会替你建影子目录。

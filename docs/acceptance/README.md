@@ -149,3 +149,6 @@ python3 scripts/acceptance/run_case.py A02
 
 | A65 | 私有库检测共享授权并迁移切换 | `python3 scripts/acceptance/run_case.py A65` | `evidence/A65/` |
 | A66 | 无授权时不提示迁移 | `python3 scripts/acceptance/run_case.py A66` | `evidence/A66/` |
+
+| A67 | 无全盘权限时按默认路径打开被拒绝 | `run_case.py A67` | `evidence/A67/` |
+| A68 | 默认位置常量自洽 | `run_case.py A68` | `evidence/A68/` |

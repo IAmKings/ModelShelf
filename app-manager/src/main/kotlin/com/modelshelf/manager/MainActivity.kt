@@ -152,8 +152,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         /** 选择器直接落到品牌目录，少点两层；目录不存在时系统会显示 Documents 根。 */
-        const val DEFAULT_TREE =
-            "content://com.android.externalstorage.documents/document/primary%3ADocuments%2FModelLibrary"
+        val DEFAULT_TREE: String = com.modelshelf.core.DefaultLocation.treeUri()
 
         /** 导入来源固定在 Documents 根，少点一层且不依赖上次位置。 */
         const val DOCUMENTS_ROOT =

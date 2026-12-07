@@ -10,6 +10,7 @@
 == com.modelshelf.core.CanonicalJson
 == com.modelshelf.core.CleanupResult
 == com.modelshelf.core.CleanupResult$Companion
+== com.modelshelf.core.DefaultLocation
 == com.modelshelf.core.DeleteResult
 == com.modelshelf.core.DeleteResult$Busy
 == com.modelshelf.core.DeleteResult$Deleted
@@ -507,6 +508,7 @@ public final class com.modelshelf.core.CacheResult$Ready implements com.modelshe
 public final class com.modelshelf.core.CanonicalJson {
 public final class com.modelshelf.core.CleanupResult {
 public final class com.modelshelf.core.CleanupResult$Companion {
+public final class com.modelshelf.core.DefaultLocation {
 public final class com.modelshelf.core.DeleteResult$Busy implements com.modelshelf.core.DeleteResult {
 public final class com.modelshelf.core.DeleteResult$Deleted implements com.modelshelf.core.DeleteResult {
 public final class com.modelshelf.core.DeleteResult$Failed implements com.modelshelf.core.DeleteResult {
@@ -815,6 +817,7 @@ public final com.modelshelf.sdk.LibraryConfirmation$IdentityChanged copy(com.mod
 public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection);
 public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean);
 public final com.modelshelf.sdk.LibraryOpen open(android.content.Context, com.modelshelf.core.StorageSelection, boolean, boolean, boolean);
+public final com.modelshelf.sdk.LibraryOpen openSharedAtDefaultPath(android.content.Context, java.lang.String, boolean);
 public final com.modelshelf.sdk.LibraryOpen$Ready copy(com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus);
 public final com.modelshelf.sdk.LibraryOpen$Rejected copy(com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError);
 public final com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy(com.modelshelf.core.StorageLocation, java.util.List<java.lang.String>);
@@ -944,8 +947,10 @@ public final java.lang.String component8();
 public final java.lang.String component8();
 public final java.lang.String component8();
 public final java.lang.String contentId();
+public final java.lang.String describe(java.lang.String);
 public final java.lang.String encode(com.modelshelf.core.JsonValue);
 public final java.lang.String encode(java.util.List<com.modelshelf.core.QueuedDownload>);
+public final java.lang.String filePath(java.lang.String);
 public final java.lang.String getCode();
 public final java.lang.String getCode();
 public final java.lang.String getCurrentLibraryId();
@@ -1024,6 +1029,7 @@ public final java.lang.String stagingDir(java.lang.String);
 public final java.lang.String stagingDownload(java.lang.String);
 public final java.lang.String stagingEntry(java.lang.String, java.lang.String);
 public final java.lang.String stagingPayload(java.lang.String);
+public final java.lang.String treeUri(java.lang.String);
 public final java.lang.String validate(java.lang.String);
 public final java.lang.Throwable component4();
 public final java.lang.Throwable getCause();
@@ -1495,6 +1501,7 @@ public static com.modelshelf.sdk.LegacySource$SharedTree copy$default(com.models
 public static com.modelshelf.sdk.LibraryConfirmation$ForeignEntries copy$default(com.modelshelf.sdk.LibraryConfirmation$ForeignEntries, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryConfirmation$IdentityChanged copy$default(com.modelshelf.sdk.LibraryConfirmation$IdentityChanged, com.modelshelf.core.StorageLocation, java.lang.String, java.lang.String, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen open$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, int, java.lang.Object);
+public static com.modelshelf.sdk.LibraryOpen openSharedAtDefaultPath$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, java.lang.String, boolean, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Ready copy$default(com.modelshelf.sdk.LibraryOpen$Ready, com.modelshelf.sdk.ModelLibrary, com.modelshelf.core.StorageLocation, com.modelshelf.core.StorageStatus, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$Rejected copy$default(com.modelshelf.sdk.LibraryOpen$Rejected, com.modelshelf.core.StorageStatus, com.modelshelf.core.LibraryError, int, java.lang.Object);
 public static com.modelshelf.sdk.LibraryOpen$RequiresConfirmation copy$default(com.modelshelf.sdk.LibraryOpen$RequiresConfirmation, com.modelshelf.core.StorageLocation, java.util.List, int, java.lang.Object);
@@ -1507,6 +1514,7 @@ public static final com.modelshelf.core.CacheResult$Disabled INSTANCE;
 public static final com.modelshelf.core.CanonicalJson INSTANCE;
 public static final com.modelshelf.core.CleanupResult access$getNone$cp();
 public static final com.modelshelf.core.CleanupResult$Companion Companion;
+public static final com.modelshelf.core.DefaultLocation INSTANCE;
 public static final com.modelshelf.core.DiagnosticReport$Finding$Severity ERROR;
 public static final com.modelshelf.core.DiagnosticReport$Finding$Severity INFO;
 public static final com.modelshelf.core.DiagnosticReport$Finding$Severity WARN;
@@ -1580,6 +1588,7 @@ public static final int MAX_ITEMS;
 public static final int PACKAGE_SCHEMA_VERSION;
 public static final int PREVIEW_CHARS;
 public static final int[] $EnumSwitchMapping$0;
+public static final java.lang.String BRAND_DIR;
 public static final java.lang.String CODE;
 public static final java.lang.String CODE;
 public static final java.lang.String CODE;
@@ -1604,6 +1613,7 @@ public static final java.lang.String PAYLOAD_DIR;
 public static final java.lang.String POLICY_JSON;
 public static final java.lang.String PROBES_DIR;
 public static final java.lang.String READY_JSON;
+public static final java.lang.String RELATIVE_DIR;
 public static final java.lang.String SDK_VERSION;
 public static final java.lang.String STAGING_DIR;
 public static final long DEFAULT_MAX_BYTES;
@@ -1628,7 +1638,10 @@ public static java.lang.Object migratePrivate$suspendImpl(com.modelshelf.sdk.Mod
 public static java.lang.Object migratePrivate(com.modelshelf.sdk.ModelLibrary, android.content.Context, com.modelshelf.core.MigrationPolicy, kotlin.jvm.functions.Function1<? super com.modelshelf.core.MigrationRecord, kotlin.Unit>, kotlin.coroutines.Continuation<? super com.modelshelf.core.MigrationSummary>);
 public static java.lang.Object openWithConfirmation$default(com.modelshelf.sdk.ModelLibrarySdk, android.content.Context, com.modelshelf.core.StorageSelection, kotlin.jvm.functions.Function2, kotlin.coroutines.Continuation, int, java.lang.Object);
 public static java.lang.String access$nativePath$jd(com.modelshelf.core.ModelHandle);
+public static java.lang.String describe$default(com.modelshelf.core.DefaultLocation, java.lang.String, int, java.lang.Object);
+public static java.lang.String filePath$default(com.modelshelf.core.DefaultLocation, java.lang.String, int, java.lang.Object);
 public static java.lang.String nativePath(com.modelshelf.core.ModelHandle);
+public static java.lang.String treeUri$default(com.modelshelf.core.DefaultLocation, java.lang.String, int, java.lang.Object);
 public static java.util.List access$migrations$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$probes$jd(com.modelshelf.sdk.ModelLibrary);
 public static java.util.List access$progresses$jd(com.modelshelf.sdk.ModelLibrary);
@@ -1643,6 +1656,7 @@ public static kotlin.enums.EnumEntries<com.modelshelf.core.ErrorCode> getEntries
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageKind> getEntries();
 public static kotlin.enums.EnumEntries<com.modelshelf.core.StorageStatus> getEntries();
 public static long peakBytes$default(com.modelshelf.core.SpacePlan, long, long, long, int, java.lang.Object);
+}
 }
 }
 }

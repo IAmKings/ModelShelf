@@ -2622,6 +2622,35 @@ def a64() -> None:
 
 
 @case
+def a67() -> None:
+    """没有全盘权限时，按默认路径打开必须明确拒绝。"""
+    c = Case("A67", "默认路径打开的权限守卫")
+    start_fixture(PKG_A, "夹具 A")
+    m = mark_log("FIXTURE")
+    tap("默认路径打开")
+    line = wait_new_log("FIXTURE", "defaultPath result=", m, 60)
+    c.check("无权限时明确拒绝", line is not None and "result=Rejected" in line, line or "超时")
+    c.check("拒绝原因指向权限", line is not None and ("UNSUPPORTED" in line or "所有文件访问" in line), line or "")
+    return c.finish("全盘权限是逐 App 授权且 Play 有审查，SDK 只检测不申请；无权限时按默认路径打开会被拒绝。")
+
+
+@case
+def a68() -> None:
+    """默认位置常量的 tree URI 与文件路径必须自洽。"""
+    c = Case("A68", "默认位置常量")
+    start_fixture(PKG_A, "夹具 A")
+    m = mark_log("FIXTURE")
+    tap("默认位置")
+    line = wait_new_log("FIXTURE", "defaultLocation tree=", m, 60)
+    ok = line is not None
+    c.check("常量可读", ok, line or "超时")
+    c.check("tree URI 指向 primary:Documents/ModelLibrary",
+            ok and "tree/primary%3ADocuments%2FModelLibrary" in line, line or "")
+    c.check("文件路径以主存储开头", ok and "path=/storage/emulated/0/Documents/ModelLibrary" in line, line or "")
+    return c.finish("接入方不需要自己拼 paths；这一处常量同时服务 SAF 与全盘两条入口。")
+
+
+@case
 def a65() -> None:
     """私有库 + 已有共享授权：提示一次并支持迁移切换。"""
     c = Case("A65", "私有库检测共享授权")
