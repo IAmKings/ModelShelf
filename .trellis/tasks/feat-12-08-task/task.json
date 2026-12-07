@@ -1,6 +1,6 @@
 {
   "title": "私有库检测共享授权并提示迁移",
-  "status": "planning",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "standard",
