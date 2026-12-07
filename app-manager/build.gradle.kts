@@ -17,7 +17,7 @@ val releaseStore = keystoreProps.getProperty("$signingPrefix.storeFile")
     ?.let { rootProject.file(it) }
 val hasReleaseSigning = releaseStore?.isFile == true
 
-val appVersionName = providers.gradleProperty("modelshelfVersionName").orNull ?: "0.1.1"
+val appVersionName = providers.gradleProperty("modelshelfVersionName").orNull ?: "0.1.2"
 val appVersionCode = providers.gradleProperty("modelshelfVersionCode").orNull?.toInt() ?: 100
 
 android {

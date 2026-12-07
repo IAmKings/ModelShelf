@@ -10,5 +10,5 @@ plugins {
 
 // 版本号口径与 Sonlet 一致：versionCode = major*10000 + minor*100 + patch。
 // 构建可用 -PmodelshelfVersionName=... -PmodelshelfVersionCode=... 覆盖（发布脚本注入）。
-extra["defaultVersionName"] = "0.1.1"
+extra["defaultVersionName"] = "0.1.2"
 extra["defaultVersionCode"] = 100

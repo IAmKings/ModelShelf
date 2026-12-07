@@ -2,7 +2,7 @@
 
 共享模型库：把大模型下载一次，放到用户授权的共享目录里，让多个不同签名的 Android App
 读同一份实体。需求与验收口径见 [PRD](docs/Android_Shared_Model_Library_PRD_v1.0.md)，
-当前交付为 `v0.1.1`。
+当前交付为 `v0.1.2`。
 
 [![ci](https://github.com/IAmKings/ModelShelf/actions/workflows/ci.yml/badge.svg)](https://github.com/IAmKings/ModelShelf/actions/workflows/ci.yml)
 
@@ -26,8 +26,8 @@
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation(files("libs/modelshelf-sdk-0.1.1.aar"))
-    implementation(files("libs/modelshelf-core-0.1.1.jar"))
+    implementation(files("libs/modelshelf-sdk-0.1.2.aar"))
+    implementation(files("libs/modelshelf-core-0.1.2.jar"))
     // SDK 的协程依赖需要业务侧显式声明（AAR 不带传递依赖）
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
@@ -45,12 +45,12 @@ when (open) {
 ### 方式二：发布到本机 Maven 仓库
 
 ```bash
-./gradlew :core:publishToMavenLocal :sdk:publishToMavenLocal -PmodelshelfVersionName=0.1.1
+./gradlew :core:publishToMavenLocal :sdk:publishToMavenLocal -PmodelshelfVersionName=0.1.2
 ```
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("com.modelshelf:modelshelf-sdk:0.1.1") }
+dependencies { implementation("com.modelshelf:modelshelf-sdk:0.1.2") }
 ```
 
 > **Kotlin 版本要求**：SDK 用 Kotlin 2.4.21 编译，class 元数据版本 2.4.0。

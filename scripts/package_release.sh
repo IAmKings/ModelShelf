@@ -48,7 +48,11 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 
 cp sdk/build/outputs/aar/sdk-release.aar "$OUT/modelshelf-sdk-$VERSION.aar"
-CORE_JAR="$(ls core/build/libs/core-*.jar | grep -v -- "-sources" | head -n1)"
+CORE_JAR="core/build/libs/core-${VERSION}.jar"
+if [[ ! -f "$CORE_JAR" ]]; then
+  echo "::error:: 找不到 core jar：$CORE_JAR（先跑 :core:jar）" >&2
+  exit 1
+fi
 cp "$CORE_JAR" "$OUT/modelshelf-core-$VERSION.jar"
 cp app-manager/build/outputs/apk/release/app-manager-release.apk "$OUT/modelshelf-manager-$VERSION.apk"
 
