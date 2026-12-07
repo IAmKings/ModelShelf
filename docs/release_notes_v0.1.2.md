@@ -23,9 +23,9 @@
 
 | 文件 | 字节 |
 | --- | --- |
-| `modelshelf-core-0.1.2.jar` | 233,005 |
-| `modelshelf-manager-0.1.2.apk` | 1,621,235 |
-| `modelshelf-sdk-0.1.2.aar` | 218,624 |
+| `modelshelf-core-0.1.2.jar` | 233,005（`22dd58d5…`） |
+| `modelshelf-manager-0.1.2.apk` | 1,621,235（`fdcf526d…`） |
+| `modelshelf-sdk-0.1.2.aar` | 221,319（`68b087b4…`） |
 
 `SHA256SUMS` 随附；`versionCode = 1022`、`versionName = 0.1.2`，签名证书 SHA-256
 `cd1485c5af451ba4708b928e597fcb2640542f2cb8b115eabd66b53275fe1fd4`。
