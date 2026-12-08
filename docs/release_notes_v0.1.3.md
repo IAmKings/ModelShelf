@@ -27,9 +27,9 @@
 
 | 文件 | 字节 |
 | --- | --- |
-| `modelshelf-core-0.1.3.jar` | 233,005 |
-| `modelshelf-manager-0.1.3.apk` | 1,621,235 |
-| `modelshelf-sdk-0.1.3.aar` | 221,335 |
+| `modelshelf-core-0.1.3.jar` | 233,005（`bc679605…`） |
+| `modelshelf-manager-0.1.3.apk` | 1,621,259（`382856d7…`） |
+| `modelshelf-sdk-0.1.3.aar` | 222,130（`3a3a4dd6…`） |
 
 `versionCode = 1032`、`versionName = 0.1.3`；签名 `cd1485c5…`。
 
