@@ -1,43 +1,35 @@
-# Feature Design
+# 设计：迁移评估与带进度迁移
 
-status: draft   # draft | approved
-execution_lane: standard   # quick | standard
+## 契约
 
-## 目标与非目标
-### 目标（Goals）
-- 
+```kotlin
+// core
+data class UpgradeOffer(
+    val location: StorageLocation,
+    val models: Int,
+    val bytes: Long,
+    val alreadySharedBytes: Long,
+    val reason: String,
+) { val benefitBytes get() = (bytes - alreadySharedBytes).coerceAtLeast(0) }
 
-### 非目标（Non-goals）
-- 
-
-## 需求拆解与实现方案
-### 涉及模块与边界
-- （本任务涉及的模块/层/文件/挂载点）
-
-### 核心数据流与逻辑拆解
-```text
-（输入 -> 处理 -> 状态变更 -> 产物/呈现）
+// sdk/ModelLibrary（都带默认实现）
+suspend fun upgradeOffer(): UpgradeOffer? = null
+suspend fun migrateToShared(
+    policy: MigrationPolicy = MigrationPolicy(),
+    onProgress: ((MigrationRecord) -> Unit)? = null,
+): MigrationSummary = MigrationSummary.None
 ```
 
-### 契约变更
-- （新增/修改的公开接口、事件、配置、存储结构，无则填无）
+## 实现要点
 
-### 关键技术选型与取舍
-- （实现路径权衡，为什么选择该方案）
+- `upgradeOffer()`：`store.kind != APP_PRIVATE` → null；取 `persistedUriPermissions` 中 `isWritePermission` 且 scheme=content 的最新一条；用 `SafPathStore` 打开目标目录，累加 `packages/*/ready.json` 的 `totalBytes` 作为 `alreadySharedBytes`；私有侧 `list()` 里 `Ready` 的个数与字节即 `models/bytes`；`finally` 关目标 store。
+- `migrateToShared()`：私有会话时打开目标 store，构造临时 `SafeModelLibrary(target, JSONObject(), location, AVAILABLE, context)` 并委托其 `migratePrivate()`——复用导入、标记、删源逻辑，避免第二套实现；非私有会话直接委托 `migratePrivate()`。
+- 进度：`migratePrivate` 原本已有 `onProgress: ((MigrationRecord) -> Unit)?`，按包回调，`MigrationRecord.fraction` 提供百分比；管理 App 写进 `progressText` 并打 `upgrade progress …` 日志。
+- 日志：`ModelLibrarySdk.autoMigrate` 对非共享库分支调用 `upgradeOffer()`，只打 `MODELSDK upgrade offer models=… bytes=… sharedBytes=… benefit=… opaque=…`。
+- 保留 `pendingSharedUpgrade()`（管理 App 已切到 `upgradeOffer`；旧方法标注不再推荐）。
 
-## 验证计划
-- 每项验收标准对应的**可执行验证命令**（编译/测试/运行入口，按项目配置的规范文件与质量门）：
-  1. 
-- 若存在需要独立测试验证的步骤，请在任务步骤清单（`trellis_task_update` 的 `steps`/`step`）中
-  标注 `verification: 'ai'`；若存在需要人工验收的步骤，标注 `verification: 'human'`。
-- 验证证据在 `trellis-check` 阶段记录；涉及产物验收的改动**必须**提供验证证据，否则不得进入
-  code review。
+## 取舍
 
-## 风险与回滚
-- 风险点（外部依赖、缓存生命周期、契约破坏、数据语义等）：
-  1. 
-- 回滚策略（git revert 点 / 特性开关 / 数据回滚路径）：
-
-## 人审检查点
-- [ ] 需求拆解完整，实现方案清晰
-- [ ] 设计已获用户确认（status=approved）后再进入实现
+- `upgradeOffer` 定为 `suspend`：要看目标目录的 ready 总字节，必然有 IO；放主线程会卡。
+- 用「临时 SafeModelLibrary」而不是抽公共函数：迁移的标记、锁、删源都在 `SafeModelLibrary` 内，抽接口改动面更大，收益不明显。
+- 不新增设备用例：迁移行为已被 A64/A65/A66 覆盖，本次只加函数与文档，`benefitBytes` 由 2 条 JVM 用例覆盖。

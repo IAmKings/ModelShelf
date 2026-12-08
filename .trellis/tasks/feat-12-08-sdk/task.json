@@ -1,10 +1,10 @@
 {
   "title": "把共享迁移评估与带进度迁移下沉为 SDK 契约",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "quick"
   }
 }
