@@ -37,6 +37,8 @@
 4. **体验项**：pathFor 复制进度已接管理 App；后续可加取消。
 5. **继续等外部输入**：§9.1 五项里仍缺 4 项，阶段 3/4 不启动。
 
+| AUD13-10 | P1 | `SafeModelLibrary.queryRaw` | 缺清单/缺发布标记都报 `HASH_MISMATCH`，接入方无法区分「被删」与「内容不符」 | **已修**：细分 `MODEL_MISSING` + 两种 message；A70 通过（Ready → 缺清单 Broken → 自愈 → 缺 ready Broken → 自愈） |
+
 ## 四、已知边界
 
 - 本机 MIUI 不允许 shell 授予 `MANAGE_EXTERNAL_STORAGE`，全盘路径分支由单测覆盖。

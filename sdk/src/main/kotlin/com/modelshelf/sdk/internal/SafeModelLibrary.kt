@@ -108,7 +108,14 @@ internal class SafeModelLibrary(
                 )
                 store.exists(LibraryLayout.packageDir(digest)) -> PackageState.Broken(
                     ref = ref,
-                    error = LibraryError.of(ErrorCode.HASH_MISMATCH, "包目录存在但缺少有效清单或发布标记"),
+                    error = LibraryError.of(
+                        ErrorCode.MODEL_MISSING,
+                        when {
+                            ready != null -> "发布标记存在但清单缺失：目录可能被外部删除或篡改"
+                            manifest != null -> "清单存在但发布标记缺失：上次提交未完成"
+                            else -> "包目录存在但清单与发布标记都缺失"
+                        },
+                    ),
                 )
                 else -> PackageState.Missing(ref)
             }

@@ -2622,6 +2622,48 @@ def a64() -> None:
 
 
 @case
+def a70() -> None:
+    """清单或发布标记缺失时，query 必须明确报 Broken，而不是 Ready/Partial。"""
+    c = Case("A70", "缺清单/缺发布标记的查询语义")
+    opened = start_fixture(PKG_A, "夹具 A")
+    if "kind=SHARED_TREE" not in opened:
+        grant_shared()
+    m = mark_log("FIXTURE")
+    tap("下载小包")
+    wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", m, 120)
+    m = mark_log("FIXTURE")
+    tap("查询状态")
+    c.check("正常状态是 Ready",
+            (lambda l: l is not None and "state=Ready" in l)(wait_new_log("FIXTURE", "queryState key=smoke-tiny", m, 30)), "")
+
+    pkg = f"{SHARED}/packages/{DIGEST_SMOKE}"
+    shell(f"rm -f {pkg}/manifest.json")
+    m = mark_log("FIXTURE")
+    tap("查询状态")
+    line = wait_new_log("FIXTURE", "queryState key=smoke-tiny", m, 30)
+    c.check("缺清单报 Broken", line is not None and "state=Broken" in line, line or "超时")
+    c.check("错误码是 MODEL_MISSING", line is not None and "code=MODEL_MISSING" in line, line or "")
+    c.check("提示指向清单缺失", line is not None and "清单缺失" in line, line or "")
+
+    m = mark_log("FIXTURE")
+    tap("下载小包")
+    wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", m, 120)
+
+    shell(f"rm -f {pkg}/ready.json")
+    m = mark_log("FIXTURE")
+    tap("查询状态")
+    line = wait_new_log("FIXTURE", "queryState key=smoke-tiny", m, 30)
+    c.check("缺发布标记报 Broken", line is not None and "state=Broken" in line, line or "超时")
+    c.check("提示指向发布标记缺失", line is not None and "发布标记缺失" in line, line or "")
+
+    m = mark_log("FIXTURE")
+    tap("下载小包")
+    chk = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", m, 120)
+    c.check("自愈后重新 Ready", chk is not None, chk or "超时")
+    return c.finish("Broken 的 message 要告诉用户缺的是清单还是发布标记；两者后续都能被 ensure 修好。")
+
+
+@case
 def a69() -> None:
     """清单被外部删除后，ensure 必须重新下载，而不是误判已就绪。"""
     c = Case("A69", "清单被删后的自愈")

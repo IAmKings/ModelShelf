@@ -154,3 +154,5 @@ python3 scripts/acceptance/run_case.py A02
 | A68 | 默认位置常量自洽 | `run_case.py A68` | `evidence/A68/` |
 
 | A69 | 清单被外部删除后 ensure 自愈（重新下载并恢复清单） | `run_case.py A69` | `evidence/A69/` |
+
+| A70 | 缺清单/缺发布标记时 query 报 Broken 且提示可区分 | `run_case.py A70` | `evidence/A70/` |

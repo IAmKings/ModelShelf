@@ -684,6 +684,21 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    fun queryState() {
+        val lib = library ?: return log("queryState result=NO_LIBRARY")
+        val ref = com.modelshelf.core.ModelRef("smoke-tiny", 1, SMOKE_DIGEST)
+        when (val state = lib.query(ref)) {
+            is com.modelshelf.core.PackageState.Ready ->
+                log("queryState key=smoke-tiny state=Ready bytes=${state.bytes}")
+            is com.modelshelf.core.PackageState.Partial ->
+                log("queryState key=smoke-tiny state=Partial bytes=${state.bytesWritten}/${state.totalBytes}")
+            is com.modelshelf.core.PackageState.Missing -> log("queryState key=smoke-tiny state=Missing")
+            is com.modelshelf.core.PackageState.Deleting -> log("queryState key=smoke-tiny state=Deleting")
+            is com.modelshelf.core.PackageState.Broken ->
+                log("queryState key=smoke-tiny state=Broken code=${state.error.code} message=${state.error.message}")
+        }
+    }
+
     fun readPolicy() {
         val lib = library ?: return log("policy result=NO_LIBRARY")
         val model = "smoke-tiny"
@@ -1123,6 +1138,7 @@ open class FixtureActivity : ComponentActivity() {
                 Button(onClick = ::pathProbe, modifier = Modifier.weight(1f)) { Text("路径复制") }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::queryState, modifier = Modifier.weight(1f)) { Text("查询状态") }
                 Button(onClick = ::probeDefaultLocation, modifier = Modifier.weight(1f)) { Text("默认位置") }
                 Button(onClick = ::openDefaultPathProbe, modifier = Modifier.weight(1f)) { Text("默认路径打开") }
             }

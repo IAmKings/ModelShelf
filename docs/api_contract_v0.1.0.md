@@ -199,3 +199,13 @@ interface，新增 `RequiresIdentityConfirmation` 后，调用方若对 `when` �
 | --- | --- | --- |
 | `DefaultLocation`（core） | 新公开对象 | `BRAND_DIR`/`RELATIVE_DIR`/`treeUri(volume)`/`filePath(volume)`/`describe(volume)` |
 | `ModelLibrarySdk.openSharedAtDefaultPath(context, volume, confirmForeign)` | 新重载 | 仅全盘权限可用；返回常规 `LibraryOpen` |
+
+## 0.1.3 行为细化：Broken 的错误码
+
+包目录存在但**清单缺失**或**发布标记缺失**时，`query` 返回 `Broken`，错误码为
+`MODEL_MISSING`（此前统一是 `HASH_MISMATCH`），message 区分两种缺失：
+
+- 「发布标记存在但清单缺失：目录可能被外部删除或篡改」
+- 「清单存在但发布标记缺失：上次提交未完成」
+
+两者都能被 `ensure` 重下修复；`HASH_MISMATCH` 仍用于「清单/发布标记的内容标识不符」。
