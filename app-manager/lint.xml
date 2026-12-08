@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- 品牌图标是满版方形 legacy 图；自适应版另有 anydpi-v33 资源，保留方形不是缺陷。 -->
+    <issue id="IconLauncherShape" severity="ignore" />
+    <!-- targetSdk 35 是 0.1.x 的刻意选择（见 docs/audit_v0.1.3.md AUD-03），0.2 再升。 -->
+    <issue id="OldTargetApi" severity="ignore" />
+</lint>

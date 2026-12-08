@@ -39,6 +39,8 @@
 
 | AUD13-10 | P1 | `SafeModelLibrary.queryRaw` | 缺清单/缺发布标记都报 `HASH_MISMATCH`，接入方无法区分「被删」与「内容不符」 | **已修**：细分 `MODEL_MISSING` + 两种 message；A70 通过（Ready → 缺清单 Broken → 自愈 → 缺 ready Broken → 自愈） |
 
+| AUD13-11 | P3 | `app-manager` lint | `UseKtx`/`AutoboxingStateCreation` 已清零；`MonochromeLauncherIcon` 已补；`mipmap-anydpi-v26` 合并进 `anydpi`（minSdk 26）；`IconLauncherShape` 与 `OldTargetApi` 在 `app-manager/lint.xml` 里按理由忽略；`DataExtractionRules` 剩 1 条（`allowBackup=false` 时的冗余提示），保留告警不抑制 | 已处理/记录 |
+
 ## 四、已知边界
 
 - 本机 MIUI 不允许 shell 授予 `MANAGE_EXTERNAL_STORAGE`，全盘路径分支由单测覆盖。

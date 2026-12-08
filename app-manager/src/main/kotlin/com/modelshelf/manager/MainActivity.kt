@@ -1,9 +1,11 @@
 package com.modelshelf.manager
 
+import androidx.core.content.edit
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.net.toUri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -143,7 +145,7 @@ class MainActivity : ComponentActivity() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-            putExtra("android.provider.extra.INITIAL_URI", Uri.parse(initial))
+            putExtra("android.provider.extra.INITIAL_URI", initial.toUri())
         }
         // 两个入口都带 INITIAL_URI，必须由调用方说明意图：
         // 早先按 `initial != null` 分派，导致「选导入来源」也被当成「换库根」。
@@ -172,8 +174,6 @@ internal object ThemePrefs {
 
     fun write(context: android.content.Context, mode: ThemeMode) {
         context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY, mode.name)
-            .apply()
+            .edit { putString(KEY, mode.name) }
     }
 }

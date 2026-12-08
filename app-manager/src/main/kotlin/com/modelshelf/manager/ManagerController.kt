@@ -1,9 +1,12 @@
 package com.modelshelf.manager
 
+import androidx.core.content.edit
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.modelshelf.core.DeleteResult
@@ -68,7 +71,7 @@ internal class ManagerController(private val appContext: Context) {
         private set
     var openErrorHint by mutableStateOf<String?>(null)
         private set
-    var grantCount by mutableStateOf(0)
+    var grantCount by mutableIntStateOf(0)
     var upgradeAvailable by mutableStateOf<StorageLocation?>(null)
         private set
     private var upgradeDismissed = false
@@ -79,7 +82,7 @@ internal class ManagerController(private val appContext: Context) {
     var progressText by mutableStateOf("—")
     var pathProgressText by mutableStateOf("—")
         private set
-    var pathProgressFraction by mutableStateOf(0f)
+    var pathProgressFraction by mutableFloatStateOf(0f)
         private set
     /** 下载前的确认态：非空表示界面上正等用户点「确认下载」。 */
     var pendingIdentity by mutableStateOf<LibraryOpen.RequiresIdentityConfirmation?>(null)
@@ -172,9 +175,7 @@ internal class ManagerController(private val appContext: Context) {
     fun onTreeGranted(treeUri: String) {
         // 记住授权以便下次启动直接复用；原始 URI 只留在 App 私有偏好里，不进日志与诊断报告。
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_TREE, treeUri)
-            .apply()
+            .edit { putString(KEY_TREE, treeUri) }
         log("已绑定共享目录（原始 URI 不落日志）")
         open(StorageSelection.SharedTree(treeUri))
     }
@@ -285,7 +286,7 @@ internal class ManagerController(private val appContext: Context) {
                     .put("lastUsedAtMillis", root.lastUsedAtMillis),
             )
         }
-        librariesPrefs().edit().putString("roots", array.toString()).apply()
+        librariesPrefs().edit { putString("roots", array.toString()) }
     }
 
     private fun registerLibrary(selection: StorageSelection, location: StorageLocation) {
@@ -304,7 +305,7 @@ internal class ManagerController(private val appContext: Context) {
 
     fun switchLibrary(root: LibraryRoot) {
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(KEY_TREE, root.treeUri).apply()
+            .edit { putString(KEY_TREE, root.treeUri) }
         log("切换库根 opaque=${root.opaqueId} name=${root.displayName}")
         open(StorageSelection.SharedTree(root.treeUri), confirmIdentity = true)
     }
@@ -586,8 +587,7 @@ internal class ManagerController(private val appContext: Context) {
 
     fun updateWifiOnly(value: Boolean) {
         wifiOnly = value
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_WIFI_ONLY, value).apply()
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(KEY_WIFI_ONLY, value) }
         log("网络策略 wifiOnly=$value")
     }
 
@@ -668,8 +668,8 @@ internal class ManagerController(private val appContext: Context) {
     }
 
     private fun saveQueue() {
-        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_QUEUE, QueueCodec.encode(queue.toList())).apply()
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit { putString(KEY_QUEUE, QueueCodec.encode(queue.toList())) }
     }
 
     private fun manifestUrlFor(target: ModelTarget): String =

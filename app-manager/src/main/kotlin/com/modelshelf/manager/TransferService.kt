@@ -1,5 +1,6 @@
 package com.modelshelf.manager
 
+import androidx.core.content.edit
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -79,7 +80,7 @@ class TransferService : Service() {
         val allowMetered = intent.getBooleanExtra(EXTRA_ALLOW_METERED, true)
         val reference = ModelRef(modelId, version, digest)
         currentLabel = "$modelId@$version"
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("result:$digest").apply()
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit { remove("result:$digest") }
         startForeground(NOTIFICATION_ID, notification("正在准备下载 $currentLabel", 0, 0))
         log("后台服务 启动 $reference")
 
@@ -182,7 +183,7 @@ class TransferService : Service() {
     }
 
     private fun publish(digest: String, value: String) {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("result:$digest", value).apply()
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit { putString("result:$digest", value) }
     }
 
     private fun log(line: String) = Log.i(TAG, line)

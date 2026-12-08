@@ -120,3 +120,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
+
+android {
+    lint {
+        lintConfig = file("lint.xml")
+    }
+}
