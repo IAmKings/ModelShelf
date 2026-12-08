@@ -1,19 +1,25 @@
-# Feature Code Review
-
-status: missing   # missing | passed | blocking
-
-## Diff 范围
--
-
-## 发现
-| 级别 | 问题 | 文件 | 建议 |
-|------|------|------|------|
-| | | | |
-
-## 验证证据
-- `trellis-check`：
-- 项目质量门（编译/测试/运行验证，按项目配置的规范文件（`.trellis/doc.json` 的 files；无配置时使用 root 默认目录））：
+# 评审：0.1.2 代码质量审查
 
 ## 结论
-- [ ] 通过（含 `trellis-check` 与任务要求的验证）
-- [ ] 需修复后重审
+
+可在此基础上开 0.1.3；无阻断项。P1 三项已修，P2 四项记录并排期，P3 两项记录。
+
+## 改动面
+
+| 文件 | 改动 | 风险 |
+| --- | --- | --- |
+| `sdk/.../store/PrivatePathStore.kt` | `statOrFail()` 替代两处 `!!`，空时抛 `IO_ERROR` | 低：只在文件刚创建就消失时改变异常类型，正常路径不变 |
+| `sdk/.../TransferEngine.kt` | `queryReady()` 显式判空，不再 `!!` | 低：清单缺失仍返回 `false`，行为等价、语义更清楚 |
+| 5 个 markdown | 修正指向已删除旧文档的链接 | 无 |
+| 新增 `docs/audit_v0.1.3.md`、`docs/release_checklist_v0.1.3.md` | 审查结论与下个版本门禁 | 无 |
+
+## 有意不做
+
+- `Thread.sleep` 改 `delay`：需要把 `ensure` 的调度作用域收进引擎，收益小于回归风险，留 0.2。
+- 131 处 `runCatching`/`catch (Exception)` 全面改写：抽查都是有意的错误码收敛，不做批量重构。
+- 测试里的 `!!`：不影响生产路径。
+
+## 判据复核
+
+- 公开 API 未变（1809 行一致）；无新增依赖；无版本号变更。
+- 两个 P1 修复都能用「文件/清单被外部删除」构造，已列入 0.1.3 回归建议。
