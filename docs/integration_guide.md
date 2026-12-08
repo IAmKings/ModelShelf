@@ -442,3 +442,24 @@ DefaultLocation.treeUri("1A2B-3C4D")      // 其它卷必须显式传
 
 `volume` 默认 `primary`；SD 卡、工作资料必须显式传。`Documents` 目录由系统创建，
 用户改名/删除后按路径打开会返回 `DIRECTORY_UNAVAILABLE`，不会替你建影子目录。
+
+## 21. 私有库何时该搬到共享目录
+
+SDK 只报告，不弹窗、不迁移：
+
+```kotlin
+val offer = library.upgradeOffer()          // 私有库 + 有效写授权时非空
+if (offer != null) {
+    Log.i("App", offer.reason)              // 自带可读文案
+    // 由你决定是否提示；要迁就：
+    library.migrateToShared { progress ->   // MigrationRecord：modelId/bytes/totalBytes/fraction
+        Log.i("App", "迁移 ${progress.modelId} ${progress.fraction}")
+    }
+}
+```
+
+- `upgradeOffer()` 是只读的；`benefitBytes = bytes - alreadySharedBytes`。
+- `migrateToShared()` 在**私有会话**里即可调用，内部自己找最近一条写授权；成功后删私有副本。
+- 不调用也没关系：首次 `open(AppPrivate)` 成功后 logcat 会打一条
+  `MODELSDK upgrade offer models=… bytes=… benefit=…`，开发者看日志即可发现。
+- SDK 不申请存储权限；权限仍由 App 自己通过选择器或全盘权限取得。

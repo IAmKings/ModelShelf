@@ -40,6 +40,21 @@ data class MigrationRecord(
 
 }
 
+/**
+ * 「私有库可以搬到共享目录」的评估结果。SDK 只报告，不弹窗、不迁移；
+ * 是否提示用户、什么时候迁，由接入方决定。
+ */
+data class UpgradeOffer(
+    val location: StorageLocation,
+    val models: Int,
+    val bytes: Long,
+    val alreadySharedBytes: Long,
+    val reason: String,
+) {
+    /** 搬过去真正能省下的字节；共享库里已有的同名包不算收益。 */
+    val benefitBytes: Long get() = (bytes - alreadySharedBytes).coerceAtLeast(0L)
+}
+
 data class MigrationSummary(
     val imported: Int = 0,
     val skipped: Int = 0,

@@ -84,6 +84,24 @@ python3 scripts/verify_public_api.py              # 公开 API 与基线比对
 验收证据在 `docs/acceptance/`（A01–A20、A22–A38），逐条含执行命令、日志与已知限制。
 
 
+## 存储与拷贝：谁占空间、谁复制
+
+| 场景 | 模型存在哪 | 额外占几份 |
+| --- | --- | --- |
+| 共享库（SAF 授权 / 全盘路径） | 用户目录 `Documents/ModelLibrary` | 1 份，多个 App 共用同一份 |
+| 私有库（`AppPrivate`） | 本 App `filesDir/ModelLibrary` | 每个 App 各 1 份 |
+| 直接读 fd / 流 | 不复制 | 0 份 |
+| 引擎只吃路径 → `cache()`（默认关） | 本 App `files/model-cache` | 1 份额外，>64MiB 才开、TTL 7 天、LRU 淘汰 |
+| `pathFor()` 按需子集 | 同上 | 1 份额外，有上限 |
+| `migrateToShared()`（显式） | 搬到共享目录，成功后删私有副本 | 迁移完成后 1 份 |
+
+三条边界：
+
+1. **卸载 App 会删掉它的私有库和缓存，不会动共享目录。**
+2. **SDK 不会为了省空间去删别的 App 的东西**，只淘汰自己的缓存。
+3. **迁移是显式动作**：`upgradeOffer()` 只评估（不写、不弹窗、不申请权限），
+   `migrateToShared()` 才真正搬；SDK 从不后台静默搬迁。
+
 ## 仓库体积
 
 构建产物与测试模型都不入库；需要腾空间时跑：

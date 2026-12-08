@@ -699,6 +699,22 @@ open class FixtureActivity : ComponentActivity() {
         }
     }
 
+    fun evaluateUpgrade() {
+        val lib = library ?: return log("upgradeOffer result=NO_LIBRARY")
+        scope.io {
+            val offer = runCatching { lib.upgradeOffer() }.getOrNull()
+            if (offer == null) {
+                log("upgradeOffer result=none")
+            } else {
+                log(
+                    "upgradeOffer result=ready models=${offer.models} bytes=${offer.bytes} " +
+                        "shared=${offer.alreadySharedBytes} benefit=${offer.benefitBytes} " +
+                        "opaque=${offer.location.opaqueRootId}",
+                )
+            }
+        }
+    }
+
     fun readPolicy() {
         val lib = library ?: return log("policy result=NO_LIBRARY")
         val model = "smoke-tiny"

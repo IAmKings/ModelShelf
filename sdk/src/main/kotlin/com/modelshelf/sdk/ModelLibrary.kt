@@ -19,6 +19,7 @@ import com.modelshelf.core.PathResult
 import com.modelshelf.core.MigrationPolicy
 import com.modelshelf.core.MigrationRecord
 import com.modelshelf.core.MigrationSummary
+import com.modelshelf.core.UpgradeOffer
 import com.modelshelf.core.ProbeInfo
 import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageStatus
@@ -176,6 +177,21 @@ interface ModelLibrary {
      * 默认返回 null，第三方实现不需要关心。
      */
     fun pendingSharedUpgrade(): StorageLocation? = null
+
+    /**
+     * 评估「私有库能否搬到共享目录」。只读：不写、不迁、不申请权限。
+     * 私有库且存在有效写授权时返回非空；其余情况 null。
+     */
+    suspend fun upgradeOffer(): UpgradeOffer? = null
+
+    /**
+     * 把私有库搬到共享目录，并按包回调进度（复用 [MigrationRecord]，含 fraction）。
+     * 与 [migratePrivate] 的区别：本方法在**私有会话**里即可调用，内部自己拿共享授权。
+     */
+    suspend fun migrateToShared(
+        policy: MigrationPolicy = MigrationPolicy(),
+        onProgress: ((MigrationRecord) -> Unit)? = null,
+    ): MigrationSummary = MigrationSummary.None
 
     suspend fun migratePrivate(
         context: android.content.Context,

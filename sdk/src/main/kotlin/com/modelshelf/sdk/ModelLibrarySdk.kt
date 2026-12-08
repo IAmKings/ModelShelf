@@ -145,8 +145,19 @@ object ModelLibrarySdk {
      */
     private fun autoMigrate(context: Context, opened: LibraryOpen) {
         val ready = opened as? LibraryOpen.Ready ?: return
-        if (ready.location.kind != com.modelshelf.core.StorageKind.SHARED_TREE) return
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            if (ready.location.kind != com.modelshelf.core.StorageKind.SHARED_TREE) {
+                // 私有库：只报「可以搬」，不弹窗、不迁移；开发者看日志即可知道。
+                runCatching { ready.library.upgradeOffer() }.getOrNull()?.let { offer ->
+                    android.util.Log.i(
+                        "MODELSDK",
+                        "upgrade offer models=${offer.models} bytes=${offer.bytes} " +
+                            "sharedBytes=${offer.alreadySharedBytes} benefit=${offer.benefitBytes} " +
+                            "opaque=${offer.location.opaqueRootId}",
+                    )
+                }
+                return@launch
+            }
             runCatching { ready.library.migratePrivate(context) }
                 .onSuccess {
                     android.util.Log.i(

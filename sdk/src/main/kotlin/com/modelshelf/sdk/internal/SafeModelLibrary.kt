@@ -39,12 +39,14 @@ import com.modelshelf.core.StorageLocation
 import com.modelshelf.core.StorageStatus
 import com.modelshelf.core.TransferPolicy
 import com.modelshelf.core.TransferProgress
+import com.modelshelf.core.UpgradeOffer
 import com.modelshelf.core.VerifyResult
 import com.modelshelf.sdk.LegacySource
 import com.modelshelf.sdk.ModelLibrary
 import com.modelshelf.sdk.TransferControl
 import com.modelshelf.sdk.internal.store.PathStore
 import com.modelshelf.sdk.internal.store.PrivatePathStore
+import com.modelshelf.sdk.internal.store.SafPathStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -570,6 +572,62 @@ internal class SafeModelLibrary(
             ?: return null
         val name = grant.uri.lastPathSegment?.substringAfterLast('/')?.substringAfter(':') ?: "shared"
         return StorageLocation(StorageKind.SHARED_TREE, name, StorageLocation.opaqueId(grant.uri.toString()))
+    }
+
+    private fun newestWriteGrant() = context.contentResolver.persistedUriPermissions
+        .filter { it.isWritePermission && it.uri.scheme == "content" }
+        .maxByOrNull { it.persistedTime }
+
+    private fun displayNameOf(uri: android.net.Uri): String =
+        uri.lastPathSegment?.substringAfterLast('/')?.substringAfter(':')?.takeIf { it.isNotBlank() } ?: "shared"
+
+    override suspend fun upgradeOffer(): UpgradeOffer? = withContext(Dispatchers.IO) {
+        if (store.kind != StorageKind.APP_PRIVATE) return@withContext null
+        val grant = newestWriteGrant() ?: return@withContext null
+        val mine = list().filterIsInstance<PackageState.Ready>()
+        if (mine.isEmpty()) return@withContext null
+        val target = runCatching { SafPathStore(context, grant.uri) }.getOrNull()
+            ?: return@withContext null
+        try {
+            var sharedBytes = 0L
+            target.list(LibraryLayout.PACKAGES_DIR).filter { it.isDirectory }.forEach { entry ->
+                sharedBytes += runCatching {
+                    JsonDocuments.read(target, LibraryLayout.packageReady(entry.name))?.optLong("totalBytes", 0L) ?: 0L
+                }.getOrDefault(0L)
+            }
+            val bytes = mine.sumOf { it.bytes }
+            UpgradeOffer(
+                location = StorageLocation(StorageKind.SHARED_TREE, displayNameOf(grant.uri), StorageLocation.opaqueId(grant.uri.toString())),
+                models = mine.size,
+                bytes = bytes,
+                alreadySharedBytes = sharedBytes,
+                reason = "私有库里有 ${mine.size} 个模型（${bytes / 1024 / 1024} MiB），共享目录已有写授权；搬过去可让多个应用共用同一份",
+            )
+        } finally {
+            runCatching { target.close() }
+        }
+    }
+
+    override suspend fun migrateToShared(
+        policy: MigrationPolicy,
+        onProgress: ((MigrationRecord) -> Unit)?,
+    ): MigrationSummary = withContext(Dispatchers.IO) {
+        if (store.kind != StorageKind.APP_PRIVATE) {
+            return@withContext migratePrivate(context, policy, onProgress)
+        }
+        val grant = newestWriteGrant() ?: return@withContext MigrationSummary.None
+        val target = SafPathStore(context, grant.uri)
+        try {
+            val location = StorageLocation(
+                StorageKind.SHARED_TREE,
+                displayNameOf(grant.uri),
+                StorageLocation.opaqueId(grant.uri.toString()),
+            )
+            val targetLibrary = SafeModelLibrary(target, JSONObject(), location, StorageStatus.AVAILABLE, context)
+            targetLibrary.migratePrivate(context, policy, onProgress)
+        } finally {
+            runCatching { target.close() }
+        }
     }
 
     override suspend fun migratePrivate(

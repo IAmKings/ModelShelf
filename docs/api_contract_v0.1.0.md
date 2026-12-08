@@ -209,3 +209,13 @@ interface，新增 `RequiresIdentityConfirmation` 后，调用方若对 `when` �
 - 「清单存在但发布标记缺失：上次提交未完成」
 
 两者都能被 `ensure` 重下修复；`HASH_MISMATCH` 仍用于「清单/发布标记的内容标识不符」。
+
+## beta.13 之后的契约增量（迁移评估）
+
+| 新增 | 说明 |
+| --- | --- |
+| `ModelLibrary.upgradeOffer(): UpgradeOffer?`（suspend） | 只读评估；私有库 + 有效写授权时非空，默认实现返回 `null` |
+| `ModelLibrary.migrateToShared(policy, onProgress)`（suspend） | 私有会话内迁移；`onProgress` 复用 `MigrationRecord`，默认返回 `MigrationSummary.None` |
+| `core.UpgradeOffer` | `location/models/bytes/alreadySharedBytes/reason` + 派生 `benefitBytes` |
+
+两者都是**新增默认实现**，旧实现无需修改；`pendingSharedUpgrade()` 保留但不再推荐使用。

@@ -801,14 +801,20 @@ internal class ManagerController(private val appContext: Context) {
 
     private fun detectUpgrade() {
         val lib = library ?: return
-        val target = runCatching { lib.pendingSharedUpgrade() }.getOrNull()
-        if (target == null || upgradeDismissed) {
-            upgradeAvailable = null
-            log("upgrade available=none")
-            return
+        io {
+            val offer = runCatching { lib.upgradeOffer() }.getOrNull()
+            if (offer == null || upgradeDismissed) {
+                upgradeAvailable = null
+                log("upgrade available=none")
+                return@io
+            }
+            upgradeAvailable = offer.location
+            log(
+                "upgrade offer models=${offer.models} bytes=${offer.bytes} " +
+                    "shared=${offer.alreadySharedBytes} benefit=${offer.benefitBytes} " +
+                    "opaque=${offer.location.opaqueRootId}",
+            )
         }
-        upgradeAvailable = target
-        log("upgrade available=${target.opaqueRootId} name=${target.displayName}")
     }
 
     /** 保持私有：本次会话不再提示。 */
@@ -831,7 +837,12 @@ internal class ManagerController(private val appContext: Context) {
         io {
             when (val opened = ModelLibrarySdk.open(appContext, StorageSelection.SharedTree(uri), confirmForeign = true, confirmIdentity = true)) {
                 is LibraryOpen.Ready -> {
-                    val summary = runCatching { opened.library.migratePrivate(appContext) }.getOrElse { error ->
+                    val summary = runCatching {
+                        opened.library.migratePrivate(appContext) { record ->
+                            progressText = "迁移 ${record.modelId} ${record.bytes / 1024} / ${record.totalBytes / 1024} KiB"
+                            log("upgrade progress model=${record.modelId} state=${record.state} bytes=${record.bytes}/${record.totalBytes}")
+                        }
+                    }.getOrElse { error ->
                         log("upgrade migrate failed: ${error.message}")
                         return@io
                     }
