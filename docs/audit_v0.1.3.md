@@ -27,6 +27,8 @@
 | AUD13-07 | P2 | 全模块 | lint warning：`UseKtx`、`AutoboxingStateCreation`、`LockedOrientationActivity`（夹具）等 | 0.1.3 清 `UseKtx` 与装箱；夹具项保持 |
 | AUD13-08 | P3 | `samples/consumer` | 依赖根 `buildscript` 提升 Kotlin 2.4.21 才可编译（AGP 9 内置版本读不了元数据） | 已写进 `compat_matrix`；0.1.3 观察 AGP 更新后是否可移除 |
 
+| AUD13-09 | P0 | `sdk/.../TransferEngine.kt:462` | `commit()` 见到 `ready.json` 就早退，清单被删时会把「下载完但未发布」误当成功，且留下 staging。A69 回归首次运行即暴露 | **已修**：只有「ready + 清单且 contentId 一致」才早退，否则删 ready 当半成品重建；A69 通过 |
+
 ## 三、0.1.3 建议顺序
 
 1. **数据正确性**：审计修复后补一条回归（清单在 `queryReady` 与 `read` 之间被删，`ensure` 应重新下载而非误判已就绪）。

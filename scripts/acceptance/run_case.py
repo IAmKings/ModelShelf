@@ -2622,6 +2622,29 @@ def a64() -> None:
 
 
 @case
+def a69() -> None:
+    """清单被外部删除后，ensure 必须重新下载，而不是误判已就绪。"""
+    c = Case("A69", "清单被删后的自愈")
+    opened = start_fixture(PKG_A, "夹具 A")
+    if "kind=SHARED_TREE" not in opened:
+        grant_shared()
+    m = mark_log("FIXTURE")
+    tap("下载小包")
+    wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", m, 120)
+    manifest = f"{SHARED}/packages/{DIGEST_SMOKE}/manifest.json"
+    c.check("清单已发布", file_size(manifest) > 0, manifest)
+    shell(f"rm -f {manifest}")
+    c.check("清单被删", file_size(manifest) <= 0, manifest)
+    m = mark_log("FIXTURE")
+    tap("下载小包")
+    line = wait_new_log("FIXTURE", "ensure key=smoke-tiny result=Ready", m, 180)
+    ok = line is not None
+    c.check("重新下载而不是误判就绪", ok and "network=0" not in line, line or "超时")
+    c.check("清单已恢复", file_size(manifest) > 0, file_size(manifest))
+    return c.finish("ready.json 存在但清单缺失时，queryReady 必须判否；修复前这里会 NPE 或误判 Ready。")
+
+
+@case
 def a67() -> None:
     """没有全盘权限时，按默认路径打开必须明确拒绝。"""
     c = Case("A67", "默认路径打开的权限守卫")

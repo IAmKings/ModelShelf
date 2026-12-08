@@ -152,3 +152,5 @@ python3 scripts/acceptance/run_case.py A02
 
 | A67 | 无全盘权限时按默认路径打开被拒绝 | `run_case.py A67` | `evidence/A67/` |
 | A68 | 默认位置常量自洽 | `run_case.py A68` | `evidence/A68/` |
+
+| A69 | 清单被外部删除后 ensure 自愈（重新下载并恢复清单） | `run_case.py A69` | `evidence/A69/` |

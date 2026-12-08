@@ -460,8 +460,13 @@ internal class TransferEngine(
         val digest = ref.packageDigest
         val packageDir = LibraryLayout.packageDir(digest)
         if (store.exists(LibraryLayout.packageReady(digest))) {
-            // 另一个进程（理论上不可能，锁在手里）已经发布：以已发布为准
-            return
+            // 持锁期间理论上不会有人发布；但 ready 可能存在而清单已丢（外部删除、半截恢复）。
+            // 只有「ready + 清单且摘要一致」才算真发布，否则当半成品重建，否则会永远停在缺清单状态。
+            val published = JsonDocuments.read(store, LibraryLayout.packageManifest(digest))
+                ?.let { runCatching { ManifestCodec.parse(it).contentId() == digest }.getOrDefault(false) }
+                ?: false
+            if (published) return
+            runCatching { store.delete(LibraryLayout.packageReady(digest)) }
         }
         if (store.exists(packageDir) && store.list(packageDir).isNotEmpty()) {
             // 半成品目录：先清空，避免上次中断留下的旧文件混进新提交（A10）
