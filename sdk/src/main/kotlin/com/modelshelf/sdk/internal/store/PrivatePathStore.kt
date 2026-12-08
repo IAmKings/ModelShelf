@@ -59,10 +59,18 @@ class PrivatePathStore(
     override fun createFile(path: String, replace: Boolean): PathStore.Entry {
         val file = resolve(path)
         file.parentFile?.let { if (!it.isDirectory) require(it.mkdirs() || it.isDirectory) }
-        if (!replace && file.exists()) return stat(path)!!
+        if (!replace && file.exists()) return statOrFail(path)
         if (!file.exists()) require(file.createNewFile()) { "无法创建文件：$path" }
-        return stat(path)!!
+        return statOrFail(path)
     }
+
+    private fun statOrFail(path: String): PathStore.Entry =
+        stat(path) ?: throw com.modelshelf.core.LibraryException(
+            com.modelshelf.core.LibraryError.of(
+                com.modelshelf.core.ErrorCode.IO_ERROR,
+                "文件刚创建就消失了：$path",
+            ),
+        )
 
     override fun openInput(path: String): InputStream = FileInputStream(resolve(path))
 

@@ -1,4 +1,4 @@
-> 历史快照：已被 [docs/prd_completion_v0.1.0-beta.15.md](prd_completion_v0.1.0-beta.15.md) 取代。最新口径（55 个用例、A53–A56）请以 beta.15 为准。
+> 历史快照：已被 [docs/prd_completion_v0.1.0-beta.20.md](prd_completion_v0.1.0-beta.20.md) 取代。最新口径（55 个用例、A53–A56）请以 beta.15 为准。
 
 # PRD 完成情况（对照 v1.0，截至 v0.1.0-beta.8）
 

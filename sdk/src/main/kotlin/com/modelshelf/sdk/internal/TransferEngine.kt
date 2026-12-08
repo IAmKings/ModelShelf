@@ -511,9 +511,8 @@ internal class TransferEngine(
     private fun queryReady(ref: ModelRef): Boolean {
         val digest = ref.packageDigest
         if (!store.exists(LibraryLayout.packageReady(digest))) return false
-        val manifest = runCatching {
-            ManifestCodec.parse(JsonDocuments.read(store, LibraryLayout.packageManifest(digest))!!)
-        }.getOrNull() ?: return false
+        val json = JsonDocuments.read(store, LibraryLayout.packageManifest(digest)) ?: return false
+        val manifest = runCatching { ManifestCodec.parse(json) }.getOrNull() ?: return false
         return manifest.contentId() == digest
     }
 
