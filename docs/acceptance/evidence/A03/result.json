@@ -1,34 +1,34 @@
 {
   "case": "A03",
   "title": "取消目录选择不触发下载且给出指引",
-  "startedAt": "2026-12-07T16:33:53+0800",
-  "finishedAt": "2026-12-07T16:34:05+0800",
+  "startedAt": "2026-12-09T01:35:56+0800",
+  "finishedAt": "2026-12-09T01:36:09+0800",
   "passed": true,
   "checks": [
     {
       "name": "夹具 A 已打开共享库",
       "ok": true,
-      "detail": "12-07 16:33:53.988 20182 20484 I FIXTURE : 夹具 A 16:33:53 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-09 01:35:56.658  3417  4981 I FIXTURE : 夹具 A 01:35:56 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "选择器确实被取消关闭",
       "ok": true,
-      "detail": "mCurrentFocus=Window{343146f u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}"
+      "detail": "mCurrentFocus=Window{e45b44a u0 com.modelshelf.fixture.alpha/com.modelshelf.fixture.alpha.MainActivity}"
     },
     {
       "name": "记录到取消",
       "ok": true,
-      "detail": "12-07 16:34:04.042 20182 20182 I FIXTURE : 夹具 A 16:34:04 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
+      "detail": "12-09 01:36:07.963  3417  3417 I FIXTURE : 夹具 A 01:36:07 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
     },
     {
       "name": "取消时给出可见指引",
       "ok": true,
-      "detail": "12-07 16:34:04.042 20182 20182 I FIXTURE : 夹具 A 16:34:04 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
+      "detail": "12-09 01:36:07.963  3417  3417 I FIXTURE : 夹具 A 01:36:07 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择"
     },
     {
       "name": "库仍可用，未被降级",
       "ok": true,
-      "detail": "12-07 16:33:53.988 20182 20484 I FIXTURE : 夹具 A 16:33:53 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-09 01:35:56.658  3417  4981 I FIXTURE : 夹具 A 01:35:56 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "取消后没有发起下载",
@@ -38,7 +38,7 @@
   ],
   "notes": "取消选择后库状态不变，也没有触发任何目录写入或下载。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n12-07 16:34:04.042 20182 20182 I FIXTURE : 夹具 A 16:34:04 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择",
+    "fixture-logcat": "--------- beginning of main\n12-09 01:36:07.963  3417  3417 I FIXTURE : 夹具 A 01:36:07 pick_tree result=CANCELED guidance=未选择目录时不会发起下载，可再次选择",
     "server.jsonl": ""
   }
 }

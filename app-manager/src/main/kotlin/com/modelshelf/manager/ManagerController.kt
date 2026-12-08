@@ -72,6 +72,10 @@ internal class ManagerController(private val appContext: Context) {
     var openErrorHint by mutableStateOf<String?>(null)
         private set
     var grantCount by mutableIntStateOf(0)
+    var recommendDismissed by mutableStateOf(
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_RECOMMEND_DISMISSED, false),
+    )
+        private set
     var upgradeAvailable by mutableStateOf<StorageLocation?>(null)
         private set
     private var upgradeDismissed = false
@@ -142,6 +146,18 @@ internal class ManagerController(private val appContext: Context) {
     private var lastSelection: StorageSelection? = null
 
     fun openAuto() = open(StorageSelection.Auto)
+
+    /** 首屏推荐卡片的显示条件：没走共享库、没有可用授权、用户也没关掉。 */
+    val showRecommendation: Boolean
+        get() = grantCount == 0 && !recommendDismissed
+
+    /** 「不再提示」：只记偏好，不撤销授权、不删数据。 */
+    fun dismissRecommendation() {
+        recommendDismissed = true
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_RECOMMEND_DISMISSED, true).apply()
+        log("recommend dismissed=1")
+    }
 
     /** 用户确认「就在这个目录里继续」：重开并放行无关文件检查。 */
     fun confirmForeign() {
@@ -388,6 +404,8 @@ internal class ManagerController(private val appContext: Context) {
             log("已撤销 ${permissions.size} 项持久授权（夹具的授权不受影响）")
             library?.close()
             library = null
+            locationKind = null
+            grantCount = 0
             statusText = "UNCONFIGURED"
             locationKind = null
             locationText = "授权已撤销，等待重新选择目录"
@@ -1014,6 +1032,7 @@ internal class ManagerController(private val appContext: Context) {
         const val TAG = "MANAGER"
         const val PREFS = "modelshelf-manager"
         const val KEY_TREE = "treeUri"
+        const val KEY_RECOMMEND_DISMISSED = "recommend-dismissed"
         const val KEY_WIFI_ONLY = "wifiOnly"
         const val KEY_QUEUE = "queue"
         val TIME: SimpleDateFormat = SimpleDateFormat("HH:mm:ss", Locale.US)

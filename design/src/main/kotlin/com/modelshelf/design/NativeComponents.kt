@@ -541,3 +541,32 @@ fun PanelHeader(title: String, summary: String? = null, modifier: Modifier = Mod
 /** 内容间距：面板之间 14pt。 */
 @Composable
 fun PanelGap() = Spacer(Modifier.height(NativeTokens.Space.panelGap))
+
+/** 面板内的操作按钮：面板本身是白玻璃，按钮要有一层 well 底 + 细边才看得出可点。 */
+@Composable
+fun NativePanelButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val c = nativeColors()
+    Box(
+        modifier = modifier
+            .height(44.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(c.well)
+            .border(0.6.dp, c.hairline, RoundedCornerShape(22.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            fontSize = NativeTokens.Type.labelSize,
+            fontWeight = FontWeight.Medium,
+            color = if (enabled) c.ink else c.ink3,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}

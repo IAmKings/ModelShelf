@@ -336,3 +336,16 @@
 - ✅ B 可重新授权
 
 持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。
+
+## A04 授权按 App 隔离 · 通过
+
+- ✅ A 打开共享库 — 12-09 01:36:09.908  3783  5485 I FIXTURE : 夹具 A 01:36:09 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ A 可读大包
+- ✅ B 打开同一个共享库 — 12-09 01:36:16.609  3784  5899 I FIXTURE : 夹具 B 01:36:16 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销自己的授权
+- ✅ B 显式打开被拒 — 12-09 01:36:26.971  3784  5899 I FIXTURE : 夹具 B 01:36:26 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效
+- ✅ A 仍持有授权 — 12-09 01:36:27.770  5086  6431 I FIXTURE : 夹具 A 01:36:27 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary
+- ✅ B 撤销后 A 仍能读
+- ✅ B 可重新授权
+
+持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。

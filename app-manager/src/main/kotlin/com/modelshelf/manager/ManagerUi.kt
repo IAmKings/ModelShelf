@@ -41,6 +41,7 @@ import com.modelshelf.design.NativeDivider
 import com.modelshelf.design.NativeProgressRibbon
 import com.modelshelf.design.NativeRow
 import com.modelshelf.design.NativeScreen
+import com.modelshelf.design.NativePanelButton
 import com.modelshelf.design.NativeSecondaryButton
 import com.modelshelf.design.NativeIcons
 import com.modelshelf.design.NativeSectionLabel
@@ -96,7 +97,7 @@ internal fun ManagerApp(
                 color = nativeColors().ink,
             )
             Spacer(Modifier.height(4.dp))
-            PanelNote("共享模型库 · ${controller.statusText}")
+            PanelNote("共享模型库 · ${friendlyStatus(controller.statusText)}")
             Spacer(Modifier.height(18.dp))
             when (page) {
                 0 -> StoragePage(controller, onPickTree)
@@ -112,9 +113,35 @@ internal fun ManagerApp(
 
 // --------------------------------------------------------------------- 页面
 
+
+/** 两列按钮网格：动作类操作统一用按钮，避免和只读行混在一起。 */
+private fun friendlyStatus(status: String): String = when (status) {
+    "AUTH_REQUIRED" -> "未授权"
+    "UNCONFIGURED" -> "未选择目录"
+    "AVAILABLE" -> "已就绪"
+    "UNSUPPORTED" -> "不支持共享读写"
+    "UNAVAILABLE" -> "目录不可用"
+    else -> status
+}
+
+@Composable
+private fun ButtonGrid(items: List<Pair<String, () -> Unit>>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                row.forEach { (label, action) ->
+                    NativePanelButton(text = label, onClick = action, modifier = Modifier.weight(1f))
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
 @Composable
 private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
-    val shared = controller.locationKind == com.modelshelf.core.StorageKind.SHARED_TREE
+    val shared = controller.locationKind == com.modelshelf.core.StorageKind.SHARED_TREE &&
+        controller.statusText == "AVAILABLE"
     controller.upgradeAvailable?.let { target ->
         Panel("可以搬到共享目录", "检测到共享目录授权 · ${target.displayName}") {
             PanelNote(
@@ -128,7 +155,7 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
         PanelGap()
     }
     val published = controller.models.count { !it.startsWith("（") }
-    if (!shared) {
+    if (controller.showRecommendation) {
         Panel("推荐：共享目录", "Documents/ModelLibrary") {
             PanelNote(
                 "所有接入方读同一份已发布模型，只需下载一次。推荐用这个目录；" +
@@ -136,15 +163,11 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
             )
             Spacer(Modifier.height(10.dp))
             PrimaryAction("使用推荐目录") { onPickTree() }
-            if (controller.locationKind != null) {
-                PanelNote(
-                    "当前是私有目录：只有 ModelShelf 能看到这些模型，其他接入方无法共用，" +
-                        "卸载 App 会一起删掉。",
-                )
-            }
+            Spacer(Modifier.height(4.dp))
+            ActionRow("不再提示" to { controller.dismissRecommendation() })
         }
         PanelGap()
-    } else {
+    } else if (shared) {
         Panel("共享目录已就绪", "ModelLibrary · ${published} 个模型") {
             PanelNote("其他接入方绑定同一目录即可复用这些模型，不需要重复下载。")
             Spacer(Modifier.height(8.dp))
@@ -152,31 +175,24 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
         }
         PanelGap()
     }
-    Panel("共享目录", "${controller.statusText} · ${controller.locationText}") {
-        PanelNote(
-            "业务 App 与中心 App 读同一份已发布内容。目录由系统选择器授权，" +
-                "撤销授权后本 App 立刻失去访问，其他 App 的授权不受影响。",
-        )
-        Spacer(Modifier.height(10.dp))
-        NativeRow("状态", subtitle = controller.locationText, icon = NativeIcons.Storage)
-        NativeDivider()
+    Panel("目录与授权", friendlyStatus(controller.statusText)) {
         NativeRow(
-            "上次选择的目录",
-            subtitle = controller.openSharedFromPrefs()?.let { "已记住（不显示原文）" } ?: "无",
+            "当前位置",
+            subtitle = if (controller.grantCount == 0) {
+                "未授权（0 项）· 重新选一次目录即可恢复，不会重新下载"
+            } else {
+                controller.locationText
+            },
+            icon = NativeIcons.Storage,
         )
-        NativeDivider()
-        NativeRow(
-            "本 App 持久授权",
-            subtitle = if (controller.grantCount == 0) "0 项 · 重新选一次目录即可恢复，不需要重新下载" else "${controller.grantCount} 项",
-        )
-        NativeDivider()
-        ActionRow(
-            "选择共享目录" to onPickTree,
-            "重新打开(Auto)" to { controller.openAuto() },
-        )
-        ActionRow(
-            "改用私有目录" to { controller.openPrivate() },
-            "撤销本 App 授权" to { controller.revokeShare() },
+        Spacer(Modifier.height(12.dp))
+        ButtonGrid(
+            listOf(
+                "选择共享目录" to onPickTree,
+                "重新打开(Auto)" to { controller.openAuto() },
+                "改用私有目录" to { controller.openPrivate() },
+                "撤销本 App 授权" to { controller.revokeShare() },
+            ),
         )
     }
     if (controller.libraries.isNotEmpty()) {
@@ -228,9 +244,9 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         NativeStatTile(
-            label = "共享目录",
-            value = if (controller.openSharedFromPrefs() != null) "共享" else "私有",
-            note = controller.statusText,
+            label = "存储位置",
+            value = if (shared) "共享" else "私有",
+            note = friendlyStatus(controller.statusText),
             modifier = Modifier.weight(1f),
         )
     }

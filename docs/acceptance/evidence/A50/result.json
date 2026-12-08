@@ -1,29 +1,29 @@
 {
   "case": "A50",
   "title": "Manager 未授权/空目录提示可操作",
-  "startedAt": "2026-12-07T17:28:44+0800",
-  "finishedAt": "2026-12-07T17:29:30+0800",
+  "startedAt": "2026-12-09T01:38:00+0800",
+  "finishedAt": "2026-12-09T01:38:44+0800",
   "passed": true,
   "checks": [
     {
       "name": "管理 App 绑定共享目录",
       "ok": true,
-      "detail": "12-07 17:28:46.482 32002 32150 I MANAGER : 17:28:46 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
+      "detail": "12-09 01:38:03.168  7460  7638 I MANAGER : 01:38:03 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
     },
     {
       "name": "撤销本 App 授权",
       "ok": true,
-      "detail": "12-07 17:28:51.252 32002 32141 I MANAGER : 17:28:51 已撤销 2 项持久授权（夹具的授权不受影响）"
+      "detail": "12-09 01:38:07.729  7460  7646 I MANAGER : 01:38:07 已撤销 1 项持久授权（夹具的授权不受影响）"
     },
     {
       "name": "Auto 返回 AUTH_REQUIRED",
       "ok": true,
-      "detail": "12-07 17:28:55.445 32002 32141 I MANAGER : 17:28:55 open rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED grants=0 message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate"
+      "detail": "12-09 01:38:11.899  7460  7646 I MANAGER : 01:38:11 open rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED grants=0 message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate"
     },
     {
       "name": "日志里带授权数量",
       "ok": true,
-      "detail": "12-07 17:28:55.445 32002 32141 I MANAGER : 17:28:55 open rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED grants=0 message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate"
+      "detail": "12-09 01:38:11.899  7460  7646 I MANAGER : 01:38:11 open rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED grants=0 message=Auto 没有可用的共享目录授权：请让用户选择目录并 takePersistableUriPermission，或显式使用 StorageSelection.AppPrivate"
     },
     {
       "name": "页面提示重新绑定且说明不会重下",
@@ -38,12 +38,12 @@
     {
       "name": "重新绑定后恢复",
       "ok": true,
-      "detail": "12-07 17:29:18.046 32002 32141 I MANAGER : 17:29:18 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
+      "detail": "12-09 01:38:33.168  7460  7646 I MANAGER : 01:38:33 open status=AVAILABLE kind=SHARED_TREE opaque=84aa6d149c333945"
     },
     {
       "name": "列表能看到已有模型",
       "ok": true,
-      "detail": "12-07 17:29:29.786 32002 32141 I MANAGER : 17:29:29 列表 5 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB"
+      "detail": "12-09 01:38:44.064  7460  7647 I MANAGER : 01:38:44 列表 6 项：asr-streaming@1#98e4cbc4e753f53884f74b4b10adffffe5d8dacb8fc3b21077854dd1e20d0ba2 ✓ 就绪 150.0 MiB | smoke-tiny@1#21fcd133aaa417c18cc88b2528a48c97659f5d88f99dc99eedc65f341266526c ✓ 就绪 64.5 KiB | embedding-large@1#ff5db9280bd6422e0f30b30094936e2933df983337c63962126da6b17014ed3c ✓ 就绪 440.0 MiB | vad-silero@1#2f03666f77c8db3124393218de5572773361cd001fa6c3f302613021ce4c6767 ✓ 就绪 1.7 MiB | sensevoice@1#319459fde368a541df07db10069707408cd38fa1680a43c534835f8224f2f955 ✓ 就绪 228.2 MiB | hy-mt2-1.8b-1.25bit@1#a53bbbef38cb0ecc02d6611a09a385d206498a8eff83de9d99bc8413545e298f ✓ 就绪 440.5 MiB"
     }
   ],
   "notes": "未授权时给出可操作提示；重新绑定后模型仍在、无需重新下载。",

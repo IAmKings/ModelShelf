@@ -2550,6 +2550,8 @@ def a49() -> None:
 def a63() -> None:
     """首屏引导：共享库显示概要；未授权/私有目录时推荐默认目录并可一键进入选择器。"""
     c = Case("A63", "首屏推荐共享目录")
+    # 首屏推荐可以被用户「不再提示」永久关掉，跑用例前回到未关闭状态。
+    shell(f"run-as {PKG_MANAGER} rm -f shared_prefs/modelshelf-manager.xml")
     start_manager()
     if "status=AVAILABLE kind=SHARED_TREE" not in (grant_shared_to_manager() or ""):
         grant_shared_to_manager()

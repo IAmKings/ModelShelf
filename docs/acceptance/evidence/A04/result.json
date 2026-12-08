@@ -1,14 +1,14 @@
 {
   "case": "A04",
   "title": "授权按 App 隔离",
-  "startedAt": "2026-12-07T16:34:05+0800",
-  "finishedAt": "2026-12-07T16:34:49+0800",
+  "startedAt": "2026-12-09T01:36:09+0800",
+  "finishedAt": "2026-12-09T01:36:53+0800",
   "passed": true,
   "checks": [
     {
       "name": "A 打开共享库",
       "ok": true,
-      "detail": "12-07 16:34:06.161 20296 20718 I FIXTURE : 夹具 A 16:34:06 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-09 01:36:09.908  3783  5485 I FIXTURE : 夹具 A 01:36:09 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "A 可读大包",
@@ -18,7 +18,7 @@
     {
       "name": "B 打开同一个共享库",
       "ok": true,
-      "detail": "12-07 16:34:12.936 20297 20893 I FIXTURE : 夹具 B 16:34:12 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-09 01:36:16.609  3784  5899 I FIXTURE : 夹具 B 01:36:16 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "B 撤销自己的授权",
@@ -28,12 +28,12 @@
     {
       "name": "B 显式打开被拒",
       "ok": true,
-      "detail": "12-07 16:34:23.395 20297 20893 I FIXTURE : 夹具 B 16:34:23 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效"
+      "detail": "12-09 01:36:26.971  3784  5899 I FIXTURE : 夹具 B 01:36:26 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) rejected status=AUTH_REQUIRED code=DIRECTORY_AUTH_REQUIRED message=共享目录的持久授权已失效"
     },
     {
       "name": "A 仍持有授权",
       "ok": true,
-      "detail": "12-07 16:34:24.114 20546 21120 I FIXTURE : 夹具 A 16:34:24 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+      "detail": "12-09 01:36:27.770  5086  6431 I FIXTURE : 夹具 A 01:36:27 open selection=Auto status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
     },
     {
       "name": "B 撤销后 A 仍能读",
@@ -48,6 +48,6 @@
   ],
   "notes": "持久授权按包隔离：撤销只影响自己，另一个 App 的读取不受影响。",
   "logs": {
-    "fixture-logcat": "--------- beginning of main\n12-07 16:34:45.331 20297 20297 I FIXTURE : 夹具 B 16:34:45 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n12-07 16:34:45.449 20297 20893 I FIXTURE : 夹具 B 16:34:45 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
+    "fixture-logcat": "--------- beginning of main\n12-09 01:36:49.257  3784  3784 I FIXTURE : 夹具 B 01:36:49 pick_tree result=OK uri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary\n12-09 01:36:49.397  3784  5899 I FIXTURE : 夹具 B 01:36:49 open selection=SharedTree(treeUri=content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FModelLibrary) status=AVAILABLE kind=SHARED_TREE opaqueRoot=84aa6d149c333945 display=ModelLibrary"
   }
 }
