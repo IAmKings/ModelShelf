@@ -1,10 +1,10 @@
 {
   "title": "收敛管理 App 首屏：推荐卡片、信息去重与操作按钮化",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "quick"
   }
 }
