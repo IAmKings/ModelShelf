@@ -1,6 +1,6 @@
 {
   "title": "修正预发布开关状态显示并让自动检查默认关闭",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
