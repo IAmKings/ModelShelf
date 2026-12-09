@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -125,12 +126,20 @@ private fun friendlyStatus(status: String): String = when (status) {
 }
 
 @Composable
-private fun ButtonGrid(items: List<Pair<String, () -> Unit>>) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ButtonGrid(items: List<Triple<String, androidx.compose.ui.graphics.vector.ImageVector, () -> Unit>>) {
+    Column(
+        modifier = Modifier.padding(horizontal = NativeTokens.Space.panelPad, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         items.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                row.forEach { (label, action) ->
-                    NativePanelButton(text = label, onClick = action, modifier = Modifier.weight(1f))
+                row.forEach { (label, icon, action) ->
+                    NativePanelButton(
+                        text = label,
+                        icon = icon,
+                        onClick = action,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
@@ -188,10 +197,10 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         ButtonGrid(
             listOf(
-                "选择共享目录" to onPickTree,
-                "重新打开(Auto)" to { controller.openAuto() },
-                "改用私有目录" to { controller.openPrivate() },
-                "撤销本 App 授权" to { controller.revokeShare() },
+                Triple("选择共享目录", NativeIcons.Folder, onPickTree),
+                Triple("重新打开(Auto)", NativeIcons.Refresh, { controller.openAuto() }),
+                Triple("改用私有目录", NativeIcons.Lock, { controller.openPrivate() }),
+                Triple("撤销本 App 授权", NativeIcons.Undo, { controller.revokeShare() }),
             ),
         )
     }
@@ -549,6 +558,14 @@ private fun AboutPage(
 private fun UpdatePanel(controller: ManagerController) {
     val manager = io.github.releasekite.ReleaseKite.manager
     val state by manager.state.collectAsState()
+    var routesExpanded by rememberSaveable { mutableStateOf(false) }
+    val health = state.routeHealth
+    val routes = listOf(io.github.releasekite.core.UpdateRouteSelector.DIRECT_ID) + ModelShelfApp.DOWNLOAD_MIRRORS
+    val preferredId = routes.firstOrNull {
+        val item = health[it]
+        item != null && item.lastSuccessAt > 0 && !item.isCoolingDown
+    } ?: io.github.releasekite.core.UpdateRouteSelector.DIRECT_ID
+    val preferredLabel = routeLabel(preferredId)
     Panel("更新", updatePhaseLabel(state.phase)) {
         NativeRow(
             "检查更新",
@@ -583,21 +600,26 @@ private fun UpdatePanel(controller: ManagerController) {
         )
         NativeDivider()
         NativeRow(
-            "更新线路",
-            subtitle = "直连 GitHub；多次失败后按序回退到镜像，冷却期内不再重试",
+            "更新包下载线路",
+            subtitle = preferredLabel + " · " + routeStatus(health[preferredId]),
+            chevron = true,
+            onClick = {
+                routesExpanded = !routesExpanded
+                controller.log("更新线路 toggle expanded=$routesExpanded")
+            },
         )
-        val health = state.routeHealth
-        val routes = listOf(io.github.releasekite.core.UpdateRouteSelector.DIRECT_ID) + ModelShelfApp.DOWNLOAD_MIRRORS
-        routes.forEach { id ->
-            NativeDivider()
-            NativeRow(routeLabel(id), subtitle = routeStatus(health[id]))
-        }
-        if (health.isNotEmpty()) {
-            NativeDivider()
-            ActionRow("重置线路状态" to {
-                manager.resetRouteHealth()
-                controller.log("更新线路已重置 routes=${health.size}")
-            })
+        if (routesExpanded) {
+            routes.forEach { id ->
+                NativeDivider()
+                NativeRow(routeLabel(id), subtitle = routeStatus(health[id]))
+            }
+            if (health.isNotEmpty()) {
+                NativeDivider()
+                ActionRow("重置线路状态" to {
+                    manager.resetRouteHealth()
+                    controller.log("更新线路已重置 routes=${health.size}")
+                })
+            }
         }
     }
     PanelGap()

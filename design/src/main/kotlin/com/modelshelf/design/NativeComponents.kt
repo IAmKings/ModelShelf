@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -549,6 +550,7 @@ fun NativePanelButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
 ) {
     val c = nativeColors()
     Box(
@@ -560,13 +562,26 @@ fun NativePanelButton(
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = text,
-            fontSize = NativeTokens.Type.labelSize,
-            fontWeight = FontWeight.Medium,
-            color = if (enabled) c.ink else c.ink3,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            icon?.let {
+                Icon(
+                    imageVector = it,
+                    contentDescription = null,
+                    tint = if (enabled) c.ink2 else c.ink3,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+            Text(
+                text = text,
+                fontSize = NativeTokens.Type.labelSize,
+                fontWeight = FontWeight.Medium,
+                color = if (enabled) c.ink else c.ink3,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

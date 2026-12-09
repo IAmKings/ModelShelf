@@ -49,9 +49,10 @@
 - A39：主题三态与跟随系统，见 `docs/acceptance/evidence/A39`。
 - A40：ReleaseKite 检查、下载与安装器拒绝，见 `docs/acceptance/evidence/A40`。
 
-## 更新线路（0.1.4 起）
+## 更新包下载线路（0.1.4 起）
 
-「关于」页把**更新**与**关于**拆成两个面板。「更新」面板底部列出当前发布的线路：
+「关于」页把**更新**与**关于**拆成两个面板。「更新」面板底部默认只显示**一行摘要**——
+当前优先线路 + 状态，点一下展开明细（`rememberSaveable`，切页不丢）：
 
 | 行 | 含义 |
 | --- | --- |
@@ -62,6 +63,17 @@
 
 - 状态来自 ReleaseKite 的 `UpdateUiState.routeHealth`：`尚未使用` / `正常 · N ms` /
   `最近失败 N 次` / `冷却中 · 连续失败 N 次`。
+- 摘要取 `routeHealth` 中第一条「有成功记录且不在冷却」的线路，都没有则回落「直连 GitHub」。
 - 线路**不可手动选择**：ReleaseKite 只提供「直连失败两次后按序回退 + 失败线路冷却 6 小时」，
   没有运行时切换 API；因此本页不放下拉框，只在有失败记录时出现「重置线路状态」（清冷却与计数）。
 - 镜像清单一处定义：`ModelShelfApp.DOWNLOAD_MIRRORS`，界面与 `ReleaseKiteConfig` 读同一份。
+
+## 首屏动作按钮（0.1.4 起）
+
+`选择共享目录 / 重新打开(Auto) / 改用私有目录 / 撤销本 App 授权` 改成 2×2 按钮网格，
+左图标 + 文案，`NativePanelButton` 统一 44dp 高、22dp 圆角、well 底 + 0.6dp 边。
+
+之前按钮与外层卡片「重叠」的根因不是间距或固定宽度，而是 **`ButtonGrid` 直接
+`fillMaxWidth()`，没有跟随面板 18dp 内边距**：按钮左右边缘顶到卡片圆角上。
+现在 `ButtonGrid` 自己加 `horizontal = Space.panelPad`，按钮宽度自然收到内容区宽，
+不再需要单独压窄。

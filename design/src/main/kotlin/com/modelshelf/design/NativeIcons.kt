@@ -116,4 +116,32 @@ object NativeIcons {
         line(12f, 8.2f, 12f, 8.3f)
         line(12f, 11.5f, 12f, 16.4f)
     }
+
+    val Folder: ImageVector by lazy {
+        icon("Folder") { line(3f,8f, 10f,8f, 12f,10f, 21f,10f, 21f,19f, 3f,19f, close = true) }
+    }
+
+    val Refresh: ImageVector by lazy {
+        icon("Refresh") {
+            line(20f,7f, 20f,12f, 15f,12f)
+            line(15f,12f, 17f,14f, 19f,15.5f)
+            line(4f,17f, 4f,12f, 9f,12f)
+            line(9f,12f, 7f,10f, 5f,8.5f)
+        }
+    }
+
+    val Lock: ImageVector by lazy {
+        icon("Lock") {
+            line(5f,11f, 19f,11f, 19f,20f, 5f,20f, close = true)
+            line(8f,11f, 8f,8f, 12f,6f, 16f,8f, 16f,11f)
+        }
+    }
+
+    val Undo: ImageVector by lazy {
+        icon("Undo") {
+            line(9f,7f, 4f,12f, 9f,17f)
+            line(4f,12f, 15f,12f)
+            line(15f,12f, 18f,13f, 19f,16f, 19f,18f)
+        }
+    }
 }
