@@ -4,7 +4,7 @@
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "impl",
+    "stage": "review",
     "execution_lane": "quick"
   }
 }
