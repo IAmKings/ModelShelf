@@ -25,8 +25,13 @@ class ModelShelfApp : Application() {
                 metadataAssetSuffix = null,
                 // 显式选择：直连失败两次后按序回退到大陆公共代理（ReleaseKite 0.2.0 的默认清单）。
                 // 若网络策略不允许第三方代理，改成 `emptyList()` 即恢复「只直连」。
-                downloadMirrors = UpdateDefaults.DEFAULT_DOWNLOAD_MIRRORS,
+                downloadMirrors = DOWNLOAD_MIRRORS,
             ),
         )
+    }
+
+    companion object {
+        /** 更新包的回退线路，与界面「更新线路」展示的是同一份。 */
+        val DOWNLOAD_MIRRORS: List<String> = UpdateDefaults.DEFAULT_DOWNLOAD_MIRRORS
     }
 }

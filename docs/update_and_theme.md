@@ -48,3 +48,20 @@
 
 - A39：主题三态与跟随系统，见 `docs/acceptance/evidence/A39`。
 - A40：ReleaseKite 检查、下载与安装器拒绝，见 `docs/acceptance/evidence/A40`。
+
+## 更新线路（0.1.4 起）
+
+「关于」页把**更新**与**关于**拆成两个面板。「更新」面板底部列出当前发布的线路：
+
+| 行 | 含义 |
+| --- | --- |
+| 直连 GitHub | `api.github.com` / `github.com` 直连 |
+| 镜像 · ghfast.top | `downloadMirrors` 的第 1 项 |
+| 镜像 · gh-proxy.com | 第 2 项 |
+| 镜像 · ghproxy.net | 第 3 项 |
+
+- 状态来自 ReleaseKite 的 `UpdateUiState.routeHealth`：`尚未使用` / `正常 · N ms` /
+  `最近失败 N 次` / `冷却中 · 连续失败 N 次`。
+- 线路**不可手动选择**：ReleaseKite 只提供「直连失败两次后按序回退 + 失败线路冷却 6 小时」，
+  没有运行时切换 API；因此本页不放下拉框，只在有失败记录时出现「重置线路状态」（清冷却与计数）。
+- 镜像清单一处定义：`ModelShelfApp.DOWNLOAD_MIRRORS`，界面与 `ReleaseKiteConfig` 读同一份。

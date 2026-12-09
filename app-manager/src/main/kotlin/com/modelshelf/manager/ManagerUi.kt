@@ -524,6 +524,8 @@ private fun AboutPage(
     }
     PanelGap()
 
+    PanelGap()
+    UpdatePanel(controller)
     Panel("关于", ModelLibrarySdk.version) {
         NativeRow("SDK 版本", trailing = ModelLibrarySdk.version)
         NativeDivider()
@@ -537,11 +539,8 @@ private fun AboutPage(
         )
         Spacer(Modifier.height(10.dp))
         ActionRow("回到 Auto" to { controller.openAuto() })
-        PanelGap()
-        UpdatePanel(controller)
-        NativeDivider()
-        NativeRow("运行日志", subtitle = "同时写入 logcat 标签 MANAGER")
     }
+
 }
 
 
@@ -585,15 +584,38 @@ private fun UpdatePanel(controller: ManagerController) {
         NativeDivider()
         NativeRow(
             "更新线路",
-            subtitle = "直连 GitHub",
-            trailing = "重置",
-            onClick = {
-                manager.resetRouteHealth()
-                controller.log("更新线路已重置")
-            },
+            subtitle = "直连 GitHub；多次失败后按序回退到镜像，冷却期内不再重试",
         )
+        val health = state.routeHealth
+        val routes = listOf(io.github.releasekite.core.UpdateRouteSelector.DIRECT_ID) + ModelShelfApp.DOWNLOAD_MIRRORS
+        routes.forEach { id ->
+            NativeDivider()
+            NativeRow(routeLabel(id), subtitle = routeStatus(health[id]))
+        }
+        if (health.isNotEmpty()) {
+            NativeDivider()
+            ActionRow("重置线路状态" to {
+                manager.resetRouteHealth()
+                controller.log("更新线路已重置 routes=${health.size}")
+            })
+        }
     }
     PanelGap()
+}
+
+private fun routeLabel(id: String): String =
+    if (id == io.github.releasekite.core.UpdateRouteSelector.DIRECT_ID) {
+        "直连 GitHub"
+    } else {
+        "镜像 · " + id.removePrefix("https://").removePrefix("http://").trimEnd('/')
+    }
+
+private fun routeStatus(health: io.github.releasekite.core.RouteHealth?): String = when {
+    health == null -> "尚未使用"
+    health.isCoolingDown -> "冷却中 · 连续失败 ${health.consecutiveFailures} 次"
+    health.consecutiveFailures > 0 -> "最近失败 ${health.consecutiveFailures} 次" + if (health.lastLatencyMs > 0) " · ${health.lastLatencyMs} ms" else ""
+    health.lastSuccessAt > 0 -> "正常" + if (health.lastLatencyMs > 0) " · ${health.lastLatencyMs} ms" else ""
+    else -> "尚未使用"
 }
 
 private fun updatePhaseLabel(phase: io.github.releasekite.core.UpdatePhase): String = when (phase) {
