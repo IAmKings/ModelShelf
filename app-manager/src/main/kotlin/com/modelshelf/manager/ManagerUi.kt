@@ -584,20 +584,23 @@ private fun UpdatePanel(controller: ManagerController) {
             trailing = if (state.autoCheckEnabled) "开" else "关",
             onClick = { manager.setAutoCheckEnabled(!state.autoCheckEnabled) },
         )
-        NativeDivider()
-        NativeRow(
-            "接收预发布版本（Beta）",
-            subtitle = "可提前体验新功能，但可能不稳定",
-            trailing = if (state.betaChannelEnabled) "开" else "关",
-            onClick = {
-                val target = if (state.channel == io.github.releasekite.core.UpdateChannel.BETA) {
-                    io.github.releasekite.core.UpdateChannel.STABLE
-                } else {
-                    io.github.releasekite.core.UpdateChannel.BETA
-                }
-                manager.setChannel(target)
-            },
-        )
+        if (state.betaChannelEnabled) {
+            NativeDivider()
+            NativeRow(
+                "接收预发布版本（Beta）",
+                subtitle = "可提前体验新功能，但可能不稳定",
+                trailing = if (state.channel == io.github.releasekite.core.UpdateChannel.BETA) "开" else "关",
+                onClick = {
+                    val target = if (state.channel == io.github.releasekite.core.UpdateChannel.BETA) {
+                        io.github.releasekite.core.UpdateChannel.STABLE
+                    } else {
+                        io.github.releasekite.core.UpdateChannel.BETA
+                    }
+                    manager.setChannel(target)
+                    controller.log("预发布通道 target=${target.name}")
+                },
+            )
+        }
         NativeDivider()
         NativeRow(
             "更新包下载线路",

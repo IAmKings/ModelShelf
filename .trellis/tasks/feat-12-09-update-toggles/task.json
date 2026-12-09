@@ -1,0 +1,10 @@
+{
+  "title": "修正预发布开关状态显示并让自动检查默认关闭",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "quick",
+    "stage": "prd",
+    "execution_lane": "quick"
+  }
+}

@@ -77,3 +77,16 @@
 `fillMaxWidth()`，没有跟随面板 18dp 内边距**：按钮左右边缘顶到卡片圆角上。
 现在 `ButtonGrid` 自己加 `horizontal = Space.panelPad`，按钮宽度自然收到内容区宽，
 不再需要单独压窄。
+
+## 更新开关的默认值与状态
+
+| 开关 | 默认 | 状态来源 |
+| --- | --- | --- |
+| 自动检查更新 | **关**（首次安装写入一次） | `UpdateUiState.autoCheckEnabled` |
+| 接收预发布版本（Beta） | **关**（`UpdateChannel.STABLE`） | `UpdateUiState.channel == BETA` |
+
+- 之前 Beta 行读的是 `betaChannelEnabled`（配置能力，恒 `true`），所以永远显示「开」、点了也没变化；
+  现在读真实 `channel`，切换走 `UpdateManager.setChannel(...)`，日志打 `预发布通道 target=BETA|STABLE`。
+- 自动检查默认由 `ModelShelfApp.defaultAutoCheckOff()` 在首次启动写一次 `setAutoCheckEnabled(false)`，
+  本地标记 `modelshelf-update/auto-check-defaulted`；之后用户手动打开不会被覆盖。
+- `betaChannelEnabled=false` 时整行隐藏（配置不允许 Beta）。

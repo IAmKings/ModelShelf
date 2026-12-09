@@ -28,6 +28,19 @@ class ModelShelfApp : Application() {
                 downloadMirrors = DOWNLOAD_MIRRORS,
             ),
         )
+        defaultAutoCheckOff()
+    }
+
+    /**
+     * ReleaseKite 的 store 默认「自动检查开」。产品决定首次安装默认关：
+     * 只在本机没有记录过时写一次，用户之后手动打开不会被覆盖。
+     */
+    private fun defaultAutoCheckOff() {
+        val prefs = getSharedPreferences("modelshelf-update", MODE_PRIVATE)
+        if (prefs.getBoolean("auto-check-defaulted", false)) return
+        runCatching { ReleaseKite.manager.setAutoCheckEnabled(false) }
+            .onSuccess { prefs.edit().putBoolean("auto-check-defaulted", true).apply() }
+            .onFailure { android.util.Log.w("MANAGER", "auto-check default failed: ${it.message}") }
     }
 
     companion object {
