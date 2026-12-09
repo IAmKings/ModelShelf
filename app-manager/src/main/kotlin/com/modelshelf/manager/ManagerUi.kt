@@ -612,7 +612,7 @@ private fun UpdatePanel(controller: ManagerController) {
             },
         )
         if (routesExpanded) {
-            PanelNote("线路健康只在下载更新包时记录；版本检查始终直连 GitHub。")
+            PanelNote("线路健康只在下载更新包时记录；版本检查始终直连 GitHub。", alignRowTitle = true)
             routes.forEach { id ->
                 NativeDivider()
                 NativeRow(routeLabel(id), subtitle = routeStatus(health[id]))
@@ -662,13 +662,13 @@ private fun updatePhaseLabel(phase: io.github.releasekite.core.UpdatePhase): Str
 
 /** 面板里的说明文字：左右各留 18dp，不贴面板边缘。 */
 @Composable
-private fun PanelNote(text: String) {
+private fun PanelNote(text: String, alignRowTitle: Boolean = false) {
     Text(
         text,
         style = NativeTokens.caption(),
         color = nativeColors().ink2,
         modifier = Modifier.padding(
-            start = NativeTokens.Space.panelPad,
+            start = NativeTokens.Space.panelPad + if (alignRowTitle) 42.dp else 0.dp,
             end = NativeTokens.Space.panelPad,
             top = 2.dp,
             bottom = 6.dp,
