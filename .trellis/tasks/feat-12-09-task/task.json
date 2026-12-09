@@ -1,6 +1,6 @@
 {
   "title": "拆分关于与更新面板并让更新线路显示真实状态",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
