@@ -90,3 +90,6 @@
 - 自动检查默认由 `ModelShelfApp.defaultAutoCheckOff()` 在首次启动写一次 `setAutoCheckEnabled(false)`，
   本地标记 `modelshelf-update/auto-check-defaulted`；之后用户手动打开不会被覆盖。
 - `betaChannelEnabled=false` 时整行隐藏（配置不允许 Beta）。
+
+线路健康只在下载更新包时记录（失败/成功/延迟），版本检查固定直连 `api.github.com`，
+所以没有新版本可下时四条线路都会显示「首次下载后显示」。

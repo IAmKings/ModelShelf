@@ -612,6 +612,7 @@ private fun UpdatePanel(controller: ManagerController) {
             },
         )
         if (routesExpanded) {
+            PanelNote("线路健康只在下载更新包时记录；版本检查始终直连 GitHub。")
             routes.forEach { id ->
                 NativeDivider()
                 NativeRow(routeLabel(id), subtitle = routeStatus(health[id]))
@@ -636,11 +637,11 @@ private fun routeLabel(id: String): String =
     }
 
 private fun routeStatus(health: io.github.releasekite.core.RouteHealth?): String = when {
-    health == null -> "尚未使用"
+    health == null -> "首次下载后显示"
     health.isCoolingDown -> "冷却中 · 连续失败 ${health.consecutiveFailures} 次"
     health.consecutiveFailures > 0 -> "最近失败 ${health.consecutiveFailures} 次" + if (health.lastLatencyMs > 0) " · ${health.lastLatencyMs} ms" else ""
     health.lastSuccessAt > 0 -> "正常" + if (health.lastLatencyMs > 0) " · ${health.lastLatencyMs} ms" else ""
-    else -> "尚未使用"
+    else -> "首次下载后显示"
 }
 
 private fun updatePhaseLabel(phase: io.github.releasekite.core.UpdatePhase): String = when (phase) {

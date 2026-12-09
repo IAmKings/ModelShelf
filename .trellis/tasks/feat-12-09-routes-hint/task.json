@@ -1,0 +1,10 @@
+{
+  "title": "给更新线路加说明并改写未使用文案",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "quick",
+    "stage": "prd",
+    "execution_lane": "quick"
+  }
+}
