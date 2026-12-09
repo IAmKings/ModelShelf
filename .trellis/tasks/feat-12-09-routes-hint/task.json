@@ -1,10 +1,10 @@
 {
   "title": "给更新线路加说明并改写未使用文案",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "quick"
   }
 }
