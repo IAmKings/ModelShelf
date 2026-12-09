@@ -102,6 +102,9 @@ internal class ManagerController(private val appContext: Context) {
     var reportPath by mutableStateOf<String?>(null)
         private set
 
+    @Volatile
+    private var lastRefreshAtMillis: Long = 0L
+
     /** 旧目录导入的来源授权；只存内存，不落盘。 */
     var legacySource by mutableStateOf<String?>(null)
 
@@ -414,8 +417,14 @@ internal class ManagerController(private val appContext: Context) {
 
     // ------------------------------------------------------------------ 列表
 
-    fun refreshModels() {
+    fun refreshModels(force: Boolean = false) {
         val lib = library ?: return log("列表：库未打开")
+        val now = System.currentTimeMillis()
+        if (!force && now - lastRefreshAtMillis < REFRESH_DEBOUNCE_MILLIS) {
+            log("列表：${now - lastRefreshAtMillis}ms 内已刷新，跳过重复请求")
+            return
+        }
+        lastRefreshAtMillis = now
         io {
             val states = runCatching { lib.list() }.getOrElse {
                 log("列表失败：${it.javaClass.simpleName}:${it.message}")
@@ -1032,6 +1041,7 @@ internal class ManagerController(private val appContext: Context) {
         const val TAG = "MANAGER"
         const val PREFS = "modelshelf-manager"
         const val KEY_TREE = "treeUri"
+        const val REFRESH_DEBOUNCE_MILLIS = 1_000L
         const val KEY_RECOMMEND_DISMISSED = "recommend-dismissed"
         const val KEY_WIFI_ONLY = "wifiOnly"
         const val KEY_QUEUE = "queue"

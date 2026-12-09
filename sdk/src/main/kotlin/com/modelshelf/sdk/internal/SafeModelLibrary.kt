@@ -1,6 +1,8 @@
 package com.modelshelf.sdk.internal
 
 import android.content.Context
+import android.os.SystemClock
+import android.util.Log
 import android.os.Build
 import com.modelshelf.core.DeleteResult
 import com.modelshelf.core.DiagnosticReport
@@ -68,6 +70,9 @@ private const val MIN_SPARE_BYTES = 8L * 1024 * 1024
  * 共享目录的写入者可能是另一个 App，缓存会让 A04（隔离）、A06（卸载后仍可用）
  * 这类跨进程场景出现「本地看着好、实际已坏」。
  */
+private const val LIST_CACHE_TTL_MILLIS = 1_200L
+private const val TAG = "MODELSDK"
+
 internal class SafeModelLibrary(
     private val store: PathStore,
     private val identity: JSONObject,
@@ -79,6 +84,18 @@ internal class SafeModelLibrary(
     val libraryId: String = identity.optString("libraryId")
 
     private val lockGuard = LockFiles(store)
+
+    @Volatile
+    private var listCache: List<PackageState>? = null
+
+    @Volatile
+    private var listCachedAtMillis: Long = 0L
+
+    /** 一次目录遍历的结果在短窗口内复用：打开库时诊断与列表刷新不再各扫一遍。 */
+    internal fun invalidateListCache() {
+        listCache = null
+        listCachedAtMillis = 0L
+    }
 
     private val recorder = TelemetryRecorder(java.io.File(context.filesDir, "modelshelf-telemetry"))
 
@@ -174,7 +191,19 @@ internal class SafeModelLibrary(
     }.flowOn(Dispatchers.IO)
 
     override fun list(): List<PackageState> = try {
-        listRaw()
+        val now = android.os.SystemClock.elapsedRealtime()
+        val cached = listCache
+        if (cached != null && now - listCachedAtMillis <= LIST_CACHE_TTL_MILLIS) {
+            Log.i(TAG, "list count=${cached.size} elapsedMs=0 cached=true")
+            cached
+        } else {
+            val started = android.os.SystemClock.elapsedRealtime()
+            val fresh = listRaw()
+            listCache = fresh
+            listCachedAtMillis = android.os.SystemClock.elapsedRealtime()
+            Log.i(TAG, "list count=${fresh.size} elapsedMs=${listCachedAtMillis - started} cached=false")
+            fresh
+        }
     } catch (error: LibraryException) {
         if (error.error.code == ErrorCode.DIRECTORY_AUTH_REQUIRED) emptyList() else throw error
     }
@@ -227,6 +256,7 @@ internal class SafeModelLibrary(
         control: TransferControl?,
         onProgress: ((TransferProgress) -> Unit)?,
     ): EnsureResult {
+        invalidateListCache()
         val taskId = recorder.newTaskId()
         val startedAt = System.currentTimeMillis()
         val result = withContext(Dispatchers.IO) {
@@ -350,6 +380,7 @@ internal class SafeModelLibrary(
         source: LegacySource,
         deleteSourceAfterImport: Boolean,
     ): ImportResult {
+        invalidateListCache()
         val taskId = recorder.newTaskId()
         val startedAt = System.currentTimeMillis()
         val result = withContext(Dispatchers.IO) {
@@ -500,6 +531,7 @@ internal class SafeModelLibrary(
     }
 
     override fun delete(ref: ModelRef): DeleteResult {
+        invalidateListCache()
         val taskId = recorder.newTaskId()
         val startedAt = System.currentTimeMillis()
         val result = withIo {
@@ -702,6 +734,7 @@ internal class SafeModelLibrary(
     }
 
     override fun cleanup(): CleanupResult = withIo {
+        invalidateListCache()
         var freed = 0L
         var removedStaging = 0
         var completedDeletions = 0
