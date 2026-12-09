@@ -1,10 +1,10 @@
 {
   "title": "折叠更新线路摘要并修首屏按钮重叠",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "quick"
   }
 }
