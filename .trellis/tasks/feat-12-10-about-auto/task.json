@@ -1,6 +1,6 @@
 {
   "title": "删除关于页的回到 Auto 行",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
