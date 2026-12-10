@@ -1,6 +1,6 @@
 {
   "title": "首页模型行跳转模型列表并加共享模式说明",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
