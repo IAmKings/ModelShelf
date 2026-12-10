@@ -1,10 +1,10 @@
 {
   "title": "删除关于页的回到 Auto 行",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "quick"
   }
 }
