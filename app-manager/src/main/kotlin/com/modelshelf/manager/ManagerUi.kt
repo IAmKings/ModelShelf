@@ -546,8 +546,6 @@ private fun AboutPage(
             "本 App 与业务 App 使用同一个 SDK。区别只在于它把选择目录、下载、校验、删除" +
                 "这些动作做成了可点的界面。",
         )
-        Spacer(Modifier.height(10.dp))
-        ActionRow("回到 Auto" to { controller.openAuto() })
     }
 
 }
