@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.size
 import com.modelshelf.design.GlassPanel
 import com.modelshelf.design.NativeDivider
@@ -82,6 +83,7 @@ internal fun ManagerApp(
 ) {
     var page by remember { mutableIntStateOf(0) }
     var resetKey by remember { mutableIntStateOf(0) }
+    var showSharing by remember { mutableStateOf(false) }
     NativeScreen(
         tabs = TABS,
         selectedIndex = page,
@@ -101,12 +103,29 @@ internal fun ManagerApp(
             PanelNote("共享模型库 · ${friendlyStatus(controller.statusText)}")
             Spacer(Modifier.height(18.dp))
             when (page) {
-                0 -> StoragePage(controller, onPickTree)
+                0 -> StoragePage(
+                    controller = controller,
+                    onPickTree = onPickTree,
+                    onOpenModels = {
+                        page = 1
+                        controller.log("首页 已发布模型 → 模型列表")
+                    },
+                    onShowSharing = {
+                        showSharing = true
+                        controller.log("共享模式说明 打开")
+                    },
+                )
                 1 -> ModelsPage(controller)
                 2 -> TransferPage(controller)
                 3 -> ImportPage(controller, onPickLegacy)
                 4 -> DiagnosePage(controller)
                 else -> AboutPage(controller, themeMode, onThemeMode)
+            }
+        }
+        if (showSharing) {
+            SharingDialog {
+                showSharing = false
+                controller.log("共享模式说明 关闭")
             }
         }
     }
@@ -148,7 +167,12 @@ private fun ButtonGrid(items: List<Triple<String, androidx.compose.ui.graphics.v
 }
 
 @Composable
-private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
+private fun StoragePage(
+    controller: ManagerController,
+    onPickTree: () -> Unit,
+    onOpenModels: () -> Unit = {},
+    onShowSharing: () -> Unit = {},
+) {
     val shared = controller.locationKind == com.modelshelf.core.StorageKind.SHARED_TREE &&
         controller.statusText == "AVAILABLE"
     controller.upgradeAvailable?.let { target ->
@@ -180,11 +204,21 @@ private fun StoragePage(controller: ManagerController, onPickTree: () -> Unit) {
         Panel("共享目录已就绪", "ModelLibrary · ${published} 个模型") {
             PanelNote("其他接入方绑定同一目录即可复用这些模型，不需要重复下载。")
             Spacer(Modifier.height(8.dp))
-            NativeRow("已发布模型", subtitle = if (published == 0) "还没有模型，去「模型列表」下载" else "${published} 个", icon = NativeIcons.Storage)
+            NativeRow(
+                "已发布模型",
+                subtitle = if (published == 0) "还没有模型，去「模型列表」下载" else "${published} 个 · 点开模型列表",
+                icon = NativeIcons.Storage,
+                chevron = true,
+                onClick = onOpenModels,
+            )
         }
         PanelGap()
     }
-    Panel("目录与授权", friendlyStatus(controller.statusText)) {
+    Panel(
+        "目录与授权",
+        friendlyStatus(controller.statusText),
+        headerAction = { InfoDot(onShowSharing) },
+    ) {
         NativeRow(
             "当前位置",
             subtitle = if (controller.grantCount == 0) {
@@ -679,16 +713,70 @@ private fun PanelNote(text: String, alignRowTitle: Boolean = false) {
 private fun Panel(
     title: String,
     summary: String?,
+    headerAction: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     GlassPanel(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 6.dp)) {
             Box(Modifier.padding(horizontal = NativeTokens.Space.panelPad, vertical = 10.dp)) {
-                PanelHeader(title, summary)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { PanelHeader(title, summary) }
+                    headerAction?.invoke()
+                }
             }
             content()
         }
     }
+}
+
+/** 面板标题右端的小提示按钮：20dp 玻璃圆点，点击弹出说明。 */
+@Composable
+private fun InfoDot(onClick: () -> Unit) {
+    val c = nativeColors()
+    Box(
+        modifier = Modifier
+            .size(22.dp)
+            .clip(CircleShape)
+            .background(c.well)
+            .border(0.5.dp, c.rimTop, CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("!", style = NativeTokens.caption().copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = c.tint)
+    }
+}
+
+/** 共享模式说明：用一屏讲清“一份实体 / 管理 App / 业务 App / 私有与缓存”四层。 */
+@Composable
+private fun SharingDialog(onDismiss: () -> Unit) {
+    val c = nativeColors()
+    Dialog(onDismissRequest = onDismiss) {
+        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(horizontal = NativeTokens.Space.panelPad, vertical = 18.dp)) {
+                Text("共享是怎么工作的", style = NativeTokens.title(), color = c.ink)
+                Spacer(Modifier.height(6.dp))
+                PanelNote("这里说的“共享”有四层，平时只看到其中一层是正常的。")
+                Spacer(Modifier.height(12.dp))
+                SharingPoint("① 一份实体", "模型只存在你授权的共享目录里，按内容摘要分目录；发布后只读，所有 App 读的是同一份。")
+                Spacer(Modifier.height(10.dp))
+                SharingPoint("② 管理 App", "负责选目录、下载、校验、删除。它不保存模型的第二份副本。")
+                Spacer(Modifier.height(10.dp))
+                SharingPoint("③ 业务 App", "通过 SDK 绑定同一个目录；不同签名的 App 也能共用，不需要重复下载。")
+                Spacer(Modifier.height(10.dp))
+                SharingPoint("④ 私有与缓存", "没选共享目录时用私有目录；pathFor 的副本和缓存只为本 App 提速，不是第二份共享实体。")
+                Spacer(Modifier.height(16.dp))
+                PrimaryAction("知道了", onDismiss)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SharingPoint(label: String, body: String) {
+    val c = nativeColors()
+    Text(label, style = NativeTokens.caption(), color = c.ink2)
+    Spacer(Modifier.height(2.dp))
+    Text(body, style = NativeTokens.body(), color = c.ink)
 }
 
 /** 两个次要按钮一行；文字保持原样供验收脚本定位。 */

@@ -1,0 +1,10 @@
+{
+  "title": "首页模型行跳转模型列表并加共享模式说明",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "quick",
+    "stage": "prd",
+    "execution_lane": "quick"
+  }
+}
