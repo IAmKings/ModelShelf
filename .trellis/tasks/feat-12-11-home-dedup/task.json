@@ -1,0 +1,10 @@
+{
+  "title": "首页信息去重（方案 A）",
+  "status": "in_progress",
+  "work": {
+    "type": "feat",
+    "mode": "quick",
+    "stage": "impl",
+    "execution_lane": "quick"
+  }
+}
