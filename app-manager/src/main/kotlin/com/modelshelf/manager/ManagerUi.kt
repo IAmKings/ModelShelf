@@ -100,7 +100,9 @@ internal fun ManagerApp(
                 color = nativeColors().ink,
             )
             Spacer(Modifier.height(4.dp))
-            PanelNote("共享模型库 · ${friendlyStatus(controller.statusText)}")
+            PanelNote(
+                if (page == 0) "一份模型，多个应用共用" else "共享模型库 · ${friendlyStatus(controller.statusText)}",
+            )
             Spacer(Modifier.height(18.dp))
             when (page) {
                 0 -> StoragePage(
@@ -201,13 +203,20 @@ private fun StoragePage(
         }
         PanelGap()
     } else if (shared) {
-        Panel("共享目录已就绪", "ModelLibrary · ${published} 个模型") {
-            PanelNote("其他接入方绑定同一目录即可复用这些模型，不需要重复下载。")
-            Spacer(Modifier.height(8.dp))
+        Panel("共享模型库", friendlyStatus(controller.statusText)) {
             NativeRow(
-                "已发布模型",
-                subtitle = if (published == 0) "还没有模型，去「模型列表」下载" else "${published} 个 · 点开模型列表",
+                controller.locationName,
+                subtitle = if (published == 0) {
+                    "还没有模型，去模型列表下载"
+                } else {
+                    "${published} 个模型 · 其他 App 可直接复用"
+                },
                 icon = NativeIcons.Storage,
+            )
+            NativeDivider()
+            NativeRow(
+                "查看模型列表",
+                subtitle = "下载、校验、删除都在这里",
                 chevron = true,
                 onClick = onOpenModels,
             )
@@ -216,19 +225,9 @@ private fun StoragePage(
     }
     Panel(
         "目录与授权",
-        friendlyStatus(controller.statusText),
+        if (controller.grantCount == 0) "未授权 · 重新选一次目录即可恢复" else "换目录或撤销授权，不影响已发布模型",
         headerAction = { InfoDot(onShowSharing) },
     ) {
-        NativeRow(
-            "当前位置",
-            subtitle = if (controller.grantCount == 0) {
-                "未授权（0 项）· 重新选一次目录即可恢复，不会重新下载"
-            } else {
-                controller.locationText
-            },
-            icon = NativeIcons.Storage,
-        )
-        Spacer(Modifier.height(12.dp))
         ButtonGrid(
             listOf(
                 Triple("选择共享目录", NativeIcons.Folder, onPickTree),

@@ -64,6 +64,8 @@ internal class ManagerController(private val appContext: Context) {
     var statusText by mutableStateOf("尚未打开")
         private set
     var locationText by mutableStateOf("—")
+
+    var locationName by mutableStateOf("—")
         private set
 
     /** 最近一次打开失败的错误码与可操作提示；成功打开时清空。 */
@@ -224,6 +226,7 @@ internal class ManagerController(private val appContext: Context) {
                     openErrorCode = null
                     openErrorHint = null
                     statusText = result.status.name
+                    locationName = result.location.displayName
                     locationText = buildString {
                         append(result.location.kind.name)
                         append(" · ")

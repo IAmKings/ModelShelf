@@ -2557,7 +2557,7 @@ def a63() -> None:
         grant_shared_to_manager()
     start_manager()
     page = page_xml()
-    c.check("共享库显示概要", "共享目录已就绪" in page and "个模型" in page, os_text(page))
+    c.check("共享库显示概要", "共享模型库" in page and "个模型" in page, os_text(page))
 
     tap("撤销本 App 授权")
     revoked = wait_log("MANAGER", "已撤销", 30)
