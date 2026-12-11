@@ -1,6 +1,6 @@
 {
   "title": "模型列表页四个主命令统一为 ButtonGrid",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
