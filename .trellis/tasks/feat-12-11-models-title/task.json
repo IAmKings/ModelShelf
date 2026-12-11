@@ -1,10 +1,10 @@
 {
   "title": "模型列表页标题统一为已安装的模型",
-  "status": "planning",
+  "status": "in_progress",
   "work": {
     "type": "feat",
     "mode": "quick",
-    "stage": "prd",
+    "stage": "impl",
     "execution_lane": "quick"
   }
 }
