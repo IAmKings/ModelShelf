@@ -1,6 +1,6 @@
 {
   "title": "模型列表页标题统一为已安装的模型",
-  "status": "in_progress",
+  "status": "completed",
   "work": {
     "type": "feat",
     "mode": "quick",
