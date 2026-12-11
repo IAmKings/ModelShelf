@@ -292,7 +292,7 @@ private fun StoragePage(
 
 @Composable
 private fun ModelsPage(controller: ManagerController) {
-    Panel("已安装的模型包", "${controller.models.size} 个") {
+    Panel("已安装的模型", "${controller.models.size} 个") {
         ButtonGrid(
             listOf(
                 Triple("刷新列表", NativeIcons.Refresh, { controller.refreshModels() }),
