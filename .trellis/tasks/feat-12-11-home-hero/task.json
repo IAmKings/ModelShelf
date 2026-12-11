@@ -1,0 +1,10 @@
+{
+  "title": "首页以模型数量为视觉主角并删除底部统计块",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "quick",
+    "stage": "prd",
+    "execution_lane": "quick"
+  }
+}

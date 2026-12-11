@@ -40,6 +40,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.size
 import com.modelshelf.design.GlassPanel
 import com.modelshelf.design.NativeDivider
+import com.modelshelf.design.NativeFigure
 import com.modelshelf.design.NativeProgressRibbon
 import com.modelshelf.design.NativeRow
 import com.modelshelf.design.NativeScreen
@@ -47,7 +48,6 @@ import com.modelshelf.design.NativePanelButton
 import com.modelshelf.design.NativeSecondaryButton
 import com.modelshelf.design.NativeIcons
 import com.modelshelf.design.NativeSectionLabel
-import com.modelshelf.design.NativeStatTile
 import com.modelshelf.design.NativeTokens
 import com.modelshelf.design.ThemeMode
 import com.modelshelf.design.PanelGap
@@ -206,13 +206,24 @@ private fun StoragePage(
         Panel("共享模型库", friendlyStatus(controller.statusText)) {
             NativeRow(
                 controller.locationName,
-                subtitle = if (published == 0) {
-                    "还没有模型，去模型列表下载"
-                } else {
-                    "${published} 个模型 · 其他 App 可直接复用"
-                },
+                subtitle = "共享目录 · 其他 App 绑定同一目录即可复用",
                 icon = NativeIcons.Storage,
             )
+            NativeDivider()
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = NativeTokens.Space.panelPad, vertical = 6.dp),
+            ) {
+                Column {
+                    NativeFigure(published.toString(), "个模型", size = 56.dp)
+                    Text(
+                        if (published == 0) "还没有模型，去模型列表下载" else "已发布 · 校验后只读",
+                        style = NativeTokens.caption(),
+                        color = nativeColors().ink3,
+                    )
+                }
+            }
             NativeDivider()
             NativeRow(
                 "查看模型列表",
@@ -276,21 +287,6 @@ private fun StoragePage(
                 "换一个目录" to onPickTree,
             )
         }
-    }
-    PanelGap()
-    Row(horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.panelGap)) {
-        NativeStatTile(
-            label = "模型包",
-            value = controller.models.size.toString(),
-            note = "个已发布实体",
-            modifier = Modifier.weight(1f),
-        )
-        NativeStatTile(
-            label = "存储位置",
-            value = if (shared) "共享" else "私有",
-            note = friendlyStatus(controller.statusText),
-            modifier = Modifier.weight(1f),
-        )
     }
 }
 
