@@ -293,13 +293,13 @@ private fun StoragePage(
 @Composable
 private fun ModelsPage(controller: ManagerController) {
     Panel("已安装的模型包", "${controller.models.size} 个") {
-        ActionRow(
-            "刷新列表" to { controller.refreshModels() },
-            "校验所选" to { controller.verify(controller.selectedModel) },
-        )
-        ActionRow(
-            "删除所选" to { controller.delete(controller.selectedModel) },
-            "查看详情" to { controller.showDetails(controller.selectedModel) },
+        ButtonGrid(
+            listOf(
+                Triple("刷新列表", NativeIcons.Refresh, { controller.refreshModels() }),
+                Triple("校验所选", NativeIcons.Check, { controller.verify(controller.selectedModel) }),
+                Triple("查看详情", NativeIcons.Eye, { controller.showDetails(controller.selectedModel) }),
+                Triple("删除所选", NativeIcons.Trash, { controller.delete(controller.selectedModel) }),
+            ),
         )
         ActionRow(
             "准备路径" to { controller.preparePath(controller.selectedModel) },

@@ -1,0 +1,10 @@
+{
+  "title": "模型列表页四个主命令统一为 ButtonGrid",
+  "status": "planning",
+  "work": {
+    "type": "feat",
+    "mode": "quick",
+    "stage": "prd",
+    "execution_lane": "quick"
+  }
+}

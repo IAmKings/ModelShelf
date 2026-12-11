@@ -144,4 +144,29 @@ object NativeIcons {
             line(15f,12f, 18f,13f, 19f,16f, 19f,18f)
         }
     }
+
+    /** 校验：勾。 */
+    val Check: ImageVector by lazy {
+        icon("Check") { line(5f,12.5f, 10f,17.5f, 19f,7f) }
+    }
+
+    /** 查看详情：眼睛。 */
+    val Eye: ImageVector by lazy {
+        icon("Eye") {
+            line(2.5f,12f, 6f,7.5f, 12f,7f, 18f,7.5f, 21.5f,12f)
+            line(21.5f,12f, 18f,16.5f, 12f,17f, 6f,16.5f, 2.5f,12f)
+            circle(12f,12f,3f)
+        }
+    }
+
+    /** 删除：垃圾桶。 */
+    val Trash: ImageVector by lazy {
+        icon("Trash") {
+            line(4f,7f, 20f,7f)
+            line(9f,7f, 9f,4.5f, 15f,4.5f, 15f,7f)
+            line(6f,7f, 7f,20f, 17f,20f, 18f,7f)
+            line(10f,11f, 10f,16f)
+            line(14f,11f, 14f,16f)
+        }
+    }
 }
