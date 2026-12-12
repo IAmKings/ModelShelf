@@ -31,9 +31,9 @@
 
 | 文件 | 字节 |
 | --- | --- |
-| `modelshelf-core-0.1.4.jar` | 待 CI 产物 |
-| `modelshelf-manager-0.1.4.apk` | 待 CI 产物 |
-| `modelshelf-sdk-0.1.4.aar` | 待 CI 产物 |
+| `modelshelf-core-0.1.4.jar` | 235,095（`a6fca8ab…`） |
+| `modelshelf-manager-0.1.4.apk` | 1,621,259（`4665a8bc…`） |
+| `modelshelf-sdk-0.1.4.aar` | 232,926（`0cf16de9…`） |
 
 `versionCode = 1042`、`versionName = 0.1.4`；签名 `cd1485c5…`。
 
