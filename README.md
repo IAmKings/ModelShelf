@@ -93,14 +93,22 @@ python3 scripts/verify_public_api.py              # 公开 API 与基线比对
 | 直接读 fd / 流 | 不复制 | 0 份 |
 | 引擎只吃路径 → `cache()`（默认关） | 本 App `files/model-cache` | 1 份额外，>64MiB 才开、TTL 7 天、LRU 淘汰 |
 | `pathFor()` 按需子集 | 同上 | 1 份额外，有上限 |
-| `migrateToShared()`（显式） | 搬到共享目录，成功后删私有副本 | 迁移完成后 1 份 |
+| `migrateToShared()` / `migratePrivate()`（显式） | 搬到共享目录，成功后删私有副本 | 迁移完成后 1 份 |
+| `open(SharedTree)` 成功后的后台迁移 | 同上；每次 open 都会尝试，已迁移的包跳过 | 迁移完成后 1 份 |
 
 三条边界：
 
 1. **卸载 App 会删掉它的私有库和缓存，不会动共享目录。**
 2. **SDK 不会为了省空间去删别的 App 的东西**，只淘汰自己的缓存。
-3. **迁移是显式动作**：`upgradeOffer()` 只评估（不写、不弹窗、不申请权限），
-   `migrateToShared()` 才真正搬；SDK 从不后台静默搬迁。
+3. **迁移 = 显式动作 + 一次自动兜底**：`upgradeOffer()` 只评估（不写、不弹窗、不申请权限）；
+   `migrateToShared()` / `migratePrivate()` 真正搬。
+   **每次 `open(SharedTree)` 成功后，SDK 都会在后台尝试对本 App 私有库执行 `migratePrivate()`**
+   （已迁移的包会跳过）：
+   默认 `deleteSourceAfterImport=true`，导入成功后删除私有副本；失败只记日志，不影响「库可用」。
+   当前版本没有参数可以关掉这次自动迁移。
+
+   因此**不要长期缓存私有库的绝对路径**：切到共享库（或首次拿到共享授权）后重新 `ensure()` /
+   `pathFor()` 再取路径；升级 SDK 后做一次冷启动验证。A64 的验收记录已经把这次自动迁移列为预期行为。
 
 ## 仓库体积
 
